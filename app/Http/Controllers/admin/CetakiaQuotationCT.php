@@ -82,9 +82,36 @@ class CetakiaQuotationCT extends Controller
 
         $grandTotal  = round($taxableBase + $taxAmount, 2);
 
-        // Cari atau cocokkan product_id dari katalog Cetakia
+        // Cari atau cocokkan product_id dari katalog Cetakia aktif
         $cetakiaProducts = $this->cetakiaService->getProducts();
-        $defaultProductId = !empty($cetakiaProducts[0]['id']) ? $cetakiaProducts[0]['id'] : '019ff93e-3c29-74df-a370-dc4b66d84913';
+        $productIdsById = [];
+        foreach ($cetakiaProducts as $cp) {
+            if (!empty($cp['id'])) {
+                $productIdsById[(string) $cp['id']] = $cp;
+            }
+        }
+
+        $isProdCetakia = str_contains(strtolower((string) config('services.cetakia.base_url', '')), 'api.cetakia.com');
+        $fallbackProductId = $isProdCetakia
+            ? '019bc50d-1c5f-7498-94a9-9ee2dad7c8d2'
+            : '019ff93e-3c29-74df-a370-dc4b66d84913';
+
+        $defaultProductId = null;
+        if (!empty($cetakiaProducts)) {
+            foreach ($cetakiaProducts as $cp) {
+                $cpName = strtolower((string) ($cp['product_name'] ?? ''));
+                if (!empty($cp['id']) && (str_contains($cpName, 'art carton') || str_contains($cpName, 'a3+') || str_contains($cpName, 'hvs') || str_contains($cpName, 'sticker'))) {
+                    $defaultProductId = $cp['id'];
+                    break;
+                }
+            }
+            if (empty($defaultProductId) && !empty($cetakiaProducts[0]['id'])) {
+                $defaultProductId = $cetakiaProducts[0]['id'];
+            }
+        }
+        if (empty($defaultProductId)) {
+            $defaultProductId = $fallbackProductId;
+        }
 
         // Ambil daftar unit Cetakia untuk resolusi unit_id yang valid
         $cetakiaUnits = $this->cetakiaService->getUnits();
@@ -106,16 +133,38 @@ class CetakiaQuotationCT extends Controller
 
         $items = [];
         foreach ($request->input('items', []) as $it) {
-            $prodId = $it['product_id'] ?? null;
+            $prodId = !empty($it['product_id']) ? (string) $it['product_id'] : null;
 
-            // Jika belum ada product_id spesifik, cari berdasarkan kemiripan nama material
-            if (empty($prodId) && !empty($it['material_name'])) {
-                $matName = strtolower(trim($it['material_name']));
-                foreach ($cetakiaProducts as $cp) {
-                    $cpName = strtolower(trim($cp['product_name']));
-                    if (str_contains($matName, $cpName) || str_contains($cpName, $matName)) {
-                        $prodId = $cp['id'];
-                        break;
+            // Validasi product_id terhadap katalog aktif agar ID lintas-environment tidak terkirim
+            if (!empty($prodId) && !empty($productIdsById) && !isset($productIdsById[$prodId])) {
+                $prodId = null;
+            }
+
+            // Jika belum ada product_id spesifik, cocokkan dengan nama material atau nama item (normalisasi spasi/simbol)
+            if (empty($prodId)) {
+                $searchCandidate = trim((string) ($it['material_name'] ?? $it['item'] ?? ''));
+                if ($searchCandidate !== '' && !empty($cetakiaProducts)) {
+                    $matLower = strtolower($searchCandidate);
+                    $matNorm  = preg_replace('/[^a-z0-9]/', '', $matLower);
+
+                    foreach ($cetakiaProducts as $cp) {
+                        $cpLower = strtolower(trim((string) ($cp['product_name'] ?? '')));
+                        $cpNorm  = preg_replace('/[^a-z0-9]/', '', $cpLower);
+                        if ($cpNorm !== '' && ($cpLower === $matLower || $cpNorm === $matNorm || $cpNorm === 'a3' . $matNorm)) {
+                            $prodId = $cp['id'];
+                            break;
+                        }
+                    }
+
+                    if (empty($prodId) && $matNorm !== '') {
+                        foreach ($cetakiaProducts as $cp) {
+                            $cpLower = strtolower(trim((string) ($cp['product_name'] ?? '')));
+                            $cpNorm  = preg_replace('/[^a-z0-9]/', '', $cpLower);
+                            if ($cpNorm !== '' && (str_contains($matNorm, $cpNorm) || str_contains($cpNorm, $matNorm))) {
+                                $prodId = $cp['id'];
+                                break;
+                            }
+                        }
                     }
                 }
             }

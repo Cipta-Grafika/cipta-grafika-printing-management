@@ -241,69 +241,108 @@ class CetakiaApiService
     }
 
     /**
-     * Ambil daftar Produk Master dari Cetakia
+     * Ambil daftar Produk Master dari Cetakia (seluruh halaman, hanya di-cache jika non-kosong & terpisah per base_url)
      */
     public function getProducts(bool $forceRefresh = false): array
     {
-        $cacheKey = 'cetakia_products_list';
+        $cacheKey = 'cetakia_products_list_' . md5($this->baseUrl);
 
         if ($forceRefresh) {
             Cache::forget($cacheKey);
         }
 
-        return Cache::remember($cacheKey, $this->cacheTtl, function () {
-            try {
-                if (empty($this->apiKey)) {
-                    return [];
-                }
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && !empty($cached)) {
+            return $cached;
+        }
 
-                $response = Http::withHeaders($this->getHeaders())
-                    ->timeout($this->timeout)
-                    ->get("{$this->baseUrl}/products/list");
-
-                if ($response->successful()) {
-                    $json = $response->json();
-                    return $json['data'] ?? [];
-                }
-            } catch (\Throwable $e) {
-                Log::error('CetakiaApiService Error getProducts: ' . $e->getMessage());
+        try {
+            if (empty($this->apiKey)) {
+                return [];
             }
 
-            return [];
-        });
+            $allProducts = [];
+            $page = 1;
+            $maxPages = 10;
+
+            do {
+                $response = Http::withHeaders($this->getHeaders())
+                    ->timeout($this->timeout)
+                    ->get("{$this->baseUrl}/products/list", [
+                        'page'  => $page,
+                        'limit' => 200,
+                    ]);
+
+                if (!$response->successful()) {
+                    Log::warning('CetakiaApiService: Gagal mengambil data products, status: ' . $response->status());
+                    break;
+                }
+
+                $json = $response->json();
+                $rows = $json['data'] ?? [];
+                if (!is_array($rows) || empty($rows)) {
+                    break;
+                }
+
+                foreach ($rows as $row) {
+                    $allProducts[] = $row;
+                }
+
+                $hasNext = !empty($json['pagination']['hasNext']);
+                $page++;
+            } while ($hasNext && $page <= $maxPages);
+
+            if (!empty($allProducts)) {
+                Cache::put($cacheKey, $allProducts, $this->cacheTtl);
+                return $allProducts;
+            }
+        } catch (\Throwable $e) {
+            Log::error('CetakiaApiService Error getProducts: ' . $e->getMessage());
+        }
+
+        return [];
     }
 
     /**
-     * Ambil daftar Units dari Cetakia
+     * Ambil daftar Units dari Cetakia (hanya di-cache jika non-kosong & terpisah per base_url)
      */
     public function getUnits(bool $forceRefresh = false): array
     {
-        $cacheKey = 'cetakia_units_list';
+        $cacheKey = 'cetakia_units_list_' . md5($this->baseUrl);
 
         if ($forceRefresh) {
             Cache::forget($cacheKey);
         }
 
-        return Cache::remember($cacheKey, $this->cacheTtl, function () {
-            try {
-                if (empty($this->apiKey)) {
-                    return [];
-                }
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached) && !empty($cached)) {
+            return $cached;
+        }
 
-                $response = Http::withHeaders($this->getHeaders())
-                    ->timeout($this->timeout)
-                    ->get("{$this->baseUrl}/units/list");
-
-                if ($response->successful()) {
-                    $json = $response->json();
-                    return $json['data'] ?? [];
-                }
-            } catch (\Throwable $e) {
-                Log::error('CetakiaApiService Error getUnits: ' . $e->getMessage());
+        try {
+            if (empty($this->apiKey)) {
+                return [];
             }
 
-            return [];
-        });
+            $response = Http::withHeaders($this->getHeaders())
+                ->timeout($this->timeout)
+                ->get("{$this->baseUrl}/units/list");
+
+            if ($response->successful()) {
+                $json = $response->json();
+                $data = $json['data'] ?? [];
+                if (is_array($data) && !empty($data)) {
+                    Cache::put($cacheKey, $data, $this->cacheTtl);
+                    return $data;
+                }
+            } else {
+                Log::warning('CetakiaApiService: Gagal mengambil data units, status: ' . $response->status());
+            }
+        } catch (\Throwable $e) {
+            Log::error('CetakiaApiService Error getUnits: ' . $e->getMessage());
+        }
+
+        return [];
     }
 
     /**
@@ -347,6 +386,10 @@ class CetakiaApiService
                     'message'    => $json['message'] ?? 'Quotation created successfully',
                     'data'       => $json['data'] ?? null,
                 ];
+            }
+
+            if (str_contains(strtolower((string) ($json['message'] ?? '')), 'product')) {
+                Cache::forget('cetakia_products_list_' . md5($this->baseUrl));
             }
 
             Log::warning('CetakiaApiService: Gagal membuat quotation', [

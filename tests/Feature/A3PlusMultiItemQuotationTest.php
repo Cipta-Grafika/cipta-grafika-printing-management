@@ -6,7 +6,9 @@ use App\Http\Controllers\admin\CetakiaQuotationCT;
 use App\Services\CetakiaApiService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Mockery;
 use Tests\TestCase;
@@ -205,5 +207,121 @@ class A3PlusMultiItemQuotationTest extends TestCase
         $savedItems = DB::table('t_estimation_items')->orderBy('id')->get();
         $this->assertSame('Sticker Vinyl Glossy', $savedItems[0]->item_name);
         $this->assertSame('Art Carton 260 gsm', $savedItems[1]->item_name);
+    }
+
+    public function test_it_resolves_normalized_cetakia_product_ids_and_replaces_stale_cross_env_ids(): void
+    {
+        $lembarUnitId = '019b8a5f-486a-7779-a895-9cbfce459ae8';
+        $capturedPayload = null;
+
+        $service = Mockery::mock(CetakiaApiService::class);
+        $service->shouldReceive('getProducts')->once()->andReturn([
+            ['id' => 'prod-random-123', 'product_name' => '123', 'unit_id' => $lembarUnitId],
+            ['id' => 'prod-ac-260', 'product_name' => 'A3+ Art Carton 260gsm', 'unit_id' => $lembarUnitId],
+            ['id' => 'prod-bp-70', 'product_name' => 'Book Paper 70 Gsm', 'unit_id' => $lembarUnitId],
+        ]);
+        $service->shouldReceive('getUnits')->once()->andReturn([
+            ['id' => $lembarUnitId, 'unit_name' => 'Lembar', 'unit_code' => 'lbr'],
+        ]);
+        $service->shouldReceive('getSalesUsers')->zeroOrMoreTimes()->andReturn([]);
+        $service->shouldReceive('createQuotation')
+            ->once()
+            ->with(Mockery::on(function (array $payload) use (&$capturedPayload) {
+                $capturedPayload = $payload;
+                return true;
+            }))
+            ->andReturn([
+                'success' => true,
+                'statusCode' => 201,
+                'data' => [
+                    'quotation' => ['id' => 'qt-prod-1', 'quotation_code' => 'GRAS2612019999'],
+                ],
+            ]);
+
+        $payload = [
+            'customer_id' => 'cust-1',
+            'customer_name' => 'PT Maju Jaya',
+            'user_id' => 'sales-1',
+            'sales_name' => 'Zaenal Alfian',
+            'quotation_date' => '2026-12-01',
+            'bill_to' => 'Purwakarta',
+            'ship_to' => 'Purwakarta',
+            'sub_total' => 80000.00,
+            'grand_total' => 80000.00,
+            'items' => [
+                [
+                    'type' => 'product',
+                    'product_id' => '019ff93e-3c29-74df-a370-dc4b66d84913', // Dev UUID invalid di Prod
+                    'item' => 'Art Carton 260 gsm',
+                    'material_name' => 'Art Carton 260 gsm',
+                    'qty' => 4,
+                    'price' => 10000.00,
+                    'amount' => 40000.00,
+                ],
+                [
+                    'type' => 'product',
+                    'item' => 'Pindo Putih',
+                    'material_name' => 'Pindo Putih',
+                    'qty' => 5,
+                    'price' => 8000.00,
+                    'amount' => 40000.00,
+                ],
+            ],
+        ];
+
+        $response = (new CetakiaQuotationCT($service))->store(
+            Request::create('/admin/cetakia/quotations', 'POST', $payload)
+        );
+
+        $this->assertSame(201, $response->getStatusCode());
+        $this->assertSame('prod-ac-260', $capturedPayload['items'][0]['product_id']);
+        $this->assertSame('prod-ac-260', $capturedPayload['items'][1]['product_id']);
+    }
+
+    public function test_cetakia_get_products_paginates_and_does_not_cache_empty_errors(): void
+    {
+        Cache::flush();
+        config()->set('services.cetakia.base_url', 'https://api.cetakia.test');
+        config()->set('services.cetakia.api_key', 'test-key');
+
+        $callCount = 0;
+        Http::fake([
+            'https://api.cetakia.test/products/list*' => function ($request) use (&$callCount) {
+                $callCount++;
+                if ($callCount === 1) {
+                    return Http::response(['message' => 'Unauthorized'], 401);
+                }
+
+                $query = [];
+                parse_str(parse_url($request->url(), PHP_URL_QUERY) ?? '', $query);
+                if ((int) ($query['page'] ?? 1) === 1) {
+                    return Http::response([
+                        'data' => [['id' => 'p1', 'product_name' => 'A3+ Art Carton 260gsm']],
+                        'pagination' => ['hasNext' => true],
+                    ], 200);
+                }
+
+                return Http::response([
+                    'data' => [['id' => 'p2', 'product_name' => 'Sticker Chromo A3+']],
+                    'pagination' => ['hasNext' => false],
+                ], 200);
+            },
+        ]);
+
+        $svc = new CetakiaApiService();
+
+        // Panggilan pertama gagal (401) -> tidak boleh meng-cache array kosong
+        $this->assertSame([], $svc->getProducts());
+
+        // Panggilan kedua sukses mengambil page 1 & page 2, lalu ter-cache
+        $products = $svc->getProducts();
+        $this->assertCount(2, $products);
+        $this->assertSame('p1', $products[0]['id']);
+        $this->assertSame('p2', $products[1]['id']);
+
+        // Panggilan ketiga membaca cache tanpa HTTP request baru
+        $cachedProducts = $svc->getProducts();
+        $this->assertCount(2, $cachedProducts);
+        Http::assertSentCount(3);
     }
 }
