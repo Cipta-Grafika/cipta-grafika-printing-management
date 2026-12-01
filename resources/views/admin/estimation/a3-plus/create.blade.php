@@ -2181,9 +2181,21 @@
             .modal-overlay {
                 padding: 12px !important;
             }
-            .confirm-modal-body {
+            .confirm-modal-body,
+            #printableEstimationArea,
+            .tech-modal-body {
                 padding: 16px !important;
             }
+        }
+
+        .modal-table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal-table-scroll .printable-table {
+            min-width: 520px;
         }
 
         #liveEmptyState.is-compact {
@@ -3076,21 +3088,21 @@
                                         {{-- Diskon Global --}}
                                         <div class="global-discount-pills" role="radiogroup" aria-label="Jenis Diskon Penawaran">
                                             <label class="global-discount-pill">
-                                                <input type="radio" name="discount_type" value="none" form="estimationForm" checked>
+                                                <input type="radio" name="discount_type" value="none" form="a3PlusEstimationForm" checked>
                                                 <span class="global-discount-pill-body">
                                                     <i class="bi bi-tag"></i>
                                                     <span>Tanpa Diskon</span>
                                                 </span>
                                             </label>
                                             <label class="global-discount-pill">
-                                                <input type="radio" name="discount_type" value="percentage" form="estimationForm">
+                                                <input type="radio" name="discount_type" value="percentage" form="a3PlusEstimationForm">
                                                 <span class="global-discount-pill-body">
                                                     <i class="bi bi-percent"></i>
                                                     <span>Persen (%)</span>
                                                 </span>
                                             </label>
                                             <label class="global-discount-pill">
-                                                <input type="radio" name="discount_type" value="nominal" form="estimationForm">
+                                                <input type="radio" name="discount_type" value="nominal" form="a3PlusEstimationForm">
                                                 <span class="global-discount-pill-body">
                                                     <i class="bi bi-cash-stack"></i>
                                                     <span>Nominal (Rp)</span>
@@ -3103,7 +3115,7 @@
                                                 Nilai Diskon
                                             </label>
                                             <div class="global-discount-input-group" id="discountInputWrapper">
-                                                <input id="discount_value" name="discount_value" form="estimationForm" class="input"
+                                                <input id="discount_value" name="discount_value" form="a3PlusEstimationForm" class="input"
                                                     type="text" inputmode="decimal" placeholder="0" disabled>
                                                 <span class="global-discount-unit" id="discountSuffix">%</span>
                                             </div>
@@ -3118,7 +3130,7 @@
                                                     <span>Kenakan PPN 11%</span>
                                                 </span>
                                                 <span class="ppn-toggle-switch">
-                                                    <input type="checkbox" id="tax_enabled_check" name="tax_enabled" value="1" form="estimationForm">
+                                                    <input type="checkbox" id="tax_enabled_check" name="tax_enabled" value="1" form="a3PlusEstimationForm">
                                                     <span class="ppn-toggle-slider"></span>
                                                 </span>
                                             </label>
@@ -3531,6 +3543,7 @@
                 </div>
 
                 {{-- Table Summary Penawaran --}}
+                <div class="modal-table-scroll">
                 <table class="printable-table">
                     <thead>
                         <tr>
@@ -3553,7 +3566,7 @@
                     </tbody>
                     <tfoot>
                         <tr id="modalQuoteSubtotalRow" style="display: none;">
-                            <th colspan="3" style="padding: 6px 10px; text-align: right; color: var(--t-muted); font-weight: 500;">
+                            <th colspan="3" id="modalQuoteSubtotalLabel" style="padding: 6px 10px; text-align: right; color: var(--t-muted); font-weight: 500;">
                                 Subtotal (Sebelum Diskon):
                             </th>
                             <th id="modalQuoteSubtotalAmount" style="padding: 6px 10px; text-align: right; font-weight: 600; color: var(--t-base);">
@@ -3586,6 +3599,7 @@
                         </tr>
                     </tfoot>
                 </table>
+                </div>
 
                 <div style="font-size: 11px; color: var(--t-muted); border-top: 1px dashed var(--border); padding-top: 10px;">
                     * Penawaran ini berlaku hingga tanggal <strong id="modalQuoteExpiredNotice">{{ date('d/m/Y', strtotime('+30 days')) }}</strong>. Harga sudah termasuk cetak mesin digital A3+, material kertas pilihan, dan finishing yang dipilih.
@@ -3627,7 +3641,7 @@
             </div>
 
             {{-- MODAL BODY --}}
-            <div style="padding: 24px; overflow-y: auto; flex: 1;">
+            <div class="tech-modal-body" style="padding: 24px; overflow-y: auto; flex: 1;">
 
                 {{-- SPESIFIKASI PRODUKSI --}}
                 <div style="margin-bottom: 20px;">
@@ -3689,6 +3703,7 @@
                         <i class="bi bi-calculator"></i> RINCIAN BIAYA POKOK PRODUKSI (HPP) &amp; HARGA JUAL
                     </div>
 
+                    <div class="modal-table-scroll">
                     <table class="printable-table" style="margin-bottom: 10px;">
                         <thead>
                             <tr>
@@ -3735,7 +3750,7 @@
                         </tbody>
                         <tfoot>
                             <tr id="techSubtotalRow" style="display: none; border-top: 1.5px solid var(--border);">
-                                <th colspan="3" style="padding: 8px 10px; text-align: right; color: var(--t-muted); font-weight: 600;">
+                                <th colspan="3" id="techSubtotalLabel" style="padding: 8px 10px; text-align: right; color: var(--t-muted); font-weight: 600;">
                                     Subtotal Harga Jual (Sebelum Diskon):
                                 </th>
                                 <th id="techSubtotalAmount" style="padding: 8px 10px; text-align: right; font-weight: 700; color: var(--t-base);">
@@ -3766,13 +3781,13 @@
                                     </div>
                                 </th>
                                 <th id="techTotalHppCol" style="padding: 10px; text-align: right; font-weight: 800; color: var(--t-base);">
-                                    HPP: Rp 0
+                                    <span id="techTotalHppMain">HPP: Rp 0</span>
                                     <div id="techHppPerSheetCol" style="font-size: 11px; font-weight: 500; color: var(--t-muted); margin-top: 2px;">
                                         (HPP: Rp 0 / lbr)
                                     </div>
                                 </th>
                                 <th id="techGrandTotalCol" style="padding: 10px; text-align: right; font-weight: 800; color: var(--primary); font-size: 1.1rem;">
-                                    Rp 0
+                                    <span id="techGrandTotalMain">Rp 0</span>
                                     <div id="techGrandTotalPerSheetCol" style="font-size: 11px; font-weight: 700; color: var(--primary); margin-top: 2px;">
                                         (Rp 0 / lbr)
                                     </div>
@@ -3780,6 +3795,7 @@
                             </tr>
                         </tfoot>
                     </table>
+                    </div>
                 </div>
 
                 {{-- INFO DISKON BANNER JIKA ADA DISKON AKTIF --}}
@@ -5152,11 +5168,16 @@
                 const hppPerSheet = totalSheets > 0 ? Math.round((totalHpp / totalSheets) * 100) / 100 : totalHpp;
 
                 updateQuotationCustomerInfo();
-                const quoteLead = (resultData.lead_time || document.getElementById('estimation_time')?.value || 1) + ' Hari Kerja';
+                const leadDays = parseInt(resultData.estimation_time || document.getElementById('estimation_time')?.value || 1, 10) || 1;
+                const quoteLead = `${leadDays} Hari Kerja`;
                 setTxt('modalQuoteLeadTime', quoteLead);
                 setTxt('modalQuoteProductName', 'Digital Print A3+');
+                const rawColorSideQuote = String(resultData.color_side || 'Full Color').trim();
+                const quotePrintSideText = /\bsisi\b/i.test(rawColorSideQuote)
+                    ? rawColorSideQuote
+                    : `${rawColorSideQuote} · ${resultData.print_side == 2 ? '2 Sisi Bolak-Balik' : '1 Sisi'}`;
                 setTxt('modalQuoteMaterialName', resultData.material_name || '-');
-                setTxt('modalQuotePrintSide', (resultData.color_side || 'Full Color') + ' · ' + (resultData.print_side == 2 ? '2 Sisi Bolak-Balik' : '1 Sisi'));
+                setTxt('modalQuotePrintSide', quotePrintSideText);
                 setTxt('modalQuoteQty', `${(resultData.qty || 0).toLocaleString('id-ID')} pcs`);
 
                 const finishingParts = [];
@@ -5230,6 +5251,7 @@
                 const quoteTaxRow = document.getElementById('modalQuoteTaxRow');
                 if (discountAmount > 0 || isTaxEnabled) {
                     if (quoteSubtotalRow) quoteSubtotalRow.style.display = 'table-row';
+                    setTxt('modalQuoteSubtotalLabel', discountAmount > 0 ? 'Subtotal (Sebelum Diskon):' : 'Subtotal (DPP):');
                     setTxt('modalQuoteSubtotalAmount', formatRupiah(subtotal));
                 } else {
                     if (quoteSubtotalRow) quoteSubtotalRow.style.display = 'none';
@@ -5265,8 +5287,12 @@
 
                 setTxt('techLocationName', resultData.location_name || locationSelect.find('option:selected').text().trim() || '-');
                 setTxt('techPriceType', resultData.price_type || ($('#price_type').val() === 'division' ? 'Harga Divisi' : 'Harga Umum'));
+                const rawTechColorSide = String(resultData.color_side || 'Full Color').trim();
+                const techPrintSideText = /\bsisi\b/i.test(rawTechColorSide)
+                    ? rawTechColorSide
+                    : `${rawTechColorSide} (${resultData.print_side == 2 ? '2 Sisi' : '1 Sisi'})`;
                 setTxt('techMaterialName', resultData.material_name || '-');
-                setTxt('techPrintColorSide', (resultData.color_side || 'Full Color') + ' (' + (resultData.print_side == 2 ? '2 Sisi' : '1 Sisi') + ')');
+                setTxt('techPrintColorSide', techPrintSideText);
                 setTxt('techProductionMode', resultData.production_mode || (modeSelect.val() === 'layout' ? 'Hitung Layout' : 'Direct Sheet'));
                 setTxt('techFinishedSize', resultData.finished_size || ((lengthInput.value || '-') + ' × ' + (widthInput.value || '-') + ' cm'));
                 setTxt('techImposition', resultData.imposition_info || (resultData.up_count ? `${resultData.up_count} objek/lbr` : '-'));
@@ -5324,6 +5350,7 @@
 
                 if (discountAmount > 0 || isTaxEnabled) {
                     if (techSubtotalRow) techSubtotalRow.style.display = 'table-row';
+                    setTxt('techSubtotalLabel', discountAmount > 0 ? 'Subtotal Harga Jual (Sebelum Diskon):' : 'Subtotal Harga Jual (DPP):');
                     setTxt('techSubtotalAmount', formatRupiah(subtotal));
                 } else {
                     if (techSubtotalRow) techSubtotalRow.style.display = 'none';
@@ -5355,9 +5382,9 @@
                     }
                 }
 
-                setTxt('techTotalHppCol', 'HPP: ' + formatRupiah(totalHpp));
+                setTxt('techTotalHppMain', 'HPP: ' + formatRupiah(totalHpp));
                 setTxt('techHppPerSheetCol', `(HPP: ${formatRupiah(hppPerSheet)} / lbr)`);
-                setTxt('techGrandTotalCol', formatRupiah(grandTotalWithTax));
+                setTxt('techGrandTotalMain', formatRupiah(grandTotalWithTax));
                 setTxt('techGrandTotalPerSheetCol', `(${formatRupiah(pricePerSheet)} / lbr)`);
                 setTxt('techPricePerSheetRow', `@ ${formatRupiah(pricePerSheet)} / Lembar`);
             }
@@ -5374,8 +5401,12 @@
                 // Modal 1: Surat Penawaran Multi-Item
                 setTxt('modalQuoteLeadTime', `${s.maxLeadTimeDays} Hari Kerja`);
                 setTxt('modalQuoteProductName', `Digital Print A3+ (${s.count} Item)`);
+                const firstColorSideMulti = String(s.items[0].colorSide || 'Full Color').trim();
+                const firstSideLabelMulti = /\bsisi\b/i.test(firstColorSideMulti)
+                    ? firstColorSideMulti
+                    : `${firstColorSideMulti} · ${s.items[0].printSideLabel}`;
                 setTxt('modalQuoteMaterialName', uniqueMaterials.join(', '));
-                setTxt('modalQuotePrintSide', s.count === 1 ? `${s.items[0].colorSide} · ${s.items[0].printSideLabel}` : `Sesuai rincian per item (${s.count} item)`);
+                setTxt('modalQuotePrintSide', s.count === 1 ? firstSideLabelMulti : `Sesuai rincian per item (${s.count} item)`);
                 setTxt('modalQuoteQty', `${s.totalPcs.toLocaleString('id-ID')} pcs (${s.totalSheets.toLocaleString('id-ID')} Lembar A3+)`);
                 setTxt('modalQuoteFinishing', s.count === 1 ? s.items[0].finishingSummary : 'Sesuai rincian per item');
 
@@ -5404,8 +5435,9 @@
                 const quoteSubtotalRow = document.getElementById('modalQuoteSubtotalRow');
                 const quoteDiscountRow = document.getElementById('modalQuoteDiscountRow');
                 const quoteTaxRow = document.getElementById('modalQuoteTaxRow');
-                if (s.discountAmount > 0 || s.isTax || s.count > 1) {
+                if (s.discountAmount > 0 || s.isTax) {
                     if (quoteSubtotalRow) quoteSubtotalRow.style.display = 'table-row';
+                    setTxt('modalQuoteSubtotalLabel', s.discountAmount > 0 ? 'Subtotal (Sebelum Diskon):' : 'Subtotal (DPP):');
                     setTxt('modalQuoteSubtotalAmount', formatRupiah(s.subTotal));
                 } else if (quoteSubtotalRow) {
                     quoteSubtotalRow.style.display = 'none';
@@ -5449,7 +5481,7 @@
                                 <td style="padding: 10px;">
                                     <strong>${idx + 1}. ${escapeHtmlA3(it.itemName)}</strong>
                                     <div style="font-size: 11px; color: var(--t-muted); margin-top: 2px;">
-                                        ${escapeHtmlA3(it.finishedSize)} &middot; ${escapeHtmlA3(it.impositionInfo)} (${it.pcsQty.toLocaleString('id-ID')} pcs)
+                                        ${escapeHtmlA3(it.finishedSize)} &middot; ${it.pcsQty.toLocaleString('id-ID')} pcs &middot; Muat ${escapeHtmlA3(it.impositionInfo)} &middot; ${escapeHtmlA3(it.finishingSummary)}
                                     </div>
                                 </td>
                                 <td style="padding: 10px; font-size: 12px;">
@@ -5472,13 +5504,20 @@
                 setTxt('techFinishedSize', s.count === 1 ? first.finishedSize : 'Variatif per item');
                 setTxt('techImposition', `${s.totalPcs.toLocaleString('id-ID')} pcs total`);
                 setTxt('techTotalSheets', `${s.totalSheets.toLocaleString('id-ID')} Lembar A3+`);
-                setTxt('techPricePerSheetSpec', `${formatRupiah(avgPricePerSheet)} / Lembar (Rata-rata)`);
+                const isMultipleItems = s.count > 1;
+                setTxt('techPricePerSheetSpec', isMultipleItems
+                    ? `Rata-rata ${formatRupiah(avgPricePerSheet)} / lbr`
+                    : `${formatRupiah(avgPricePerSheet)} / Lembar`);
                 setTxt('techLeadTime', `${s.maxLeadTimeDays} Hari Kerja`);
 
                 setTxt('techKpiTotalHpp', formatRupiah(s.totalHpp));
-                setTxt('techKpiHppPerSheet', `${formatRupiah(avgHppPerSheet)} / Lembar`);
+                setTxt('techKpiHppPerSheet', isMultipleItems
+                    ? `Rata-rata ${formatRupiah(avgHppPerSheet)} / Lembar`
+                    : `${formatRupiah(avgHppPerSheet)} / Lembar`);
                 setTxt('techKpiGrandTotal', formatRupiah(s.grandTotal));
-                setTxt('techKpiPricePerSheet', `${formatRupiah(avgPricePerSheet)} / Lembar`);
+                setTxt('techKpiPricePerSheet', isMultipleItems
+                    ? `Rata-rata ${formatRupiah(avgPricePerSheet)} / Lembar`
+                    : `${formatRupiah(avgPricePerSheet)} / Lembar`);
                 setTxt('techKpiProfit', formatRupiah(s.profit));
                 setTxt('techKpiMargin', formatPercentage(s.margin));
                 setTxt('techKpiMarkup', formatPercentage(s.markup));
@@ -5489,7 +5528,8 @@
                 const techDiscountBanner = document.getElementById('techDiscountBanner');
 
                 if (techSubtotalRow) {
-                    techSubtotalRow.style.display = (s.discountAmount > 0 || s.isTax || s.count > 1) ? 'table-row' : 'none';
+                    techSubtotalRow.style.display = (s.discountAmount > 0 || s.isTax) ? 'table-row' : 'none';
+                    setTxt('techSubtotalLabel', s.discountAmount > 0 ? 'Subtotal Harga Jual (Sebelum Diskon):' : 'Subtotal Harga Jual (DPP):');
                     setTxt('techSubtotalAmount', formatRupiah(s.subTotal));
                 }
                 if (techDiscountRow) {
@@ -5520,11 +5560,17 @@
                     }
                 }
 
-                setTxt('techTotalHppCol', 'HPP: ' + formatRupiah(s.totalHpp));
-                setTxt('techHppPerSheetCol', `(HPP: ${formatRupiah(avgHppPerSheet)} / lbr)`);
-                setTxt('techGrandTotalCol', formatRupiah(s.grandTotal));
-                setTxt('techGrandTotalPerSheetCol', `(${formatRupiah(avgPricePerSheet)} / lbr)`);
-                setTxt('techPricePerSheetRow', `@ ${formatRupiah(avgPricePerSheet)} / Lembar`);
+                setTxt('techTotalHppMain', 'HPP: ' + formatRupiah(s.totalHpp));
+                setTxt('techHppPerSheetCol', isMultipleItems
+                    ? `(Rata-rata HPP: ${formatRupiah(avgHppPerSheet)} / lbr)`
+                    : `(HPP: ${formatRupiah(avgHppPerSheet)} / lbr)`);
+                setTxt('techGrandTotalMain', formatRupiah(s.grandTotal));
+                setTxt('techGrandTotalPerSheetCol', isMultipleItems
+                    ? `(Rata-rata ${formatRupiah(avgPricePerSheet)} / lbr)`
+                    : `(${formatRupiah(avgPricePerSheet)} / lbr)`);
+                setTxt('techPricePerSheetRow', isMultipleItems
+                    ? `Rata-rata gabungan @ ${formatRupiah(avgPricePerSheet)} / Lembar`
+                    : `@ ${formatRupiah(avgPricePerSheet)} / Lembar`);
             }
 
             function renderQuotationAndTechnicalModals() {
@@ -5743,7 +5789,8 @@
                     const qtyText = `${(d.qty || 0).toLocaleString('id-ID')} pcs (${(d.total_sheets || 0).toLocaleString('id-ID')} Lembar A3+)`;
                     const grandTotal = formatRupiah(d.grand_total);
                     const perUnit = formatRupiah(d.price_per_pcs);
-                    const leadTime = (d.lead_time || document.getElementById('estimation_time')?.value || 1) + ' Hari Kerja';
+                    const leadDays = parseInt(d.estimation_time || document.getElementById('estimation_time')?.value || 1, 10) || 1;
+                    const leadTime = `${leadDays} Hari Kerja`;
 
                     let extraCompLines = '';
                     if (Array.isArray(d.additional_components) && d.additional_components.length > 0) {
@@ -6466,7 +6513,9 @@
                 setTxt('techKpiMarkup', '0%');
                 setTxt('liveSellingPricePerSheet', 'Rp 0,00');
                 setTxt('techPricePerSheetSpec', '-');
+                setTxt('techTotalHppMain', 'HPP: Rp 0');
                 setTxt('techHppPerSheetCol', '(HPP: Rp 0 / lbr)');
+                setTxt('techGrandTotalMain', 'Rp 0');
                 setTxt('techGrandTotalPerSheetCol', '(Rp 0 / lbr)');
                 setTxt('techPricePerSheetRow', '@ Rp 0 / Lembar');
 
@@ -7300,7 +7349,7 @@
                     } else {
                         $('#confirmDiscountRow').hide();
                     }
-                    $('#confirmTaxText').text(s.isTax ? ('PPN 11% (+ ' + formatRupiah(s.taxAmount) + ')') : 'Non-PPN (0%)');
+                    $('#confirmTaxText').text(s.isTax ? ('+ ' + formatRupiah(s.taxAmount)) : 'Non-PPN (0%)');
                     $('#confirmGrandTotal').text(formatRupiah(s.grandTotal));
                 } else {
                     const isTax = $('#tax_enabled_check').is(':checked');
@@ -7424,7 +7473,7 @@
                     } else {
                         $('#confirmDiscountRow').hide();
                     }
-                    $('#confirmTaxText').text(isTax ? ('PPN 11% (+ ' + formatRupiah(taxAmt) + ')') : 'Non-PPN (0%)');
+                    $('#confirmTaxText').text(isTax ? ('+ ' + formatRupiah(taxAmt)) : 'Non-PPN (0%)');
                     $('#confirmGrandTotal').text(formatRupiah(grandTotal));
                 }
 
