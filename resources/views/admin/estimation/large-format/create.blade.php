@@ -3,8 +3,8 @@
 @section('contents')
     <style>
         /* =========================================================
-           RESPONSIVE GRID SYSTEM (KONSISTEN DENGAN DIGITAL PRINT A3+)
-        ========================================================= */
+                   RESPONSIVE GRID SYSTEM (KONSISTEN DENGAN DIGITAL PRINT A3+)
+                ========================================================= */
         .lf-estimator-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -22,9 +22,491 @@
             width: 100%;
         }
 
+        .lf-size-item-row {
+            padding: 14px;
+            margin: 0 0 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-muted);
+        }
+
+        .lf-size-items-container {
+            grid-column: 1 / -1;
+            min-width: 0;
+        }
+
+        .lf-size-item-row-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .lf-size-item-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .lf-size-item-row .form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .lf-layout-preview-trigger {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 14px;
+            margin: 0 0 18px;
+            text-align: left;
+            border: 1px solid rgba(37, 99, 235, 0.28);
+            border-radius: 12px;
+            color: var(--t-base);
+            background: linear-gradient(115deg, rgba(37, 99, 235, 0.1), var(--bg-card) 58%);
+            cursor: pointer;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+        }
+
+        .lf-layout-preview-trigger:disabled {
+            opacity: 0.76;
+            cursor: not-allowed;
+        }
+
+        .lf-layout-preview-trigger:not(:disabled):hover {
+            border-color: var(--primary);
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.13);
+            transform: translateY(-1px);
+        }
+
+        .lf-layout-preview-trigger:focus-visible {
+            outline: 3px solid rgba(37, 99, 235, 0.35);
+            outline-offset: 2px;
+        }
+
+        .lf-layout-preview-thumb-wrap {
+            position: relative;
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 6px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-muted);
+        }
+
+        .lf-layout-preview-canvas {
+            display: block;
+            width: 100%;
+            height: 92px;
+            border-radius: 6px;
+            background: var(--bg-muted);
+        }
+
+        .lf-layout-preview-thumb-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 7px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--t-base);
+            background: var(--bg-card);
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.45px;
+            text-transform: uppercase;
+        }
+
+        .lf-layout-preview-trigger-copy {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .lf-layout-preview-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 5px;
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.75px;
+            text-transform: uppercase;
+        }
+
+        .lf-layout-preview-trigger-title {
+            display: block;
+            color: var(--t-base);
+            font-size: 15px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .lf-layout-preview-trigger-label {
+            display: block;
+            margin-top: 4px;
+            color: var(--t-muted);
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .lf-layout-preview-trigger-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .lf-layout-preview-trigger-stats span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 8px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--t-base);
+            background: var(--bg-muted);
+            font-size: 10.5px;
+            font-weight: 700;
+        }
+
+        .lf-layout-preview-trigger-stats i {
+            color: var(--primary);
+        }
+
+        .lf-layout-preview-cta {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--primary);
+            background: var(--bg-muted);
+            font-size: 15px;
+        }
+
+        .lf-layout-preview-overview {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            margin: 0 0 16px;
+        }
+
+        .lf-layout-preview-overview-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-muted);
+        }
+
+        .lf-layout-preview-overview-icon {
+            display: grid;
+            flex: 0 0 32px;
+            width: 32px;
+            height: 32px;
+            place-items: center;
+            border-radius: 9px;
+            color: var(--primary);
+            background: rgba(37, 99, 235, 0.12);
+        }
+
+        .lf-layout-preview-overview-card div>span {
+            display: block;
+            color: var(--t-muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.35px;
+            text-transform: uppercase;
+        }
+
+        .lf-layout-preview-overview-card strong {
+            display: block;
+            margin-top: 2px;
+            color: var(--t-base);
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .lf-layout-preview-stage {
+            width: 100%;
+            min-height: 150px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: linear-gradient(145deg, var(--bg-card), var(--bg-muted));
+            overflow: hidden;
+        }
+
+        .lf-layout-preview-stage canvas {
+            display: block;
+            width: 100%;
+            height: 150px;
+        }
+
+        .lf-layout-preview-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .lf-layout-preview-controls button {
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--t-base);
+            background: var(--bg-card);
+            cursor: pointer;
+        }
+
+        .lf-layout-preview-controls button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .lf-layout-preview-row-count {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--t-base);
+            background: var(--bg-muted);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .lf-queue-panel {
+            padding: 14px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-muted);
+        }
+
+        .lf-active-item-price {
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg-card);
+        }
+
+        .lf-active-item-price .selling-price-box-label {
+            color: var(--t-muted);
+        }
+
+        .lf-active-item-price .selling-price-box-val {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .lf-queue-item {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .lf-queue-item:last-child {
+            border-bottom: 0;
+        }
+
+        .shell select.select2-hidden-accessible {
+            width: 1px !important;
+            min-width: 1px !important;
+            max-width: 1px !important;
+            height: 1px !important;
+            min-height: 1px !important;
+            overflow: hidden !important;
+        }
+
+        .selling-price-box-sub {
+            flex-wrap: wrap;
+        }
+
+        .selling-price-box-sub>div {
+            flex: 1 1 140px;
+            min-width: 0;
+        }
+
+        .breakdown-row>div,
+        .total-hpp-bar>div {
+            min-width: 0;
+        }
+
+        .tech-table-scroll {
+            max-width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (max-width: 520px) {
+            .lf-layout-preview-trigger {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .lf-layout-preview-thumb-wrap {
+                flex: 0 0 auto;
+                width: 100%;
+            }
+
+            .lf-layout-preview-cta {
+                display: none;
+            }
+
+            .lf-layout-preview-overview {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .lf-size-item-row {
+                padding: 12px;
+            }
+
+            .lf-size-item-row .form-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-module-card-head {
+                flex-wrap: wrap;
+                align-items: flex-start;
+            }
+
+            .form-module-head-left {
+                width: 100%;
+                min-width: 0;
+            }
+
+            .form-module-card-head #addAdditionalComponentButton {
+                width: 100%;
+                max-width: none !important;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .selling-price-box {
+                padding: 14px;
+            }
+
+            .selling-price-box-val {
+                font-size: 24px;
+                overflow-wrap: anywhere;
+            }
+
+            .selling-price-box-sub {
+                gap: 10px;
+            }
+
+            .selling-price-box-sub>div {
+                flex-basis: 100%;
+            }
+
+            .selling-price-box-sub .sub-divider {
+                padding: 8px 0 0;
+                border-top: 1px solid var(--border);
+                border-left: 0;
+            }
+
+            .total-hpp-bar {
+                align-items: flex-start;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .total-hpp-bar-val {
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .modal-head-custom {
+                gap: 8px;
+                padding: 14px;
+            }
+
+            .modal-head-custom>div {
+                min-width: 0;
+            }
+
+            .modal-title-custom {
+                font-size: 1rem;
+                overflow-wrap: anywhere;
+            }
+
+            .modal-foot-custom {
+                flex-wrap: wrap;
+                padding: 12px;
+            }
+
+            .modal-foot-custom button {
+                flex: 1 1 100%;
+                justify-content: center;
+                min-width: 0;
+            }
+
+            #modalLFQuotation .printable-table {
+                width: 100%;
+                table-layout: fixed;
+                font-size: 11px;
+            }
+
+            #modalLFQuotation .printable-table th,
+            #modalLFQuotation .printable-table td {
+                padding: 7px !important;
+                overflow-wrap: anywhere;
+                word-break: normal;
+            }
+
+            #modalLFQuotation .printable-table th:nth-child(1),
+            #modalLFQuotation .printable-table td:nth-child(1) {
+                width: 42%;
+            }
+
+            #modalLFQuotation .printable-table th:nth-child(2),
+            #modalLFQuotation .printable-table td:nth-child(2) {
+                width: 18%;
+            }
+
+            #modalLFQuotation .printable-table th:nth-child(3),
+            #modalLFQuotation .printable-table td:nth-child(3) {
+                width: 19%;
+            }
+
+            #modalLFQuotation .printable-table th:nth-child(4),
+            #modalLFQuotation .printable-table td:nth-child(4) {
+                width: 21%;
+            }
+        }
+
+        @media (max-width: 520px) {
+            #modalLFTechnical .tech-kpi-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
         /* =========================================================
-           MODULAR FORM CARDS STYLING (UX IMPROVEMENT)
-        ========================================================== */
+                   MODULAR FORM CARDS STYLING (UX IMPROVEMENT)
+                ========================================================== */
         .form-module-card {
             background: var(--bg-card);
             border: 1px solid var(--border);
@@ -150,16 +632,19 @@
         [data-theme="dark"] input[type="date"] {
             color-scheme: dark !important;
         }
+
         :root[data-theme="light"] input[type="date"],
         [data-theme="light"] input[type="date"] {
             color-scheme: light !important;
         }
+
         input[type="date"].input {
             cursor: pointer;
             font-family: inherit;
             font-size: 13px;
             font-weight: 500;
         }
+
         :root[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
         [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator {
             filter: invert(1);
@@ -169,12 +654,14 @@
             padding: 4px;
             transition: all 0.15s ease;
         }
+
         :root[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator:hover,
         [data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator:hover {
             filter: invert(1);
             opacity: 1;
             background: rgba(255, 255, 255, 0.15);
         }
+
         :root[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator,
         [data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator {
             filter: none;
@@ -184,12 +671,14 @@
             padding: 4px;
             transition: all 0.15s ease;
         }
+
         :root[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator:hover,
         [data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator:hover {
             filter: none;
             opacity: 1;
             background: rgba(0, 0, 0, 0.08);
         }
+
         .quote-preset-btn {
             display: inline-flex;
             align-items: center;
@@ -206,11 +695,13 @@
             line-height: 1.4;
             user-select: none;
         }
+
         .quote-preset-btn:hover {
             background: var(--primary-soft);
             color: var(--primary);
             border-color: var(--primary);
         }
+
         .quote-preset-btn.active,
         .quote-preset-btn.is-active {
             background: var(--primary);
@@ -218,6 +709,7 @@
             border-color: var(--primary);
             box-shadow: 0 1px 3px var(--primary-ring);
         }
+
         .btn-copy-address {
             display: inline-flex;
             align-items: center;
@@ -234,6 +726,7 @@
             line-height: 1.4;
             user-select: none;
         }
+
         .btn-copy-address:hover {
             background: var(--primary-soft);
             color: var(--primary);
@@ -257,16 +750,19 @@
             cursor: pointer;
             transition: all 0.2s ease;
         }
+
         .btn-action-wa i {
             color: #22c55e;
             font-size: 15px;
             transition: transform 0.2s ease;
         }
+
         .btn-action-wa:hover {
             background: var(--bg-hover);
             border-color: #22c55e;
             color: #22c55e;
         }
+
         .btn-action-wa:hover i {
             transform: scale(1.15);
         }
@@ -281,6 +777,7 @@
             cursor: pointer;
             flex-shrink: 0;
         }
+
         .ppn-toggle-switch input {
             opacity: 0;
             width: 0;
@@ -288,15 +785,20 @@
             position: absolute;
             pointer-events: none;
         }
+
         .ppn-toggle-slider {
             position: absolute;
             cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
             background-color: #334155;
             border: 1px solid rgba(255, 255, 255, 0.22);
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             border-radius: 999px;
         }
+
         .ppn-toggle-slider:before {
             position: absolute;
             content: "";
@@ -309,14 +811,17 @@
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             border-radius: 50%;
         }
-        .ppn-toggle-switch input:checked + .ppn-toggle-slider {
+
+        .ppn-toggle-switch input:checked+.ppn-toggle-slider {
             background-color: #2563eb;
             border-color: #3b82f6;
             box-shadow: 0 0 10px rgba(37, 99, 235, 0.45);
         }
-        .ppn-toggle-switch input:checked + .ppn-toggle-slider:before {
+
+        .ppn-toggle-switch input:checked+.ppn-toggle-slider:before {
             transform: translateX(18px);
         }
+
         .wa-toast-container {
             position: fixed;
             top: 24px;
@@ -327,6 +832,7 @@
             gap: 10px;
             pointer-events: none;
         }
+
         .wa-toast {
             display: flex;
             align-items: center;
@@ -345,10 +851,12 @@
             opacity: 0;
             transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
         }
+
         .wa-toast.is-show {
             transform: translateX(0);
             opacity: 1;
         }
+
         .wa-toast-icon {
             width: 38px;
             height: 38px;
@@ -361,21 +869,25 @@
             font-size: 20px;
             flex-shrink: 0;
         }
+
         .wa-toast-content {
             flex: 1;
         }
+
         .wa-toast-title {
             font-size: 13.5px;
             font-weight: 700;
             color: var(--t-base);
             margin: 0 0 3px;
         }
+
         .wa-toast-desc {
             font-size: 12px;
             color: var(--t-muted);
             margin: 0;
             line-height: 1.45;
         }
+
         .wa-toast-close {
             background: transparent;
             border: none;
@@ -389,6 +901,7 @@
             border-radius: 6px;
             transition: all 0.15s;
         }
+
         .wa-toast-close:hover {
             color: var(--t-base);
             background: var(--bg-hover);
@@ -406,9 +919,10 @@
                 top: 20px;
             }
         }
+
         /* =========================================================
-           PRICE LIST LARGE FORMAT MATRIX COMPONENT
-        ========================================================= */
+                   PRICE LIST LARGE FORMAT MATRIX COMPONENT
+                ========================================================= */
         .lf-matrix-col {
             grid-column: 1 / -1;
             min-width: 0;
@@ -449,14 +963,14 @@
             width: 44px;
             height: 44px;
             border-radius: 11px;
-            background: linear-gradient(135deg, rgba(37,99,235,0.14) 0%, rgba(37,99,235,0.04) 100%);
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.14) 0%, rgba(37, 99, 235, 0.04) 100%);
             color: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 20px;
             flex-shrink: 0;
-            border: 1px solid rgba(37,99,235,0.2);
+            border: 1px solid rgba(37, 99, 235, 0.2);
         }
 
         .matrix-head-text {
@@ -718,8 +1232,8 @@
         }
 
         /* =========================================================
-           SOLID, OPAQUE & PERFECTLY ALIGNED LARGE FORMAT TABLE (NO OVERLAP / TRANSPARENCY)
-        ========================================================= */
+                   SOLID, OPAQUE & PERFECTLY ALIGNED LARGE FORMAT TABLE (NO OVERLAP / TRANSPARENCY)
+                ========================================================= */
         #lfPriceListTable {
             border-collapse: separate !important;
             border-spacing: 0 !important;
@@ -741,6 +1255,7 @@
         #lfPriceListTable thead tr:nth-child(1) {
             height: 42px !important;
         }
+
         #lfPriceListTable thead tr:nth-child(1) th {
             position: sticky !important;
             top: 0 !important;
@@ -766,6 +1281,7 @@
         #lfPriceListTable thead tr:nth-child(2) {
             height: 38px !important;
         }
+
         #lfPriceListTable thead tr:nth-child(2) th {
             position: sticky !important;
             top: 42px !important;
@@ -829,6 +1345,7 @@
             z-index: 5 !important;
             background-color: #141b2d !important;
         }
+
         :root[data-theme="light"] #lfPriceListTable tbody td.details-digital-sticky {
             background-color: #ffffff !important;
         }
@@ -837,6 +1354,7 @@
             background-color: #1c2538 !important;
             background-image: none !important;
         }
+
         :root[data-theme="light"] #lfPriceListTable tbody tr:hover td.details-digital-sticky {
             background-color: #f1f5f9 !important;
             background-image: none !important;
@@ -850,6 +1368,7 @@
             font-weight: 700;
             border-bottom: 2px solid #f59e0b !important;
         }
+
         :root[data-theme="light"] #lfPriceListTable thead th.col-price-general {
             background-color: #fef3c7 !important;
             color: #92400e !important;
@@ -863,6 +1382,7 @@
             font-weight: 700;
             border-bottom: 2px solid #8b5cf6 !important;
         }
+
         :root[data-theme="light"] #lfPriceListTable thead th.col-price-division {
             background-color: #ede9fe !important;
             color: #5b21b6 !important;
@@ -876,6 +1396,7 @@
             font-weight: 700;
             border-bottom: 2px solid #0ea5e9 !important;
         }
+
         :root[data-theme="light"] #lfPriceListTable thead th.col-price-plain {
             background-color: #e0f2fe !important;
             color: #0369a1 !important;
@@ -896,6 +1417,7 @@
             color: #fbbf24 !important;
             font-weight: 700;
         }
+
         :root[data-theme="light"] #lfPriceListTable tbody td.col-price-general {
             color: #b45309 !important;
         }
@@ -904,6 +1426,7 @@
             color: #c4b5fd !important;
             font-weight: 700;
         }
+
         :root[data-theme="light"] #lfPriceListTable tbody td.col-price-division {
             color: #6d28d9 !important;
         }
@@ -912,6 +1435,7 @@
             color: #7dd3fc !important;
             font-weight: 700;
         }
+
         :root[data-theme="light"] #lfPriceListTable tbody td.col-price-plain {
             color: #0284c7 !important;
         }
@@ -920,6 +1444,7 @@
             background-color: #1c2538 !important;
             background-image: none !important;
         }
+
         :root[data-theme="light"] #lfPriceListTable tbody tr:hover td {
             background-color: #f1f5f9 !important;
             background-image: none !important;
@@ -1019,8 +1544,8 @@
         }
 
         /* =========================================================
-           CLEAN, SPACIOUS & MODERN DISPLAY PRICE LIST TABLE FOR LARGE FORMAT
-        ========================================================= */
+                   CLEAN, SPACIOUS & MODERN DISPLAY PRICE LIST TABLE FOR LARGE FORMAT
+                ========================================================= */
         #displayPriceListTable {
             border-collapse: separate !important;
             border-spacing: 0 !important;
@@ -1062,6 +1587,7 @@
             font-weight: 700;
             border-bottom: 2px solid #f59e0b !important;
         }
+
         :root[data-theme="light"] #displayPriceListTable thead th.col-display-group-gen {
             background-color: #fef3c7 !important;
             color: #92400e !important;
@@ -1074,6 +1600,7 @@
             font-weight: 700;
             border-bottom: 2px solid #8b5cf6 !important;
         }
+
         :root[data-theme="light"] #displayPriceListTable thead th.col-display-group-div {
             background-color: #ede9fe !important;
             color: #5b21b6 !important;
@@ -1086,6 +1613,7 @@
             font-weight: 700;
             font-variant-numeric: tabular-nums;
         }
+
         :root[data-theme="light"] #displayPriceListTable tbody td.col-display-col-gen {
             color: #b45309 !important;
         }
@@ -1095,6 +1623,7 @@
             font-weight: 700;
             font-variant-numeric: tabular-nums;
         }
+
         :root[data-theme="light"] #displayPriceListTable tbody td.col-display-col-div {
             color: #6d28d9 !important;
         }
@@ -1122,6 +1651,7 @@
             z-index: 5 !important;
             background-color: #141b2d !important;
         }
+
         :root[data-theme="light"] #displayPriceListTable tbody td.details-digital-sticky {
             background-color: #ffffff !important;
         }
@@ -1130,6 +1660,7 @@
             background-color: #1c2538 !important;
             background-image: none !important;
         }
+
         :root[data-theme="light"] #displayPriceListTable tbody tr:hover td.details-digital-sticky {
             background-color: #f1f5f9 !important;
             background-image: none !important;
@@ -1139,6 +1670,7 @@
             background-color: #1c2538 !important;
             background-image: none !important;
         }
+
         :root[data-theme="light"] #displayPriceListTable tbody tr:hover td {
             background-color: #f1f5f9 !important;
             background-image: none !important;
@@ -1162,6 +1694,7 @@
             color: #60a5fa;
             border: 1px solid rgba(37, 99, 235, 0.3);
         }
+
         :root[data-theme="light"] .display-type-pill--package {
             background: #eff6ff;
             color: #1d4ed8;
@@ -1173,6 +1706,7 @@
             color: #fbbf24;
             border: 1px solid rgba(245, 158, 11, 0.35);
         }
+
         :root[data-theme="light"] .display-type-pill--frame {
             background: #fef3c7;
             color: #b45309;
@@ -1318,11 +1852,11 @@
 
         /* Selling Price Box - Konsisten dengan A3+ */
         .selling-price-box {
-            background: linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(37, 99, 235, 0.02) 100%);
-            border: 1.5px solid rgba(37, 99, 235, 0.28);
-            border-radius: 12px;
-            padding: 18px;
-            margin-bottom: 20px;
+            background: transparent;
+            border: 0;
+            border-radius: 0;
+            padding: 0;
+            margin-bottom: 0;
         }
 
         .selling-price-box-label {
@@ -1696,27 +2230,34 @@
                 margin-bottom: 16px;
                 border-radius: 10px;
             }
+
             .form-module-card-head {
                 padding: 12px 14px;
             }
+
             .form-module-card-body {
                 padding: 14px;
             }
+
             .form-module-title {
                 font-size: 13.5px;
             }
+
             .form-module-subtitle {
                 font-size: 11.5px;
             }
+
             .address-sync-panel {
                 padding: 12px;
                 margin-bottom: 16px;
             }
+
             .address-sync-header {
                 flex-direction: column;
                 align-items: flex-start;
                 gap: 6px;
             }
+
             .address-sync-header .btn-copy-address {
                 align-self: flex-start;
             }
@@ -1811,9 +2352,15 @@
             display: inline-block;
             animation: lfspin 1s linear infinite;
         }
+
         @keyframes lfspin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
         }
 
         /* Custom Width Inputs (Material & Laminasi) - Theme adaptive (Light & Dark) */
@@ -1860,6 +2407,202 @@
             opacity: 0.65 !important;
             cursor: not-allowed !important;
         }
+
+        .global-pricing-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            margin-bottom: 10px;
+        }
+
+        .global-pricing-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .global-pricing-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--t-muted);
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .global-discount-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .global-discount-pill {
+            position: relative;
+            flex: 1 1 auto;
+            min-width: max-content;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .global-discount-pill input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .global-discount-pill-body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-muted);
+            color: var(--t-muted);
+            font-size: 11.5px;
+            font-weight: 600;
+            text-align: center;
+            user-select: none;
+            transition: all 0.15s ease;
+        }
+
+        .global-discount-pill:hover .global-discount-pill-body {
+            border-color: rgba(37, 99, 235, 0.45);
+            color: var(--t-base);
+        }
+
+        .global-discount-pill input[type="radio"]:checked+.global-discount-pill-body {
+            background: rgba(37, 99, 235, 0.14);
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 700;
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.18);
+        }
+
+        .global-discount-value-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .global-discount-value-row[hidden] {
+            display: none !important;
+        }
+
+        .global-discount-input-group {
+            display: flex;
+            align-items: stretch;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-muted);
+            transition: border-color 0.15s ease;
+        }
+
+        .global-discount-input-group:focus-within {
+            border-color: var(--primary);
+        }
+
+        .global-discount-input-group .input {
+            flex: 1;
+            min-width: 0;
+            padding: 7px 10px;
+            border: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .global-discount-unit {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 11px;
+            border-left: 1px solid var(--border);
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .lf-global-quote-totals {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-muted);
+        }
+
+        .lf-global-quote-total-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--t-muted);
+            font-size: 12px;
+        }
+
+        .lf-global-quote-total-row strong {
+            color: var(--t-base);
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .lf-global-quote-discount-row,
+        .lf-global-quote-tax-row {
+            color: #dc2626;
+        }
+
+        .lf-global-quote-discount-row strong {
+            color: #dc2626;
+        }
+
+        .lf-global-quote-tax-row,
+        .lf-global-quote-tax-row strong {
+            color: #2563eb;
+        }
+
+        .lf-global-quote-grand-total {
+            align-items: center;
+            margin: 4px -4px -4px;
+            padding: 12px;
+            border: 1px solid rgba(37, 99, 235, 0.32);
+            border-radius: 8px;
+            background: rgba(37, 99, 235, 0.09);
+            color: var(--t-base);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .lf-global-quote-grand-total strong {
+            color: var(--primary);
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        @media (max-width: 420px) {
+            .global-discount-pills {
+                flex-direction: column;
+            }
+
+            .global-discount-pill {
+                width: 100%;
+            }
+        }
     </style>
 
     <div class="shell">
@@ -1883,7 +2626,8 @@
                             Buat Estimasi Large Format
                         </h1>
                         <p class="hero-sub" style="margin: 0;">
-                            Kalkulasi cepat dan presisi untuk spanduk, banner, sticker outdoor/indoor, display, dan konfigurasi bahan roll dengan simulasi layout baris serta finishing.
+                            Kalkulasi cepat dan presisi untuk spanduk, banner, sticker outdoor/indoor, display, dan
+                            konfigurasi bahan roll dengan simulasi layout baris serta finishing.
                         </p>
                     </div>
                     <div>
@@ -1921,7 +2665,8 @@
                                         <div class="form-module-step-badge">1</div>
                                         <div>
                                             <h3 class="form-module-title">Informasi Pelanggan &amp; Lokasi</h3>
-                                            <p class="form-module-subtitle">Cabang operasional, level harga, sales PIC, dan data penawaran resmi Cetakia.</p>
+                                            <p class="form-module-subtitle">Cabang operasional, level harga, sales PIC, dan
+                                                data penawaran resmi Cetakia.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -1988,12 +2733,15 @@
                                             <select id="cetakia_user_id" name="user_id" class="select select2">
                                                 <option value="">-- Pilih Sales (Cetakia) --</option>
                                                 @foreach ($salesUsers ?? [] as $sales)
-                                                    <option value="{{ $sales['id'] }}" {{ $loop->first ? 'selected' : '' }}>
-                                                        {{ $sales['name'] }} ({{ $sales['role_name'] ?? $sales['role'] ?? 'Sales' }})
+                                                    <option value="{{ $sales['id'] }}"
+                                                        {{ $loop->first ? 'selected' : '' }}>
+                                                        {{ $sales['name'] }}
+                                                        ({{ $sales['role_name'] ?? ($sales['role'] ?? 'Sales') }})
                                                     </option>
                                                 @endforeach
                                             </select>
-                                            <small class="field-help">Digunakan untuk penerbitan kode penawaran resmi Cetakia.</small>
+                                            <small class="field-help">Digunakan untuk penerbitan kode penawaran resmi
+                                                Cetakia.</small>
                                         </div>
 
                                         {{-- Syarat Pembayaran (Terms) --}}
@@ -2016,12 +2764,15 @@
                                         {{-- Nama Pelanggan (Select2 Cetakia) --}}
                                         <div class="field" style="margin-bottom: 16px;">
                                             <label class="field-label" for="customer_id">
-                                                Nama Pelanggan / Perusahaan (Cetakia) <span style="color: #ef4444;">*</span>
+                                                Nama Pelanggan / Perusahaan (Cetakia) <span
+                                                    style="color: #ef4444;">*</span>
                                             </label>
-                                            <select id="customer_id" name="customer_id" class="select" style="width: 100%;">
+                                            <select id="customer_id" name="customer_id" class="select"
+                                                style="width: 100%;">
                                                 <option value="">-- Pilih Pelanggan (Cetakia) --</option>
                                             </select>
-                                            <input type="hidden" id="customer_name" name="customer_name" value="">
+                                            <input type="hidden" id="customer_name" name="customer_name"
+                                                value="">
                                         </div>
 
                                         {{-- No. WhatsApp / Telepon --}}
@@ -2029,8 +2780,8 @@
                                             <label class="field-label" for="customer_phone">
                                                 No. WhatsApp / Telepon (Opsional)
                                             </label>
-                                            <input type="text" id="customer_phone" name="customer_phone" class="input"
-                                                placeholder="Contoh: 08123456789">
+                                            <input type="text" id="customer_phone" name="customer_phone"
+                                                class="input" placeholder="Contoh: 08123456789">
                                         </div>
                                     </div>
 
@@ -2042,7 +2793,8 @@
                                                 <span>Alamat Penagihan &amp; Pengiriman (Quotation Cetakia)</span>
                                                 <span class="badge-req-cetakia">Wajib Cetakia</span>
                                             </div>
-                                            <button type="button" id="btn_copy_bill_to_lf" class="btn-copy-address" title="Salin Alamat Penagihan ke Alamat Pengiriman">
+                                            <button type="button" id="btn_copy_bill_to_lf" class="btn-copy-address"
+                                                title="Salin Alamat Penagihan ke Alamat Pengiriman">
                                                 <i class="bi bi-copy"></i> Sama dgn Bill To
                                             </button>
                                         </div>
@@ -2050,20 +2802,24 @@
                                         <div class="form-grid">
                                             {{-- Alamat Penagihan (Bill To) --}}
                                             <div class="field" style="margin-bottom: 0;">
-                                                <label class="field-label" for="bill_to" style="font-size: 12px; margin-bottom: 4px; color: var(--t-muted);">
-                                                    Alamat Penagihan (Bill To) <span class="req" style="color: #ef4444;">*</span>
+                                                <label class="field-label" for="bill_to"
+                                                    style="font-size: 12px; margin-bottom: 4px; color: var(--t-muted);">
+                                                    Alamat Penagihan (Bill To) <span class="req"
+                                                        style="color: #ef4444;">*</span>
                                                 </label>
-                                                <textarea id="bill_to" name="bill_to" class="input address-textarea" rows="2" style="height: auto; min-height: 58px; resize: vertical;"
-                                                    placeholder="Alamat penagihan pelanggan..."></textarea>
+                                                <textarea id="bill_to" name="bill_to" class="input address-textarea" rows="2"
+                                                    style="height: auto; min-height: 58px; resize: vertical;" placeholder="Alamat penagihan pelanggan..."></textarea>
                                             </div>
 
                                             {{-- Alamat Pengiriman (Ship To) --}}
                                             <div class="field" style="margin-bottom: 0;">
-                                                <label class="field-label" for="ship_to" style="font-size: 12px; margin-bottom: 4px; color: var(--t-muted);">
-                                                    Alamat Pengiriman (Ship To) <span class="req" style="color: #ef4444;">*</span>
+                                                <label class="field-label" for="ship_to"
+                                                    style="font-size: 12px; margin-bottom: 4px; color: var(--t-muted);">
+                                                    Alamat Pengiriman (Ship To) <span class="req"
+                                                        style="color: #ef4444;">*</span>
                                                 </label>
-                                                <textarea id="ship_to" name="ship_to" class="input address-textarea" rows="2" style="height: auto; min-height: 58px; resize: vertical;"
-                                                    placeholder="Alamat tujuan pengiriman..."></textarea>
+                                                <textarea id="ship_to" name="ship_to" class="input address-textarea" rows="2"
+                                                    style="height: auto; min-height: 58px; resize: vertical;" placeholder="Alamat tujuan pengiriman..."></textarea>
                                             </div>
                                         </div>
                                     </div>
@@ -2075,32 +2831,40 @@
                                             <label class="field-label" for="quotation_date">
                                                 Tanggal Penawaran
                                             </label>
-                                            <input type="date" id="quotation_date" name="quotation_date" class="input"
-                                                value="{{ date('Y-m-d') }}">
+                                            <input type="date" id="quotation_date" name="quotation_date"
+                                                class="input" value="{{ date('Y-m-d') }}">
                                         </div>
 
                                         {{-- Masa Berlaku Penawaran --}}
                                         <div class="field" style="margin-bottom: 16px;">
-                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                                <label class="field-label" for="quotation_expired" style="margin-bottom: 0;">
+                                            <div
+                                                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                                <label class="field-label" for="quotation_expired"
+                                                    style="margin-bottom: 0;">
                                                     Masa Berlaku Penawaran (Expired)
                                                 </label>
                                                 <div style="display: flex; gap: 5px;">
-                                                    <button type="button" class="quote-preset-btn btn-expire-preset-lf" data-days="3" title="Berlaku 3 Hari">+3 Hr</button>
-                                                    <button type="button" class="quote-preset-btn btn-expire-preset-lf" data-days="7" title="Berlaku 7 Hari">+7 Hr</button>
-                                                    <button type="button" class="quote-preset-btn btn-expire-preset-lf" data-days="14" title="Berlaku 14 Hari">+14 Hr</button>
-                                                    <button type="button" class="quote-preset-btn btn-expire-preset-lf active" data-days="30" title="Berlaku 30 Hari">+30 Hr</button>
+                                                    <button type="button" class="quote-preset-btn btn-expire-preset-lf"
+                                                        data-days="3" title="Berlaku 3 Hari">+3 Hr</button>
+                                                    <button type="button" class="quote-preset-btn btn-expire-preset-lf"
+                                                        data-days="7" title="Berlaku 7 Hari">+7 Hr</button>
+                                                    <button type="button" class="quote-preset-btn btn-expire-preset-lf"
+                                                        data-days="14" title="Berlaku 14 Hari">+14 Hr</button>
+                                                    <button type="button"
+                                                        class="quote-preset-btn btn-expire-preset-lf active"
+                                                        data-days="30" title="Berlaku 30 Hari">+30 Hr</button>
                                                 </div>
                                             </div>
-                                            <input type="date" id="quotation_expired" name="quotation_expired" class="input"
-                                                value="{{ date('Y-m-d', strtotime('+30 days')) }}">
+                                            <input type="date" id="quotation_expired" name="quotation_expired"
+                                                class="input" value="{{ date('Y-m-d', strtotime('+30 days')) }}">
                                         </div>
                                     </div>
 
                                     {{-- Catatan Khusus --}}
                                     <div class="field" style="margin-bottom: 0;">
                                         <label class="field-label" for="customer_notes">
-                                            Catatan Khusus Penawaran / Produksi <span style="font-weight: 400; color: var(--t-muted); font-size: 11.5px;">(Opsional)</span>
+                                            Catatan Khusus Penawaran / Produksi <span
+                                                style="font-weight: 400; color: var(--t-muted); font-size: 11.5px;">(Opsional)</span>
                                         </label>
                                         <input type="text" id="customer_notes" name="customer_notes" class="input"
                                             placeholder="Contoh: Mata ayam 4 sudut, lebihan bahan keliling 2 cm...">
@@ -2117,7 +2881,8 @@
                                         <div class="form-module-step-badge">2</div>
                                         <div>
                                             <h3 class="form-module-title">Spesifikasi Cetak Large Format</h3>
-                                            <p class="form-module-subtitle">Kategori material outdoor/indoor, ukuran cetak (panjang &amp; lebar), dan laminasi.</p>
+                                            <p class="form-module-subtitle">Kategori material outdoor/indoor, ukuran cetak
+                                                (panjang &amp; lebar), dan laminasi.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -2155,11 +2920,21 @@
                                     </div>
 
                                     {{-- Dimensi Panjang & Lebar (Hidden jika Display) --}}
-                                    <div id="dimensionHeaderWrap" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                                        <span style="font-size: 11.5px; font-weight: 700; color: var(--t-muted); text-transform: uppercase; letter-spacing: 0.5px;">Dimensi Produk</span>
-                                        <button type="button" id="btnSwapDimensionsForm" class="btn" style="background: rgba(59, 130, 246, 0.1); color: var(--primary); border: 1px solid rgba(59, 130, 246, 0.25); font-size: 11.5px; padding: 3px 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; transition: all 0.2s ease;">
-                                            <i class="bi bi-arrow-left-right"></i> Tukar Panjang &amp; Lebar
-                                        </button>
+                                    <div id="dimensionHeaderWrap"
+                                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;">
+                                        <span
+                                            style="font-size: 11.5px; font-weight: 700; color: var(--t-muted); text-transform: uppercase; letter-spacing: 0.5px;">Dimensi
+                                            Produk</span>
+                                        <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+                                            <button type="button" id="btnAddLfSizeItem" class="btn"
+                                                style="background: rgba(16, 185, 129, 0.1); color: #059669; border: 1px solid rgba(16, 185, 129, 0.25); font-size: 11.5px; padding: 5px 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-weight: 600;">
+                                                <i class="bi bi-plus-lg"></i> Tambah Ukuran
+                                            </button>
+                                            <button type="button" id="btnSwapDimensionsForm" class="btn"
+                                                style="background: rgba(59, 130, 246, 0.1); color: var(--primary); border: 1px solid rgba(59, 130, 246, 0.25); font-size: 11.5px; padding: 5px 10px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-weight: 600; transition: all 0.2s ease;">
+                                                <i class="bi bi-arrow-left-right"></i> Tukar Ukuran Pertama
+                                            </button>
+                                        </div>
                                     </div>
                                     <div class="form-grid" id="dimensionFieldsGrid">
                                         {{-- Panjang --}}
@@ -2171,8 +2946,8 @@
 
                                             <div class="input-suffix">
                                                 <input id="length" name="length" class="input" type="number"
-                                                    min="0.01" step="0.01" inputmode="decimal" placeholder="Contoh: 300"
-                                                    value="{{ old('length') }}" required>
+                                                    min="0.01" step="0.01" inputmode="decimal"
+                                                    placeholder="Contoh: 300" value="{{ old('length') }}" required>
                                             </div>
                                         </div>
 
@@ -2195,7 +2970,7 @@
                                         {{-- Quantity --}}
                                         <div class="field" style="margin-bottom: 20px;">
                                             <label class="field-label" for="qty">
-                                                Jumlah (pcs)
+                                                Jumlah Ukuran Pertama (pcs)
                                                 <span class="req">*</span>
                                             </label>
 
@@ -2206,6 +2981,13 @@
                                             </div>
                                         </div>
 
+                                        <div id="additionalSizeItemsContainer" class="lf-size-items-container"></div>
+                                        <small class="field-help" id="sizeItemsHelp"
+                                            style="display: block; margin: -4px 0 16px;">
+                                            Ukuran dengan material yang sama dapat disusun bersama selama lebar roll
+                                            mencukupi.
+                                        </small>
+
                                         {{-- Lebar Bahan Tersedia --}}
                                         <div class="field" id="materialSizeField" style="margin-bottom: 20px;">
                                             <label class="field-label" for="material_size_id">
@@ -2213,7 +2995,8 @@
                                                 <span class="req">*</span>
                                             </label>
 
-                                            <select id="material_size_id" name="material_size_id" class="select select2" required>
+                                            <select id="material_size_id" name="material_size_id" class="select select2"
+                                                required>
                                                 <option value="">Pilih Lebar Bahan</option>
                                             </select>
 
@@ -2222,14 +3005,16 @@
                                                 class="input mt-2" placeholder="Masukkan lebar bahan custom (cm)"
                                                 min="0.01" step="any" style="display: none;" disabled>
 
-                                            <div class="field mt-2" id="materialPriceReferenceField" style="display: none;">
+                                            <div class="field mt-2" id="materialPriceReferenceField"
+                                                style="display: none;">
                                                 <label class="field-label" for="material_price_reference_select">
                                                     Ukuran Referensi Harga Vendor <span class="req">*</span>
                                                 </label>
                                                 <select id="material_price_reference_select" class="select select2">
                                                     <option value=""></option>
                                                 </select>
-                                                <small class="field-help">Pilih ukuran vendor sebagai acuan harga untuk lebar custom.</small>
+                                                <small class="field-help">Pilih ukuran vendor sebagai acuan harga untuk
+                                                    lebar custom.</small>
                                             </div>
 
                                             <small class="field-help" id="materialSizeHelp">
@@ -2260,20 +3045,50 @@
                                                 Ukuran Laminasi
                                             </label>
 
-                                            <select id="lamination_size_id" name="lamination_size_id" class="select select2">
+                                            <select id="lamination_size_id" name="lamination_size_id"
+                                                class="select select2">
                                                 <option value="">Pilih Ukuran Laminasi</option>
                                             </select>
 
                                             {{-- Custom Input Lebar Laminasi --}}
-                                            <input type="number" id="lamination_custom_width" name="lamination_custom_width"
-                                                class="input mt-2" placeholder="Masukkan lebar laminasi custom (cm)"
-                                                min="0.01" step="any" style="display: none;" disabled>
+                                            <input type="number" id="lamination_custom_width"
+                                                name="lamination_custom_width" class="input mt-2"
+                                                placeholder="Masukkan lebar laminasi custom (cm)" min="0.01"
+                                                step="any" style="display: none;" disabled>
 
                                             <small class="field-help">
                                                 Pilih laminasi terlebih dahulu.
                                             </small>
                                         </div>
                                     </div>
+
+                                    <button type="button" id="btnOpenLfLayoutPreview" class="lf-layout-preview-trigger"
+                                        disabled aria-haspopup="dialog" aria-controls="modalLFLayoutPreview">
+                                        <span class="lf-layout-preview-thumb-wrap">
+                                            <canvas id="lfLayoutPreviewThumbnail" class="lf-layout-preview-canvas"
+                                                width="440" height="168" aria-hidden="true"></canvas>
+                                            <span class="lf-layout-preview-thumb-badge"><i
+                                                    class="bi bi-grid-3x3-gap-fill"></i> Layout</span>
+                                        </span>
+                                        <span class="lf-layout-preview-trigger-copy">
+                                            <span class="lf-layout-preview-eyebrow"><i class="bi bi-printer"></i>
+                                                Visualisasi Produksi</span>
+                                            <strong class="lf-layout-preview-trigger-title">Preview Layout Roll</strong>
+                                            <small id="lfLayoutPreviewTriggerLabel"
+                                                class="lf-layout-preview-trigger-label">Lengkapi spesifikasi untuk
+                                                menghitung susunan roll.</small>
+                                            <span class="lf-layout-preview-trigger-stats" aria-label="Ringkasan layout">
+                                                <span><i class="bi bi-arrows"></i><b id="lfLayoutPreviewTriggerRoll">- cm
+                                                        roll</b></span>
+                                                <span><i class="bi bi-grid"></i><b id="lfLayoutPreviewTriggerRows">-
+                                                        baris</b></span>
+                                                <span><i class="bi bi-rulers"></i><b id="lfLayoutPreviewTriggerLength">- m
+                                                        produksi</b></span>
+                                            </span>
+                                        </span>
+                                        <span class="lf-layout-preview-cta" aria-hidden="true"><i
+                                                class="bi bi-arrow-up-right"></i></span>
+                                    </button>
                                 </div>
                             </section>
 
@@ -2286,10 +3101,12 @@
                                         <div class="form-module-step-badge">3</div>
                                         <div>
                                             <h3 class="form-module-title">Komponen Tambahan / Finishing</h3>
-                                            <p class="form-module-subtitle">Finishing mata ayam, lem, selongsong, atau jasa pemasangan.</p>
+                                            <p class="form-module-subtitle">Finishing mata ayam, lem, selongsong, atau jasa
+                                                pemasangan.</p>
                                         </div>
                                     </div>
-                                    <button type="button" class="btn btn--primary" id="addAdditionalComponentButton" style="max-width: 220px;">
+                                    <button type="button" class="btn btn--primary" id="addAdditionalComponentButton"
+                                        style="max-width: 220px;">
                                         <i class="bi bi-plus-lg"></i> Tambah Komponen
                                     </button>
                                 </div>
@@ -2302,110 +3119,41 @@
                             </section>
 
                             {{-- =========================================================
-                                4. DISKON, ESTIMASI WAKTU & AKSI
+                                4. ESTIMASI WAKTU & AKSI
                             ========================================================== --}}
                             <section class="card form-module-card" style="margin-bottom: 24px;">
                                 <div class="form-module-card-head">
                                     <div class="form-module-head-left">
                                         <div class="form-module-step-badge">4</div>
                                         <div>
-                                            <h3 class="form-module-title">Diskon, Estimasi Waktu &amp; Aksi</h3>
-                                            <p class="form-module-subtitle">Potongan harga penawaran dan estimasi durasi hari kerja pengerjaan.</p>
+                                            <h3 class="form-module-title">Estimasi Waktu &amp; Aksi</h3>
+                                            <p class="form-module-subtitle">Atur estimasi durasi hari kerja pengerjaan.</p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="form-module-card-body">
-                                    <div class="field" style="margin-bottom: 20px;">
-                                        <label class="field-label">
-                                            Jenis Diskon
+                                    <div class="field" style="max-width: 420px; margin-bottom: 20px;">
+                                        <label class="field-label" for="estimation_time">
+                                            Estimasi Waktu Pengerjaan (Hari Kerja)
                                             <span class="req">*</span>
                                         </label>
 
-                                        <div class="discount-options">
-                                            {{-- Tanpa Diskon --}}
-                                            <label class="discount-option">
-                                                <input type="radio" name="discount_type" value="none" checked>
-                                                <span class="discount-option__content">
-                                                    <span class="discount-option__icon">
-                                                        <i class="bi bi-tag"></i>
-                                                    </span>
-                                                    <span class="discount-option__text">
-                                                        <strong>Tanpa Diskon</strong>
-                                                        <small>Harga normal</small>
-                                                    </span>
-                                                </span>
-                                            </label>
-
-                                            {{-- Diskon Persen --}}
-                                            <label class="discount-option">
-                                                <input type="radio" name="discount_type" value="percentage">
-                                                <span class="discount-option__content">
-                                                    <span class="discount-option__icon">
-                                                        <i class="bi bi-percent"></i>
-                                                    </span>
-                                                    <span class="discount-option__text">
-                                                        <strong>Diskon Persen</strong>
-                                                        <small>Potongan berdasarkan persentase</small>
-                                                    </span>
-                                                </span>
-                                            </label>
-
-                                            {{-- Diskon Nominal --}}
-                                            <label class="discount-option">
-                                                <input type="radio" name="discount_type" value="nominal">
-                                                <span class="discount-option__content">
-                                                    <span class="discount-option__icon">
-                                                        <i class="bi bi-cash-stack"></i>
-                                                    </span>
-                                                    <span class="discount-option__text">
-                                                        <strong>Diskon Nominal</strong>
-                                                        <small>Potongan berdasarkan nominal rupiah</small>
-                                                    </span>
-                                                </span>
-                                            </label>
+                                        <div class="input-suffix">
+                                            <input id="estimation_time" name="estimation_time" class="input"
+                                                type="number" min="1" step="1" inputmode="numeric"
+                                                placeholder="Contoh: 1" value="{{ old('estimation_time', 1) }}" required>
                                         </div>
-                                    </div>
-
-                                    <div class="form-grid">
-                                        {{-- Input Diskon --}}
-                                        <div class="field" id="discountValueField" hidden>
-                                            <div style="display: flex; align-items: center; gap: 5px;">
-                                                <label class="field-label" for="discount_value" id="discountValueLabel">
-                                                    Nilai Diskon
-                                                </label>
-                                                <span class="input-suffix__text" id="discountSuffix">
-                                                    %
-                                                </span>
-                                            </div>
-
-                                            <div class="input-suffix" id="discountInputWrapper">
-                                                <input id="discount_value" name="discount_value" class="input"
-                                                    type="text" inputmode="decimal" placeholder="0" disabled>
-                                            </div>
-                                        </div>
-
-                                        {{-- Estimasi Waktu (Lead Time) --}}
-                                        <div class="field" style="margin-bottom: 20px;">
-                                            <label class="field-label" for="estimation_time">
-                                                Estimasi Waktu Pengerjaan (Hari Kerja)
-                                                <span class="req">*</span>
-                                            </label>
-
-                                            <div class="input-suffix">
-                                                <input id="estimation_time" name="estimation_time" class="input"
-                                                    type="number" min="1" step="1" inputmode="numeric"
-                                                    placeholder="Contoh: 1" value="{{ old('estimation_time', 1) }}" required>
-                                            </div>
-                                            <small class="field-help">Ditampilkan pada ringkasan penawaran pelanggan.</small>
-                                        </div>
+                                        <small class="field-help">Ditampilkan pada ringkasan penawaran pelanggan.</small>
                                     </div>
                                 </div>
 
                                 {{-- Card Actions: Status, Reset & Batal --}}
-                                <div class="form-actions" style="padding: 16px 20px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                                <div class="form-actions"
+                                    style="padding: 16px 20px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
                                     <span class="badge dot success" id="realtimeStatusBadge">
-                                        <i class="bi bi-lightning-charge-fill" style="margin-right: 4px;"></i> Kalkulasi Otomatis Aktif
+                                        <i class="bi bi-lightning-charge-fill" style="margin-right: 4px;"></i> Kalkulasi
+                                        Otomatis Aktif
                                     </span>
 
                                     <div style="display: flex; gap: 8px;">
@@ -2430,9 +3178,11 @@
                             {{-- CARD HEAD DENGAN GRADASI BIRU IDENTIK DENGAN DIGITAL PRINT A3+ --}}
                             <div class="card-head"
                                 style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: #fff; padding: 18px 20px; border-radius: 13px 13px 0 0; margin-bottom: 0;">
-                                <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
+                                <div
+                                    style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
                                     <div>
-                                        <span class="eyebrow" style="color: #93c5fd; font-size: 11px; letter-spacing: 0.8px;">
+                                        <span class="eyebrow"
+                                            style="color: #93c5fd; font-size: 11px; letter-spacing: 0.8px;">
                                             HASIL KALKULASI REAL-TIME
                                         </span>
                                         <h2 style="font-size: 1.15rem; font-weight: 700; color: #ffffff; margin: 4px 0 0;">
@@ -2448,87 +3198,63 @@
 
                             <div style="padding: 20px;">
                                 {{-- INITIAL PLACEHOLDER --}}
-                                <div id="liveEmptyState" style="text-align: center; padding: 36px 16px; color: var(--t-muted);">
-                                    <div style="width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 14px; background: rgba(59, 130, 246, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                                <div id="liveEmptyState"
+                                    style="text-align: center; padding: 36px 16px; color: var(--t-muted);">
+                                    <div
+                                        style="width: 54px; height: 54px; margin: 0 auto 14px; border-radius: 14px; background: rgba(59, 130, 246, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 24px;">
                                         <i class="bi bi-calculator"></i>
                                     </div>
-                                    <h4 style="font-size: 15px; font-weight: 700; color: var(--t-base); margin: 0 0 6px;">Kalkulasi Otomatis Siap</h4>
+                                    <h4 style="font-size: 15px; font-weight: 700; color: var(--t-base); margin: 0 0 6px;">
+                                        Kalkulasi Otomatis Siap</h4>
                                     <p style="font-size: 12.5px; margin: 0; line-height: 1.5;">
-                                        Silakan lengkapi pilihan <strong>Material</strong>, <strong>Ukuran (cm)</strong>, dan <strong>Jumlah</strong> untuk melihat kalkulasi harga real-time.
+                                        Silakan lengkapi pilihan <strong>Material</strong>, <strong>Ukuran (cm)</strong>,
+                                        dan <strong>Jumlah</strong> untuk melihat kalkulasi harga real-time.
+                                    </p>
+                                    <p id="lfQueueRetainedHint"
+                                        style="display: none; margin: 12px 0 0; padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-muted); font-size: 11.5px; line-height: 1.5;">
+                                        Produk yang sudah ditambahkan tetap tersimpan. Pilih kategori dan material untuk
+                                        menghitung produk berikutnya.
                                     </p>
                                 </div>
 
                                 {{-- ERROR / WARNING STATE --}}
-                                <div id="liveErrorState" style="display: none; padding: 24px 16px; border-radius: 12px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); text-align: center;">
-                                    <div style="width: 50px; height: 50px; margin: 0 auto 12px; border-radius: 14px; background: rgba(239, 68, 68, 0.15); color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                                <div id="liveErrorState"
+                                    style="display: none; padding: 24px 16px; border-radius: 12px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.3); text-align: center;">
+                                    <div
+                                        style="width: 50px; height: 50px; margin: 0 auto 12px; border-radius: 14px; background: rgba(239, 68, 68, 0.15); color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 24px;">
                                         <i class="bi bi-exclamation-triangle"></i>
                                     </div>
-                                    <h4 style="font-size: 14.5px; font-weight: 700; color: #ef4444; margin: 0 0 8px;">Kalkulasi Belum Dapat Dihitung</h4>
-                                    <p id="liveErrorMessage" style="font-size: 12.5px; color: var(--t-base); margin: 0 0 12px; line-height: 1.5; word-break: break-word;">
+                                    <h4 style="font-size: 14.5px; font-weight: 700; color: #ef4444; margin: 0 0 8px;">
+                                        Kalkulasi Belum Dapat Dihitung</h4>
+                                    <p id="liveErrorMessage"
+                                        style="font-size: 12.5px; color: var(--t-base); margin: 0 0 12px; line-height: 1.5; word-break: break-word;">
                                         -
                                     </p>
                                     <div id="liveErrorActionArea" style="margin-top: 10px;">
-                                        <button type="button" id="btnSwapDimensionsError" class="btn" style="display: none; background: #3b82f6; color: #fff; font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 7px; border: none; cursor: pointer; align-items: center; justify-content: center; gap: 6px; width: 100%; box-shadow: 0 2px 6px rgba(59, 130, 246, 0.35); transition: all 0.2s ease;">
-                                            <i class="bi bi-arrow-left-right"></i> Tukar Posisi (<span id="swapLengthPreview"></span> × <span id="swapWidthPreview"></span> cm)
+                                        <button type="button" id="btnSwapDimensionsError" class="btn"
+                                            style="display: none; background: #3b82f6; color: #fff; font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 7px; border: none; cursor: pointer; align-items: center; justify-content: center; gap: 6px; width: 100%; box-shadow: 0 2px 6px rgba(59, 130, 246, 0.35); transition: all 0.2s ease;">
+                                            <i class="bi bi-arrow-left-right"></i> Tukar Posisi (<span
+                                                id="swapLengthPreview"></span> × <span id="swapWidthPreview"></span> cm)
                                         </button>
-                                        <p id="swapTipText" style="display: none; font-size: 11.5px; color: var(--t-muted); margin: 8px 0 0; line-height: 1.4;"></p>
-                                        <button type="button" id="btnDisableLaminationError" class="btn" style="display: none; background: rgba(255, 255, 255, 0.08); color: var(--t-base); font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 7px; border: 1px solid var(--border); cursor: pointer; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; transition: all 0.2s ease;">
+                                        <p id="swapTipText"
+                                            style="display: none; font-size: 11.5px; color: var(--t-muted); margin: 8px 0 0; line-height: 1.4;">
+                                        </p>
+                                        <button type="button" id="btnDisableLaminationError" class="btn"
+                                            style="display: none; background: rgba(255, 255, 255, 0.08); color: var(--t-base); font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 7px; border: 1px solid var(--border); cursor: pointer; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 8px; transition: all 0.2s ease;">
                                             <i class="bi bi-x-circle"></i> Ubah ke "Tanpa Laminasi"
                                         </button>
                                     </div>
                                 </div>
 
-                                {{-- ACTIVE RESULT CONTAINER --}}
-                                <div id="liveResultContainer" style="display: none;">
-
-                                    {{-- HIGHLIGHT TOTAL HARGA JUAL --}}
+                                <div id="lfActiveItemPrice" class="lf-active-item-price" style="display: none;">
                                     <div class="selling-price-box">
-                                        <div class="selling-price-box-label" style="display: flex; justify-content: space-between; align-items: center;">
-                                            <span>Total Rekomendasi Harga Jual</span>
-                                            <span id="liveCalcSpinner" style="display: none; font-size: 11px; color: var(--primary); text-transform: none; font-weight: 600;">
+                                        <div class="selling-price-box-label"
+                                            style="display: flex; justify-content: space-between; align-items: center;">
+                                            <span>Harga Item Aktif (Sebelum Diskon &amp; PPN Global)</span>
+                                            <span id="liveCalcSpinner"
+                                                style="display: none; font-size: 11px; color: var(--primary); text-transform: none; font-weight: 600;">
                                                 <i class="bi bi-arrow-repeat spin"></i> Menghitung...
                                             </span>
-                                        </div>
-
-                                        {{-- Info Diskon --}}
-                                        <div id="liveDiscountWrap"
-                                            style="display: none; margin: 8px 0 10px; padding: 8px 12px; background: rgba(239, 68, 68, 0.08); border-radius: 8px; border: 1px dashed rgba(239, 68, 68, 0.35);">
-                                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
-                                                <span style="color: var(--t-muted);">Harga Sebelum Diskon:</span>
-                                                <s id="liveSubtotalPrice" style="color: var(--t-muted); font-weight: 600;">Rp 0</s>
-                                            </div>
-                                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-top: 4px;">
-                                                <span style="color: #ef4444; font-weight: 600;">Hemat Diskon (<span id="liveDiscountDesc">-</span>):</span>
-                                                <strong id="liveDiscountAmount" style="color: #ef4444; font-weight: 700;">- Rp 0</strong>
-                                            </div>
-                                        </div>
-
-                                        {{-- Opsi PPN 11% (Cetakia Compatible - Modern iOS/Dashboard Switch) --}}
-                                        <div id="liveTaxToggleWrap"
-                                            style="margin: 8px 0 10px; padding: 10px 14px; background: rgba(59, 130, 246, 0.08); border-radius: 9px; border: 1px solid rgba(59, 130, 246, 0.25); transition: all 0.2s ease;">
-                                            {{-- Toggle PPN 11% --}}
-                                            <label for="tax_enabled_check" style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; margin: 0; width: 100%;">
-                                                <span style="font-size: 13px; font-weight: 600; color: var(--t-base); display: flex; align-items: center; gap: 8px;">
-                                                    <i class="bi bi-receipt-cutoff" style="color: #60a5fa; font-size: 15px;"></i>
-                                                    <span>Kenakan PPN 11%</span>
-                                                </span>
-                                                <span class="ppn-toggle-switch">
-                                                    <input type="checkbox" id="tax_enabled_check" name="tax_enabled" value="1">
-                                                    <span class="ppn-toggle-slider"></span>
-                                                </span>
-                                            </label>
-
-                                            {{-- Rincian Pajak (Hanya tampil saat PPN aktif) --}}
-                                            <div id="liveTaxDetailsRow" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(59, 130, 246, 0.25); font-size: 12px;">
-                                                <div style="display: flex; justify-content: space-between; align-items: center; color: var(--t-muted);">
-                                                    <span>Dasar Pengenaan Pajak (DPP):</span>
-                                                    <span id="liveTaxBaseAmount" style="font-weight: 600;">Rp 0,00</span>
-                                                </div>
-                                                <div id="liveTaxPpnRow" style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-                                                    <span style="color: #60a5fa; font-weight: 600;">PPN (11%):</span>
-                                                    <strong id="liveTaxAmountVal" style="color: #60a5fa; font-weight: 700;">+ Rp 0,00</strong>
-                                                </div>
-                                            </div>
                                         </div>
 
                                         <div id="liveTotalSellingPrice" class="selling-price-box-val">
@@ -2546,21 +3272,166 @@
                                             </div>
                                         </div>
 
-                                        <div style="margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                        <div
+                                            style="margin-top: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                             <small class="rounding-pill">
-                                                <i class="bi bi-aspect-ratio"></i> <span id="liveSizeBadge">Ukuran Cetak</span>
+                                                <i class="bi bi-aspect-ratio"></i>
+                                                <span id="liveSizeBadge">Ukuran Cetak</span>
                                             </small>
-                                            <small class="rounding-pill" id="liveMinChargeBadge" style="display: none; background: rgba(245, 158, 11, 0.1); color: #d97706; border-color: rgba(245, 158, 11, 0.3);">
+                                            <small class="rounding-pill" id="liveMinChargeBadge"
+                                                style="display: none; background: rgba(245, 158, 11, 0.1); color: #d97706; border-color: rgba(245, 158, 11, 0.3);">
                                                 <i class="bi bi-exclamation-triangle"></i> Min Charge 1 m²
                                             </small>
                                         </div>
                                     </div>
+                                </div>
+
+                                <div id="lfQueuePanel" class="lf-queue-panel" style="display: none;">
+                                    <div
+                                        style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                        <strong
+                                            style="font-size: 13px; color: var(--t-base);">
+                                            <i class="bi bi-basket3" style="color: var(--primary); padding-right: 10px; !important;"></i>
+                                            Daftar Produk Estimasi (<span id="lfQueueCount">0</span>)
+                                        </strong>
+                                        <button type="button" id="btnClearLfQueue" class="btn btn--ghost"
+                                            style="font-size: 11px; padding: 4px 8px;">
+                                            Kosongkan
+                                        </button>
+                                    </div>
+                                    <div id="lfQueueItems" style="margin-top: 8px;"></div>
+                                    <div
+                                        style="display: flex; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px;">
+                                        <span>Subtotal produk</span>
+                                        <strong id="lfQueueSubtotal">Rp 0</strong>
+                                    </div>
+                                </div>
+
+                                <div id="lfGlobalPricingControls" style="display: none;">
+                                    <div class="global-pricing-controls">
+                                        <div class="global-pricing-header">
+                                            <span class="global-pricing-label">
+                                                <i class="bi bi-sliders2"></i>
+                                                <span>Diskon &amp; Pajak (Global Penawaran)</span>
+                                            </span>
+                                        </div>
+
+                                        <div class="global-discount-pills" role="radiogroup"
+                                            aria-label="Jenis Diskon Penawaran">
+                                            <label class="global-discount-pill">
+                                                <input type="radio" name="discount_type" value="none"
+                                                    form="largeFormatEstimationForm" checked>
+                                                <span class="global-discount-pill-body">
+                                                    <i class="bi bi-tag"></i>
+                                                    <span>Tanpa Diskon</span>
+                                                </span>
+                                            </label>
+                                            <label class="global-discount-pill">
+                                                <input type="radio" name="discount_type" value="percentage"
+                                                    form="largeFormatEstimationForm">
+                                                <span class="global-discount-pill-body">
+                                                    <i class="bi bi-percent"></i>
+                                                    <span>Persen (%)</span>
+                                                </span>
+                                            </label>
+                                            <label class="global-discount-pill">
+                                                <input type="radio" name="discount_type" value="nominal"
+                                                    form="largeFormatEstimationForm">
+                                                <span class="global-discount-pill-body">
+                                                    <i class="bi bi-cash-stack"></i>
+                                                    <span>Nominal (Rp)</span>
+                                                </span>
+                                            </label>
+                                        </div>
+
+                                        <div id="discountValueField" class="global-discount-value-row" hidden>
+                                            <label class="field-label" for="discount_value" id="discountValueLabel"
+                                                style="font-size: 11.5px; margin: 0;">
+                                                Nilai Diskon
+                                            </label>
+                                            <div class="global-discount-input-group" id="discountInputWrapper">
+                                                <input id="discount_value" name="discount_value"
+                                                    form="largeFormatEstimationForm" class="input" type="text"
+                                                    inputmode="decimal" placeholder="0" disabled>
+                                                <span class="global-discount-unit" id="discountSuffix">%</span>
+                                            </div>
+                                        </div>
+
+                                        <div id="liveTaxToggleWrap"
+                                            style="padding: 9px 12px; background: rgba(59, 130, 246, 0.08); border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.25); transition: all 0.2s ease;">
+                                            <label for="tax_enabled_check"
+                                                style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; margin: 0; width: 100%;">
+                                                <span
+                                                    style="font-size: 12.5px; font-weight: 600; color: var(--t-base); display: flex; align-items: center; gap: 7px;">
+                                                    <i class="bi bi-receipt-cutoff"
+                                                        style="color: #60a5fa; font-size: 14px;"></i>
+                                                    <span>Kenakan PPN 11%</span>
+                                                </span>
+                                                <span class="ppn-toggle-switch">
+                                                    <input type="checkbox" id="tax_enabled_check" name="tax_enabled"
+                                                        value="1" form="largeFormatEstimationForm">
+                                                    <span class="ppn-toggle-slider"></span>
+                                                </span>
+                                            </label>
+
+                                            <div id="liveTaxDetailsRow"
+                                                style="display: none; margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgba(59, 130, 246, 0.25); font-size: 11.5px;">
+                                                <div
+                                                    style="display: flex; justify-content: space-between; align-items: center; color: var(--t-muted);">
+                                                    <span>Dasar Pengenaan Pajak (DPP):</span>
+                                                    <span id="liveTaxBaseAmount" style="font-weight: 600;">Rp 0,00</span>
+                                                </div>
+                                                <div id="liveTaxPpnRow"
+                                                    style="display: flex; justify-content: space-between; align-items: center; margin-top: 3px;">
+                                                    <span style="color: #60a5fa; font-weight: 600;">PPN (11%):</span>
+                                                    <strong id="liveTaxAmountVal"
+                                                        style="color: #60a5fa; font-weight: 700;">+ Rp 0,00</strong>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div id="lfGlobalQuoteTotals" class="lf-global-quote-totals"
+                                            style="display: none;">
+                                            <div class="lf-global-quote-total-row">
+                                                <span>Subtotal Penawaran</span>
+                                                <strong id="lfGlobalQuoteSubtotal">Rp 0,00</strong>
+                                            </div>
+                                            <div id="lfGlobalQuoteDiscountRow"
+                                                class="lf-global-quote-total-row lf-global-quote-discount-row"
+                                                style="display: none;">
+                                                <span>Diskon Global</span>
+                                                <strong id="lfGlobalQuoteDiscount">- Rp 0,00</strong>
+                                            </div>
+                                            <div id="lfGlobalQuoteDppRow" class="lf-global-quote-total-row"
+                                                style="display: none;">
+                                                <span>Dasar Pengenaan Pajak</span>
+                                                <strong id="lfGlobalQuoteDpp">Rp 0,00</strong>
+                                            </div>
+                                            <div id="lfGlobalQuoteTaxRow"
+                                                class="lf-global-quote-total-row lf-global-quote-tax-row"
+                                                style="display: none;">
+                                                <span>PPN (11%)</span>
+                                                <strong id="lfGlobalQuoteTax">+ Rp 0,00</strong>
+                                            </div>
+                                            <div class="lf-global-quote-total-row lf-global-quote-grand-total">
+                                                <span>Total Penawaran</span>
+                                                <strong id="lfGlobalQuoteGrandTotal">Rp 0,00</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                {{-- ACTIVE RESULT CONTAINER --}}
+                                <div id="liveResultContainer" style="display: none;">
 
                                     {{-- RINCIAN KOMPONEN BIAYA (HPP BREAKDOWN) --}}
                                     <div style="margin-bottom: 18px;">
-                                        <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--t-muted); letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+                                        <div
+                                            style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--t-muted); letter-spacing: 0.5px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
                                             <span>Rincian Komponen Biaya</span>
-                                            <span id="liveTotalHppBadge" class="badge" style="background: var(--bg-muted); color: var(--t-base); border: 1px solid var(--border); font-size: 12px;">
+                                            <span id="liveTotalHppBadge" class="badge"
+                                                style="background: var(--bg-muted); color: var(--t-base); border: 1px solid var(--border); font-size: 12px;">
                                                 HPP: Rp 0
                                             </span>
                                         </div>
@@ -2580,7 +3451,8 @@
                                             <div class="breakdown-row" id="liveLaminationRow" style="display: none;">
                                                 <div>
                                                     <div class="breakdown-row-title">2. Finishing Laminasi</div>
-                                                    <small id="liveLaminationDetail" class="breakdown-row-sub">Tanpa Laminasi</small>
+                                                    <small id="liveLaminationDetail" class="breakdown-row-sub">Tanpa
+                                                        Laminasi</small>
                                                 </div>
                                                 <strong id="liveLaminationCost" class="breakdown-row-cost">Rp 0</strong>
                                             </div>
@@ -2598,7 +3470,9 @@
                                             <div class="total-hpp-bar">
                                                 <div>
                                                     <strong class="total-hpp-bar-title">TOTAL HPP PRODUKSI</strong>
-                                                    <div class="total-hpp-bar-sub">Profit: <span id="liveProfitVal" style="color: var(--primary); font-weight: 700;">Rp 0</span> (Margin: <span id="liveMarginVal">0%</span>)</div>
+                                                    <div class="total-hpp-bar-sub">Profit: <span id="liveProfitVal"
+                                                            style="color: var(--primary); font-weight: 700;">Rp 0</span>
+                                                        (Margin: <span id="liveMarginVal">0%</span>)</div>
                                                 </div>
                                                 <strong id="liveTotalHppVal" class="total-hpp-bar-val">Rp 0</strong>
                                             </div>
@@ -2608,24 +3482,33 @@
 
                                     {{-- ACTION BUTTONS: CETAK SURAT PENAWARAN, DETAIL ESTIMASI & SALIN WA --}}
                                     <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
-                                        <button type="button" id="btnOpenQuotationModal" class="btn-preview-estimation" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 700; background: var(--primary); color: #fff; border: none; cursor: pointer; transition: all 0.2s ease;">
+                                        <button type="button" id="btnAddLfItem" class="btn"
+                                            style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 9px; font-size: 13px; font-weight: 700; background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.3); cursor: pointer;">
+                                            <i class="bi bi-plus-circle"></i> Tambahkan Produk ke Estimasi
+                                        </button>
+                                        <button type="button" id="btnOpenQuotationModal" class="btn-preview-estimation"
+                                            style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 700; background: var(--primary); color: #fff; border: none; cursor: pointer; transition: all 0.2s ease;">
                                             <i class="bi bi-printer"></i> Preview &amp; Cetak Surat Penawaran
                                         </button>
-                                        <button type="button" id="btnOpenTechnicalModal" class="btn-detail-estimation" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; background: var(--bg-muted); color: var(--t-base); border: 1.5px solid var(--border); cursor: pointer; transition: all 0.2s ease;">
-                                            <i class="bi bi-file-earmark-spreadsheet"></i> Detail Rincian Estimasi (HPP &amp; Biaya)
+                                        <button type="button" id="btnOpenTechnicalModal" class="btn-detail-estimation"
+                                            style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; background: var(--bg-muted); color: var(--t-base); border: 1.5px solid var(--border); cursor: pointer; transition: all 0.2s ease;">
+                                            <i class="bi bi-file-earmark-spreadsheet"></i> Detail Rincian Estimasi (HPP
+                                            &amp; Biaya)
                                         </button>
                                         <button type="button" id="btnCopyWaLF" class="btn-action-wa">
                                             <i class="bi bi-whatsapp"></i>
                                             <span>Salin Penawaran WhatsApp</span>
                                         </button>
-                                        <button type="button" id="btnSendToCetakia" class="btn-send-cetakia" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 700; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #fff; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); transition: all 0.2s ease;">
+                                        <button type="button" id="btnSendToCetakia" class="btn-send-cetakia"
+                                            style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 16px; border-radius: 9px; font-size: 13.5px; font-weight: 700; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #fff; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); transition: all 0.2s ease;">
                                             <i class="bi bi-cloud-arrow-up-fill"></i>
                                             <span>Kirim Penawaran ke Cetakia</span>
                                         </button>
                                     </div>
 
                                     <div style="font-size: 11.5px; color: var(--t-muted); text-align: center;">
-                                        <i class="bi bi-lightning-charge"></i> Kalkulasi otomatis diperbarui saat Anda mengubah formulir di samping.
+                                        <i class="bi bi-lightning-charge"></i> Kalkulasi otomatis diperbarui saat Anda
+                                        mengubah formulir di samping.
                                     </div>
 
                                 </div>
@@ -2633,226 +3516,263 @@
                         </section>
                     </div>
 
-                {{-- =========================================================
+                    {{-- =========================================================
                     BAGIAN BAWAH: PRICE LIST LARGE FORMAT (FULL WIDTH)
                 ========================================================== --}}
-                <div class="lf-matrix-col">
-                    <section class="card matrix-card">
+                    <div class="lf-matrix-col">
+                        <section class="card matrix-card">
 
-                        {{-- CARD HEAD: JUDUL & TOOLBAR DUA BARIS RESPONSIVE --}}
-                        <div class="card-head matrix-card-head">
-                            <div class="matrix-head-title-wrap">
-                                <div class="matrix-head-icon">
-                                    <i class="bi bi-grid-3x3-gap-fill"></i>
-                                </div>
-                                <div class="matrix-head-text">
-                                    <div class="matrix-head-eyebrow-row">
-                                        <span class="eyebrow matrix-eyebrow">
-                                            TABEL ACUAN BIAYA &amp; HARGA JUAL RESMI
-                                        </span>
-                                        <span id="currentCatBadge" class="badge matrix-cat-badge">
-                                            <i class="bi bi-folder2-open me-1"></i> Kategori: Indoor
-                                        </span>
+                            {{-- CARD HEAD: JUDUL & TOOLBAR DUA BARIS RESPONSIVE --}}
+                            <div class="card-head matrix-card-head">
+                                <div class="matrix-head-title-wrap">
+                                    <div class="matrix-head-icon">
+                                        <i class="bi bi-grid-3x3-gap-fill"></i>
                                     </div>
-                                    <h3 class="matrix-title" id="priceListTitle">
-                                        Price List Cetak Large Format
-                                    </h3>
-                                    <p class="matrix-subtitle" id="priceListSubtitle">
-                                        Daftar HPP (Bahan &amp; Ongkos Cetak) dan Rekomendasi Harga Jual (Harga Umum, Divisi, &amp; Polos).
-                                    </p>
-
-                                    {{-- TAB SWITCHER: CETAK METERAN VS PAKET DISPLAY --}}
-                                    <div class="matrix-scope-switcher" id="priceListScopeSwitcher">
-                                        <button type="button" class="matrix-scope-tab is-active" id="btnScopeRoll" data-scope="roll">
-                                            <i class="bi bi-rulers"></i> Cetak Meteran Large Format
-                                        </button>
-                                        <button type="button" class="matrix-scope-tab" id="btnScopeDisplay" data-scope="display">
-                                            <i class="bi bi-box-seam"></i> Paket Display (Roll Up, X-Banner, dll)
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {{-- TOOLBAR RESPONSIVE --}}
-                            <div class="matrix-toolbar">
-                                {{-- BARIS 1: FILTER KATEGORI/PRODUK, SEARCH MATERIAL (FLEX 1), & JUMLAH BARIS --}}
-                                <div class="matrix-toolbar-row-main">
-                                    {{-- 1A. Filter Kategori untuk Mode Meteran --}}
-                                    <div class="matrix-filter-group" id="wrapFilterCategory">
-                                        <label for="priceListCategoryFilter" class="matrix-filter-label">
-                                            <i class="bi bi-tag-fill text-primary"></i> Kategori:
-                                        </label>
-                                        @php
-                                            $lfCategoriesList = $lfPriceList['categories'] ?? [];
-                                            $defaultLfCat = $lfCategoriesList[0] ?? 'all';
-                                        @endphp
-                                        <div class="toolbar-select2-wrap matrix-cat-select-wrap">
-                                            <select id="priceListCategoryFilter" class="select select2" style="width: 100%;">
-                                                @foreach ($lfCategoriesList as $cat)
-                                                    <option value="{{ $cat }}" {{ $cat === $defaultLfCat ? 'selected' : '' }}>
-                                                        {{ $cat }}
-                                                    </option>
-                                                @endforeach
-                                                <option value="all">Semua Kategori</option>
-                                            </select>
+                                    <div class="matrix-head-text">
+                                        <div class="matrix-head-eyebrow-row">
+                                            <span class="eyebrow matrix-eyebrow">
+                                                TABEL ACUAN BIAYA &amp; HARGA JUAL RESMI
+                                            </span>
+                                            <span id="currentCatBadge" class="badge matrix-cat-badge">
+                                                <i class="bi bi-folder2-open me-1"></i> Kategori: Indoor
+                                            </span>
                                         </div>
-                                    </div>
+                                        <h3 class="matrix-title" id="priceListTitle">
+                                            Price List Cetak Large Format
+                                        </h3>
+                                        <p class="matrix-subtitle" id="priceListSubtitle">
+                                            Daftar HPP (Bahan &amp; Ongkos Cetak) dan Rekomendasi Harga Jual (Harga Umum,
+                                            Divisi, &amp; Polos).
+                                        </p>
 
-                                    {{-- 1B. Filter Produk Display untuk Mode Display --}}
-                                    <div class="matrix-filter-group" id="wrapFilterDisplay" style="display: none;">
-                                        <label for="priceListDisplayFilter" class="matrix-filter-label">
-                                            <i class="bi bi-box-seam text-primary"></i> Produk:
-                                        </label>
-                                        @php
-                                            $displayProductsList = $displayPriceList['products'] ?? [];
-                                        @endphp
-                                        <div class="toolbar-select2-wrap matrix-cat-select-wrap">
-                                            <select id="priceListDisplayFilter" class="select select2" style="width: 100%;">
-                                                <option value="all">Semua Produk</option>
-                                                @foreach ($displayProductsList as $dp)
-                                                    <option value="{{ $dp }}">{{ $dp }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div>
-
-                                    {{-- 2. Input Search Filter (Otomatis mengisi ruang tengah / flex-1) --}}
-                                    <div class="matrix-search-box">
-                                        <i class="bi bi-search"></i>
-                                        <input type="text" id="priceListSearch" class="matrix-search-input"
-                                            placeholder="Cari nama material / ukuran lebar..." autocomplete="off">
-                                        <button type="button" class="matrix-search-clear" id="priceListSearchClear" title="Hapus pencarian">&times;</button>
-                                    </div>
-
-                                    {{-- 3. Selector Jumlah Baris (Select2) --}}
-                                    <div class="matrix-filter-group matrix-pagesize-group">
-                                        <label for="priceListPageSize" class="matrix-filter-label">
-                                            Baris:
-                                        </label>
-                                        <div class="toolbar-select2-wrap matrix-pagesize-select-wrap">
-                                            <select id="priceListPageSize" class="select select2" style="width: 100%;">
-                                                <option value="5">5 / hal</option>
-                                                <option value="10" selected>10 / hal</option>
-                                                <option value="25">25 / hal</option>
-                                                <option value="all">Semua</option>
-                                            </select>
+                                        {{-- TAB SWITCHER: CETAK METERAN VS PAKET DISPLAY --}}
+                                        <div class="matrix-scope-switcher" id="priceListScopeSwitcher">
+                                            <button type="button" class="matrix-scope-tab is-active" id="btnScopeRoll"
+                                                data-scope="roll">
+                                                <i class="bi bi-rulers"></i> Cetak Meteran Large Format
+                                            </button>
+                                            <button type="button" class="matrix-scope-tab" id="btnScopeDisplay"
+                                                data-scope="display">
+                                                <i class="bi bi-box-seam"></i> Paket Display (Roll Up, X-Banner, dll)
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
 
-                                {{-- BARIS 2: TAB SWITCHER TIPE HARGA & SISI CETAK --}}
-                                <div class="matrix-toolbar-row-sub">
-                                    {{-- Tab Filter Tipe Harga (Semua / Umum / Divisi / Polos) --}}
-                                    <div class="matrix-tab-cluster">
-                                        <span class="matrix-tab-cluster-label">Tipe Harga:</span>
-                                        <div class="matrix-tab-container" id="priceTypeTabWrap">
-                                            <button type="button" class="matrix-tab-btn is-active" data-group="all" title="Tampilkan Semua Harga">
-                                                Semua Harga
-                                            </button>
-                                            <button type="button" class="matrix-tab-btn" data-group="general" title="Harga Umum Saja">
-                                                Harga Umum
-                                            </button>
-                                            <button type="button" class="matrix-tab-btn" data-group="division" title="Harga Divisi Saja">
-                                                Harga Divisi
-                                            </button>
-                                            <button type="button" class="matrix-tab-btn" id="btnPriceTypePlain" data-group="plain" title="Harga Polos Saja">
-                                                Harga Polos
-                                            </button>
+                                {{-- TOOLBAR RESPONSIVE --}}
+                                <div class="matrix-toolbar">
+                                    {{-- BARIS 1: FILTER KATEGORI/PRODUK, SEARCH MATERIAL (FLEX 1), & JUMLAH BARIS --}}
+                                    <div class="matrix-toolbar-row-main">
+                                        {{-- 1A. Filter Kategori untuk Mode Meteran --}}
+                                        <div class="matrix-filter-group" id="wrapFilterCategory">
+                                            <label for="priceListCategoryFilter" class="matrix-filter-label">
+                                                <i class="bi bi-tag-fill text-primary"></i> Kategori:
+                                            </label>
+                                            @php
+                                                $lfCategoriesList = $lfPriceList['categories'] ?? [];
+                                                $defaultLfCat = $lfCategoriesList[0] ?? 'all';
+                                            @endphp
+                                            <div class="toolbar-select2-wrap matrix-cat-select-wrap">
+                                                <select id="priceListCategoryFilter" class="select select2"
+                                                    style="width: 100%;">
+                                                    @foreach ($lfCategoriesList as $cat)
+                                                        <option value="{{ $cat }}"
+                                                            {{ $cat === $defaultLfCat ? 'selected' : '' }}>
+                                                            {{ $cat }}
+                                                        </option>
+                                                    @endforeach
+                                                    <option value="all">Semua Kategori</option>
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        {{-- 1B. Filter Produk Display untuk Mode Display --}}
+                                        <div class="matrix-filter-group" id="wrapFilterDisplay" style="display: none;">
+                                            <label for="priceListDisplayFilter" class="matrix-filter-label">
+                                                <i class="bi bi-box-seam text-primary"></i> Produk:
+                                            </label>
+                                            @php
+                                                $displayProductsList = $displayPriceList['products'] ?? [];
+                                            @endphp
+                                            <div class="toolbar-select2-wrap matrix-cat-select-wrap">
+                                                <select id="priceListDisplayFilter" class="select select2"
+                                                    style="width: 100%;">
+                                                    <option value="all">Semua Produk</option>
+                                                    @foreach ($displayProductsList as $dp)
+                                                        <option value="{{ $dp }}">{{ $dp }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        {{-- 2. Input Search Filter (Otomatis mengisi ruang tengah / flex-1) --}}
+                                        <div class="matrix-search-box">
+                                            <i class="bi bi-search"></i>
+                                            <input type="text" id="priceListSearch" class="matrix-search-input"
+                                                placeholder="Cari nama material / ukuran lebar..." autocomplete="off">
+                                            <button type="button" class="matrix-search-clear" id="priceListSearchClear"
+                                                title="Hapus pencarian">&times;</button>
+                                        </div>
+
+                                        {{-- 3. Selector Jumlah Baris (Select2) --}}
+                                        <div class="matrix-filter-group matrix-pagesize-group">
+                                            <label for="priceListPageSize" class="matrix-filter-label">
+                                                Baris:
+                                            </label>
+                                            <div class="toolbar-select2-wrap matrix-pagesize-select-wrap">
+                                                <select id="priceListPageSize" class="select select2"
+                                                    style="width: 100%;">
+                                                    <option value="5">5 / hal</option>
+                                                    <option value="10" selected>10 / hal</option>
+                                                    <option value="25">25 / hal</option>
+                                                    <option value="all">Semua</option>
+                                                </select>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    {{-- Tab Filter Sisi Cetak (Mode Display: Semua Sisi / 1 Muka / 2 Muka) --}}
-                                    <div class="matrix-tab-cluster" id="printSideTabCluster" style="display: none;">
-                                        <span class="matrix-tab-cluster-label">Sisi Cetak:</span>
-                                        <div class="matrix-tab-container" id="printSideTabWrap">
-                                            <button type="button" class="matrix-tab-btn is-active" data-side="all" title="Semua Sisi Cetak">
-                                                Semua Sisi
-                                            </button>
-                                            <button type="button" class="matrix-tab-btn" data-side="single" title="Print 1 Muka">
-                                                1 Muka
-                                            </button>
-                                            <button type="button" class="matrix-tab-btn" data-side="double" title="Print 2 Muka">
-                                                2 Muka
-                                            </button>
+                                    {{-- BARIS 2: TAB SWITCHER TIPE HARGA & SISI CETAK --}}
+                                    <div class="matrix-toolbar-row-sub">
+                                        {{-- Tab Filter Tipe Harga (Semua / Umum / Divisi / Polos) --}}
+                                        <div class="matrix-tab-cluster">
+                                            <span class="matrix-tab-cluster-label">Tipe Harga:</span>
+                                            <div class="matrix-tab-container" id="priceTypeTabWrap">
+                                                <button type="button" class="matrix-tab-btn is-active" data-group="all"
+                                                    title="Tampilkan Semua Harga">
+                                                    Semua Harga
+                                                </button>
+                                                <button type="button" class="matrix-tab-btn" data-group="general"
+                                                    title="Harga Umum Saja">
+                                                    Harga Umum
+                                                </button>
+                                                <button type="button" class="matrix-tab-btn" data-group="division"
+                                                    title="Harga Divisi Saja">
+                                                    Harga Divisi
+                                                </button>
+                                                <button type="button" class="matrix-tab-btn" id="btnPriceTypePlain"
+                                                    data-group="plain" title="Harga Polos Saja">
+                                                    Harga Polos
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        {{-- Tab Filter Sisi Cetak (Mode Display: Semua Sisi / 1 Muka / 2 Muka) --}}
+                                        <div class="matrix-tab-cluster" id="printSideTabCluster" style="display: none;">
+                                            <span class="matrix-tab-cluster-label">Sisi Cetak:</span>
+                                            <div class="matrix-tab-container" id="printSideTabWrap">
+                                                <button type="button" class="matrix-tab-btn is-active" data-side="all"
+                                                    title="Semua Sisi Cetak">
+                                                    Semua Sisi
+                                                </button>
+                                                <button type="button" class="matrix-tab-btn" data-side="single"
+                                                    title="Print 1 Muka">
+                                                    1 Muka
+                                                </button>
+                                                <button type="button" class="matrix-tab-btn" data-side="double"
+                                                    title="Print 2 Muka">
+                                                    2 Muka
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        {{-- CARD BODY: TABEL PRICE LIST LARGE FORMAT / DISPLAY --}}
-                        <div style="padding: 16px 20px;">
-                            {{-- TABEL A: CETAK METERAN LARGE FORMAT --}}
-                            <div class="details-digital-table-wrapper" id="rollTableWrapper" style="max-height: 60vh; border-radius: 10px; border: 1px solid var(--border);">
-                                <table class="details-digital-table" id="lfPriceListTable">
-                                    <thead>
-                                        <tr class="details-digital-group-row">
-                                            <th rowspan="2" class="details-digital-sticky details-digital-col-no" style="font-weight: 700;">No</th>
-                                            <th rowspan="2" class="details-digital-sticky details-digital-col-material" style="font-weight: 700;">Item Material</th>
-                                            <th rowspan="2" style="font-weight: 700; text-align: center;">Ukuran Lebar</th>
+                            {{-- CARD BODY: TABEL PRICE LIST LARGE FORMAT / DISPLAY --}}
+                            <div style="padding: 16px 20px;">
+                                {{-- TABEL A: CETAK METERAN LARGE FORMAT --}}
+                                <div class="details-digital-table-wrapper" id="rollTableWrapper"
+                                    style="max-height: 60vh; border-radius: 10px; border: 1px solid var(--border);">
+                                    <table class="details-digital-table" id="lfPriceListTable">
+                                        <thead>
+                                            <tr class="details-digital-group-row">
+                                                <th rowspan="2" class="details-digital-sticky details-digital-col-no"
+                                                    style="font-weight: 700;">No</th>
+                                                <th rowspan="2"
+                                                    class="details-digital-sticky details-digital-col-material"
+                                                    style="font-weight: 700;">Item Material</th>
+                                                <th rowspan="2" style="font-weight: 700; text-align: center;">Ukuran
+                                                    Lebar</th>
 
-                                            <th colspan="4" class="details-digital-cost" style="font-weight: 700; text-align: center;">
-                                                Biaya Produksi (HPP) / m²
-                                            </th>
+                                                <th colspan="4" class="details-digital-cost"
+                                                    style="font-weight: 700; text-align: center;">
+                                                    Biaya Produksi (HPP) / m²
+                                                </th>
 
-                                            <th colspan="3" class="details-digital-group" style="font-weight: 700; text-align: center;">
-                                                Rekomendasi Harga Jual / m²
-                                            </th>
-                                        </tr>
+                                                <th colspan="3" class="details-digital-group"
+                                                    style="font-weight: 700; text-align: center;">
+                                                    Rekomendasi Harga Jual / m²
+                                                </th>
+                                            </tr>
 
-                                        <tr class="details-digital-tier-row">
-                                            {{-- Biaya Sub-Headers --}}
-                                            <th class="details-digital-cost" style="font-weight: 600; text-align: right;">Bahan</th>
-                                            <th class="details-digital-cost" style="font-weight: 600; text-align: right;">Produksi</th>
-                                            <th class="details-digital-cost" style="font-weight: 600; text-align: right;">Finishing</th>
-                                            <th class="details-digital-cost" style="font-weight: 700; text-align: right;">Total Cost</th>
+                                            <tr class="details-digital-tier-row">
+                                                {{-- Biaya Sub-Headers --}}
+                                                <th class="details-digital-cost"
+                                                    style="font-weight: 600; text-align: right;">Bahan</th>
+                                                <th class="details-digital-cost"
+                                                    style="font-weight: 600; text-align: right;">Produksi</th>
+                                                <th class="details-digital-cost"
+                                                    style="font-weight: 600; text-align: right;">Finishing</th>
+                                                <th class="details-digital-cost"
+                                                    style="font-weight: 700; text-align: right;">Total Cost</th>
 
-                                            {{-- Harga Jual Sub-Headers --}}
-                                            <th class="col-price-general" style="font-weight: 700; text-align: right;">Harga Umum</th>
-                                            <th class="col-price-division" style="font-weight: 700; text-align: right;">Harga Divisi</th>
-                                            <th class="col-price-plain" style="font-weight: 700; text-align: right;">Harga Polos</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="lfPriceListBody">
-                                        {{-- Rows populated via JavaScript --}}
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            {{-- TABEL B: PAKET PRODUK DISPLAY LARGE FORMAT --}}
-                            <div class="details-digital-table-wrapper" id="displayTableWrapper" style="display: none; max-height: 60vh; border-radius: 10px; border: 1px solid var(--border);">
-                                <table class="details-digital-table" id="displayPriceListTable">
-                                    <thead>
-                                        <tr class="details-digital-group-row">
-                                            <th class="details-digital-sticky details-digital-col-no" style="font-weight: 700; width: 48px; text-align: center;">No</th>
-                                            <th class="details-digital-sticky details-digital-col-material" style="font-weight: 700; min-width: 340px;">Paket &amp; Spesifikasi Display</th>
-                                            <th style="font-weight: 700; text-align: center; min-width: 140px;">Ukuran Display</th>
-                                            <th class="col-display-group-gen col-display-col-gen" style="font-weight: 700; text-align: right; min-width: 170px;">
-                                                Harga Umum (Jual / Paket)
-                                            </th>
-                                            <th class="col-display-group-div col-display-col-div" style="font-weight: 700; text-align: right; min-width: 170px;">
-                                                Harga Divisi (Jual / Paket)
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="displayPriceListBody">
-                                        {{-- Rows populated via JavaScript --}}
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            {{-- CARD FOOTER: INFO JUMLAH & PAGINATION RESPONSIVE --}}
-                            <div class="matrix-card-footer" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
-                                <div id="priceListInfo" style="font-size: 12.5px; color: var(--t-muted);">
-                                    Memuat data price list...
+                                                {{-- Harga Jual Sub-Headers --}}
+                                                <th class="col-price-general"
+                                                    style="font-weight: 700; text-align: right;">Harga Umum</th>
+                                                <th class="col-price-division"
+                                                    style="font-weight: 700; text-align: right;">Harga Divisi</th>
+                                                <th class="col-price-plain" style="font-weight: 700; text-align: right;">
+                                                    Harga Polos</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="lfPriceListBody">
+                                            {{-- Rows populated via JavaScript --}}
+                                        </tbody>
+                                    </table>
                                 </div>
-                                <div id="priceListPagination" style="display: flex; gap: 6px; align-items: center;">
-                                    {{-- Pagination buttons --}}
+
+                                {{-- TABEL B: PAKET PRODUK DISPLAY LARGE FORMAT --}}
+                                <div class="details-digital-table-wrapper" id="displayTableWrapper"
+                                    style="display: none; max-height: 60vh; border-radius: 10px; border: 1px solid var(--border);">
+                                    <table class="details-digital-table" id="displayPriceListTable">
+                                        <thead>
+                                            <tr class="details-digital-group-row">
+                                                <th class="details-digital-sticky details-digital-col-no"
+                                                    style="font-weight: 700; width: 48px; text-align: center;">No</th>
+                                                <th class="details-digital-sticky details-digital-col-material"
+                                                    style="font-weight: 700; min-width: 340px;">Paket &amp; Spesifikasi
+                                                    Display</th>
+                                                <th style="font-weight: 700; text-align: center; min-width: 140px;">Ukuran
+                                                    Display</th>
+                                                <th class="col-display-group-gen col-display-col-gen"
+                                                    style="font-weight: 700; text-align: right; min-width: 170px;">
+                                                    Harga Umum (Jual / Paket)
+                                                </th>
+                                                <th class="col-display-group-div col-display-col-div"
+                                                    style="font-weight: 700; text-align: right; min-width: 170px;">
+                                                    Harga Divisi (Jual / Paket)
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="displayPriceListBody">
+                                            {{-- Rows populated via JavaScript --}}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                {{-- CARD FOOTER: INFO JUMLAH & PAGINATION RESPONSIVE --}}
+                                <div class="matrix-card-footer"
+                                    style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+                                    <div id="priceListInfo" style="font-size: 12.5px; color: var(--t-muted);">
+                                        Memuat data price list...
+                                    </div>
+                                    <div id="priceListPagination" style="display: flex; gap: 6px; align-items: center;">
+                                        {{-- Pagination buttons --}}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </section>
-                </div>
+                        </section>
+                    </div>
                 </div>
             </main>
 
@@ -2882,11 +3802,13 @@
                 <div class="printable-header">
                     <div>
                         <h2 class="printable-company-name">CIPTA GRAFIKA</h2>
-                        <div style="font-size: 12px; color: var(--t-muted);">Printing Management System &middot; Estimator Large Format</div>
+                        <div style="font-size: 12px; color: var(--t-muted);">Printing Management System &middot; Estimator
+                            Large Format</div>
                     </div>
                     <div style="text-align: right; font-size: 12px; color: var(--t-muted);">
                         <div>Tanggal: <strong id="modalQuoteDate">{{ date('d/m/Y') }}</strong></div>
-                        <div>Berlaku s/d: <strong id="modalQuoteExpired">{{ date('d/m/Y', strtotime('+30 days')) }}</strong></div>
+                        <div>Berlaku s/d: <strong
+                                id="modalQuoteExpired">{{ date('d/m/Y', strtotime('+30 days')) }}</strong></div>
                         <div>Lead Time: <strong id="modalQuoteLeadTime">-</strong></div>
                     </div>
                 </div>
@@ -2898,7 +3820,8 @@
                         <div>Nama: <strong id="modalQuoteCustomerName">-</strong></div>
                         <div>Telepon: <strong id="modalQuoteCustomerPhone">-</strong></div>
                         <div>Cabang: <strong id="modalQuoteCustomerLocation">-</strong></div>
-                        <div id="modalQuoteNotesWrap" style="display: none; margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--border);">
+                        <div id="modalQuoteNotesWrap"
+                            style="display: none; margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--border);">
                             Catatan: <strong id="modalQuoteCustomerNotes">-</strong>
                         </div>
                     </div>
@@ -2931,39 +3854,57 @@
                             </td>
                             <td id="modalQuoteItemQty" style="padding: 10px; text-align: center;">-</td>
                             <td id="modalQuoteItemUnitPrice" style="padding: 10px; text-align: right;">-</td>
-                            <td id="modalQuoteItemSubtotal" style="padding: 10px; text-align: right; font-weight: 700;">-</td>
+                            <td id="modalQuoteItemSubtotal" style="padding: 10px; text-align: right; font-weight: 700;">-
+                            </td>
                         </tr>
                     </tbody>
                     <tfoot>
                         <tr id="modalQuoteSubtotalRow" style="display: none;">
-                            <th colspan="3" style="padding: 6px 10px; text-align: right; color: var(--t-muted); font-weight: 500;">
+                            <th colspan="3"
+                                style="padding: 6px 10px; text-align: right; color: var(--t-muted); font-weight: 500;">
                                 Subtotal (Sebelum Diskon):
                             </th>
-                            <th id="modalQuoteSubtotalAmount" style="padding: 6px 10px; text-align: right; font-weight: 600; color: var(--t-base);">
+                            <th id="modalQuoteSubtotalAmount"
+                                style="padding: 6px 10px; text-align: right; font-weight: 600; color: var(--t-base);">
                                 -
                             </th>
                         </tr>
                         <tr id="modalQuoteDiscountRow" style="display: none;">
-                            <th colspan="3" style="padding: 6px 10px; text-align: right; color: #ef4444; font-weight: 600;">
+                            <th colspan="3"
+                                style="padding: 6px 10px; text-align: right; color: #ef4444; font-weight: 600;">
                                 Potongan Diskon (<span id="modalQuoteDiscountLabel">-</span>):
                             </th>
-                            <th id="modalQuoteDiscountAmount" style="padding: 6px 10px; text-align: right; font-weight: 700; color: #ef4444;">
+                            <th id="modalQuoteDiscountAmount"
+                                style="padding: 6px 10px; text-align: right; font-weight: 700; color: #ef4444;">
                                 -
+                            </th>
+                        </tr>
+                        <tr id="modalQuoteTaxRow" style="display: none;">
+                            <th colspan="3"
+                                style="padding: 6px 10px; text-align: right; color: var(--t-muted); font-weight: 600;">
+                                PPN 11%:
+                            </th>
+                            <th id="modalQuoteTaxAmount"
+                                style="padding: 6px 10px; text-align: right; font-weight: 600; color: var(--t-base);">-
                             </th>
                         </tr>
                         <tr>
                             <th colspan="3" style="padding: 12px 10px; text-align: right; text-transform: uppercase;">
                                 Total Harga Jual:
                             </th>
-                            <th id="modalQuoteGrandTotal" style="padding: 12px 10px; text-align: right; font-weight: 800; color: var(--primary); font-size: 1.15rem;">
+                            <th id="modalQuoteGrandTotal"
+                                style="padding: 12px 10px; text-align: right; font-weight: 800; color: var(--primary); font-size: 1.15rem;">
                                 -
                             </th>
                         </tr>
                     </tfoot>
                 </table>
 
-                <div style="font-size: 11px; color: var(--t-muted); border-top: 1px dashed var(--border); padding-top: 10px;">
-                    * Penawaran ini berlaku hingga tanggal <strong id="modalQuoteExpiredNotice">{{ date('d/m/Y', strtotime('+30 days')) }}</strong>. Harga sudah termasuk cetak mesin Large Format, material bahan pilihan, dan finishing yang dipilih.
+                <div
+                    style="font-size: 11px; color: var(--t-muted); border-top: 1px dashed var(--border); padding-top: 10px;">
+                    * Penawaran ini berlaku hingga tanggal <strong
+                        id="modalQuoteExpiredNotice">{{ date('d/m/Y', strtotime('+30 days')) }}</strong>. Harga sudah
+                    termasuk cetak mesin Large Format, material bahan pilihan, dan finishing yang dipilih.
                 </div>
             </div>
 
@@ -2976,7 +3917,8 @@
                     style="display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: 8px; border: 1px solid #22c55e; background: rgba(34, 197, 94, 0.12); color: #22c55e; font-size: 13px; font-weight: 600; cursor: pointer;">
                     <i class="bi bi-whatsapp"></i> Salin WhatsApp
                 </button>
-                <button type="button" id="btnPrintQuotationModal" class="btn btn--primary" style="display: flex; align-items: center; gap: 6px;">
+                <button type="button" id="btnPrintQuotationModal" class="btn btn--primary"
+                    style="display: flex; align-items: center; gap: 6px;">
                     <i class="bi bi-printer-fill"></i> Cetak Dokumen
                 </button>
             </div>
@@ -2993,7 +3935,8 @@
             {{-- MODAL HEAD --}}
             <div class="modal-head-custom">
                 <div>
-                    <span class="eyebrow" style="color: var(--primary); font-weight: 700;">RINCIAN TEKNIS PRODUKSI &amp; BIAYA</span>
+                    <span class="eyebrow" style="color: var(--primary); font-weight: 700;">RINCIAN TEKNIS PRODUKSI &amp;
+                        BIAYA</span>
                     <h3 class="modal-title-custom">Detail Rincian Estimasi Large Format</h3>
                 </div>
                 <button type="button" id="btnCloseTechModal" class="modal-close-btn" aria-label="Tutup">
@@ -3004,10 +3947,58 @@
             {{-- MODAL BODY --}}
             <div style="padding: 24px; overflow-y: auto; flex: 1;">
 
+                <div class="tech-table-scroll" style="margin-bottom: 20px;">
+                    <div
+                        style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <i class="bi bi-collection"></i>
+                        <span>DAFTAR ITEM PENAWARAN (<span id="techQuoteItemCount">0</span>)</span>
+                    </div>
+                    <table class="printable-table" style="margin-bottom: 10px;">
+                        <thead>
+                            <tr>
+                                <th style="padding: 10px; text-align: left;">Item</th>
+                                <th style="padding: 10px; text-align: left;">Ukuran / Finishing</th>
+                                <th style="padding: 10px; text-align: right;">Luas Tagihan</th>
+                                <th style="padding: 10px; text-align: right;">Total HPP</th>
+                                <th style="padding: 10px; text-align: right;">Subtotal Item</th>
+                            </tr>
+                        </thead>
+                        <tbody id="techQuoteItemsBody"></tbody>
+                    </table>
+                    <div id="techQuoteGlobalTotals" class="lf-global-quote-totals" style="display: none;">
+                        <div class="lf-global-quote-total-row">
+                            <span>Subtotal Penawaran</span>
+                            <strong id="techQuoteSubtotal">Rp 0,00</strong>
+                        </div>
+                        <div id="techQuoteDiscountRow"
+                            class="lf-global-quote-total-row lf-global-quote-discount-row" style="display: none;">
+                            <span>Diskon Global</span>
+                            <strong id="techQuoteDiscount">- Rp 0,00</strong>
+                        </div>
+                        <div id="techQuoteDppRow" class="lf-global-quote-total-row" style="display: none;">
+                            <span>Dasar Pengenaan Pajak</span>
+                            <strong id="techQuoteDpp">Rp 0,00</strong>
+                        </div>
+                        <div id="techQuoteTaxRow" class="lf-global-quote-total-row lf-global-quote-tax-row"
+                            style="display: none;">
+                            <span>PPN (11%)</span>
+                            <strong id="techQuoteTax">+ Rp 0,00</strong>
+                        </div>
+                        <div class="lf-global-quote-total-row lf-global-quote-grand-total">
+                            <span>Total Penawaran</span>
+                            <strong id="techQuoteGrandTotal">Rp 0,00</strong>
+                        </div>
+                    </div>
+                    <small class="field-help" style="display: block; margin-top: 8px;">
+                        Diskon dan PPN diterapkan pada total penawaran, bukan pada harga setiap item.
+                    </small>
+                </div>
+
                 {{-- SPESIFIKASI PRODUKSI --}}
                 <div style="margin-bottom: 20px;">
-                    <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-                        <i class="bi bi-gear-fill"></i> PARAMETER PRODUKSI &amp; MESIN
+                    <div
+                        style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <i class="bi bi-gear-fill"></i> PARAMETER PRODUKSI &amp; MESIN ITEM AKTIF
                     </div>
 
                     <div class="tech-spec-grid">
@@ -3071,10 +4062,14 @@
                 </div>
 
                 {{-- RINCIAN KOMPONEN BIAYA & HPP --}}
-                <div style="margin-bottom: 20px;">
-                    <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-                        <i class="bi bi-calculator"></i> RINCIAN BIAYA POKOK PRODUKSI (HPP) &amp; HARGA JUAL
+                <div class="tech-table-scroll" style="margin-bottom: 20px;">
+                    <div
+                        style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                        <i class="bi bi-calculator"></i> RINCIAN HPP &amp; HARGA ITEM AKTIF
                     </div>
+                    <small class="field-help" style="display: block; margin-bottom: 8px;">
+                        Rincian komponen berikut hanya untuk item aktif; daftar dan total semua item ada di atas.
+                    </small>
 
                     <table class="printable-table" style="margin-bottom: 10px;">
                         <thead>
@@ -3089,50 +4084,45 @@
                             <tr>
                                 <td style="padding: 10px;">
                                     <strong>1. Cetak Material Large Format</strong>
-                                    <div style="font-size: 11px; color: var(--t-muted);">Biaya bahan cetak &amp; operasional mesin</div>
+                                    <div style="font-size: 11px; color: var(--t-muted);">Biaya bahan cetak &amp;
+                                        operasional mesin</div>
                                 </td>
                                 <td id="techRow1Spec" style="padding: 10px; font-size: 12.5px;">-</td>
-                                <td id="techRow1Hpp" style="padding: 10px; text-align: right; font-weight: 600;">Rp 0</td>
-                                <td id="techRow1Subtotal" style="padding: 10px; text-align: right; font-weight: 700; color: var(--primary);">Rp 0</td>
+                                <td id="techRow1Hpp" style="padding: 10px; text-align: right; font-weight: 600;">Rp 0
+                                </td>
+                                <td id="techRow1Subtotal"
+                                    style="padding: 10px; text-align: right; font-weight: 700; color: var(--primary);">Rp
+                                    0</td>
                             </tr>
                             <tr id="techRowLamination" style="display: none;">
                                 <td style="padding: 10px;">
                                     <strong>2. Finishing Laminasi</strong>
-                                    <div style="font-size: 11px; color: var(--t-muted);">Lapisan pelindung cetak outdoor/indoor</div>
+                                    <div style="font-size: 11px; color: var(--t-muted);">Lapisan pelindung cetak
+                                        outdoor/indoor</div>
                                 </td>
                                 <td id="techRow2Spec" style="padding: 10px; font-size: 12.5px;">Tanpa Laminasi</td>
-                                <td id="techRow2Hpp" style="padding: 10px; text-align: right; font-weight: 600;">Rp 0</td>
-                                <td id="techRow2Subtotal" style="padding: 10px; text-align: right; font-weight: 700; color: var(--primary);">Rp 0</td>
+                                <td id="techRow2Hpp" style="padding: 10px; text-align: right; font-weight: 600;">Rp 0
+                                </td>
+                                <td id="techRow2Subtotal"
+                                    style="padding: 10px; text-align: right; font-weight: 700; color: var(--primary);">Rp
+                                    0</td>
                             </tr>
                         </tbody>
                         <tbody id="techExtraComponentsRows">
                             {{-- Dynamically inserted additional components --}}
                         </tbody>
                         <tfoot>
-                            <tr id="techSubtotalRow" style="display: none; border-top: 1.5px solid var(--border);">
-                                <th colspan="3" style="padding: 8px 10px; text-align: right; color: var(--t-muted); font-weight: 600;">
-                                    Subtotal Harga Jual (Sebelum Diskon):
-                                </th>
-                                <th id="techSubtotalAmount" style="padding: 8px 10px; text-align: right; font-weight: 700; color: var(--t-base);">
-                                    Rp 0
-                                </th>
-                            </tr>
-                            <tr id="techDiscountRow" style="display: none; background: rgba(239, 68, 68, 0.06);">
-                                <th colspan="3" style="padding: 8px 10px; text-align: right; color: #ef4444; font-weight: 700;">
-                                    <i class="bi bi-tag-fill" style="margin-right: 4px;"></i> Potongan Diskon (<span id="techDiscountLabel">-</span>):
-                                </th>
-                                <th id="techDiscountAmount" style="padding: 8px 10px; text-align: right; font-weight: 800; color: #ef4444;">
-                                    - Rp 0
-                                </th>
-                            </tr>
                             <tr style="border-top: 2px solid var(--border);">
-                                <th colspan="2" style="padding: 10px; text-align: left; font-size: 12.5px; font-weight: 800; text-transform: uppercase;">
-                                    TOTAL AKHIR HARGA JUAL
+                                <th colspan="2"
+                                    style="padding: 10px; text-align: left; font-size: 12.5px; font-weight: 800; text-transform: uppercase;">
+                                    SUBTOTAL ITEM (SEBELUM DISKON &amp; PPN GLOBAL)
                                 </th>
-                                <th id="techTotalHppCol" style="padding: 10px; text-align: right; font-weight: 800; color: var(--t-base);">
+                                <th id="techTotalHppCol"
+                                    style="padding: 10px; text-align: right; font-weight: 800; color: var(--t-base);">
                                     HPP: Rp 0
                                 </th>
-                                <th id="techGrandTotalCol" style="padding: 10px; text-align: right; font-weight: 800; color: var(--primary); font-size: 1.1rem;">
+                                <th id="techGrandTotalCol"
+                                    style="padding: 10px; text-align: right; font-weight: 800; color: var(--primary); font-size: 1.1rem;">
                                     Rp 0
                                 </th>
                             </tr>
@@ -3140,47 +4130,33 @@
                     </table>
                 </div>
 
-                {{-- INFO DISKON BANNER JIKA ADA DISKON AKTIF --}}
-                <div id="techDiscountBanner" style="display: none; margin-bottom: 20px; padding: 12px 16px; border-radius: 9px; background: rgba(239, 68, 68, 0.08); border: 1.5px dashed rgba(239, 68, 68, 0.35);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-                        <div style="display: flex; align-items: center; gap: 8px;">
-                            <span style="width: 30px; height: 30px; border-radius: 6px; background: rgba(239, 68, 68, 0.15); color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 14px;">
-                                <i class="bi bi-tag-fill"></i>
-                            </span>
-                            <div>
-                                <strong style="color: #ef4444; font-size: 13.5px;">Potongan Diskon Diterapkan: <span id="techBannerDiscountDesc">-</span></strong>
-                                <div style="font-size: 12px; color: var(--t-muted); margin-top: 2px;">
-                                    Harga sebelum diskon: <s id="techBannerOriginalSubtotal" style="font-weight: 600;">Rp 0</s>
-                                </div>
-                            </div>
-                        </div>
-                        <strong id="techBannerDiscountVal" style="color: #ef4444; font-size: 16px; font-weight: 800;">- Rp 0</strong>
-                    </div>
-                </div>
-
                 {{-- 4-METRIC FINANCIAL KPI CARDS --}}
                 <div>
-                    <div style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+                    <div
+                        style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--primary); letter-spacing: 0.5px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
                         <i class="bi bi-graph-up-arrow"></i> RINGKASAN PROFITABILITAS &amp; FINANSIAL
                     </div>
 
                     <div class="tech-kpi-grid">
                         <div class="tech-kpi-card">
-                            <span class="tech-kpi-label">Total HPP Produksi</span>
+                            <span class="tech-kpi-label">Total HPP Item Aktif</span>
                             <span class="tech-kpi-val" id="techKpiTotalHpp">Rp 0</span>
                         </div>
                         <div class="tech-kpi-card highlight">
-                            <span class="tech-kpi-label" style="color: var(--primary);">Total Harga Jual</span>
-                            <span class="tech-kpi-val" id="techKpiGrandTotal" style="color: var(--primary);">Rp 0</span>
+                            <span class="tech-kpi-label" style="color: var(--primary);">Subtotal Item Aktif</span>
+                            <span class="tech-kpi-val" id="techKpiGrandTotal" style="color: var(--primary);">Rp
+                                0</span>
                         </div>
                         <div class="tech-kpi-card profit">
-                            <span class="tech-kpi-label" style="color: var(--primary);">Estimasi Profit</span>
+                            <span class="tech-kpi-label" style="color: var(--primary);">Estimasi Profit Item Aktif</span>
                             <span class="tech-kpi-val" id="techKpiProfit" style="color: var(--primary);">Rp 0</span>
                         </div>
                         <div class="tech-kpi-card">
-                            <span class="tech-kpi-label">Margin / Markup</span>
+                            <span class="tech-kpi-label">Margin / Markup Item Aktif</span>
                             <span class="tech-kpi-val" style="font-size: 14.5px;">
-                                <span id="techKpiMargin">0%</span> <span style="font-size: 11px; color: var(--t-muted); font-weight: 400;">(Markup <span id="techKpiMarkup">0%</span>)</span>
+                                <span id="techKpiMargin">0%</span> <span
+                                    style="font-size: 11px; color: var(--t-muted); font-weight: 400;">(Markup <span
+                                        id="techKpiMarkup">0%</span>)</span>
                             </span>
                         </div>
                     </div>
@@ -3199,25 +4175,99 @@
     </div>
 
     {{-- =========================================================
+        MODAL: PREVIEW LAYOUT ROLL LARGE FORMAT
+    ========================================================== --}}
+    <div class="modal-overlay" id="modalLFLayoutPreview" aria-hidden="true">
+        <div class="modal modal-content-custom" style="max-width: 900px;" role="dialog" aria-modal="true"
+            aria-labelledby="lfLayoutPreviewTitle">
+            <div class="modal-head-custom">
+                <div>
+                    <span class="eyebrow" style="color: var(--primary); font-weight: 700;">VISUALISASI PRODUKSI</span>
+                    <h3 class="modal-title-custom" id="lfLayoutPreviewTitle">Preview Layout Roll</h3>
+                </div>
+                <button type="button" class="modal-close-btn" data-close-lf-layout-preview
+                    aria-label="Tutup preview layout">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div id="lfLayoutPreviewContent" style="padding: 20px; overflow-y: auto; flex: 1;">
+                <div class="lf-layout-preview-controls">
+                    <div style="display: flex; gap: 7px; flex-wrap: wrap;" role="group"
+                        aria-label="Pilih tampilan preview layout">
+                        <button type="button" data-lf-preview-mode="slider" aria-pressed="true">Slider</button>
+                        <button type="button" data-lf-preview-mode="vertical" aria-pressed="false">Vertikal</button>
+                    </div>
+                    <span id="lfLayoutPreviewSummary" style="font-size: 12.5px; color: var(--t-muted);"
+                        aria-live="polite">-</span>
+                </div>
+                <div class="lf-layout-preview-overview" aria-label="Ringkasan produksi">
+                    <div class="lf-layout-preview-overview-card">
+                        <span class="lf-layout-preview-overview-icon"><i class="bi bi-arrows"></i></span>
+                        <div><span>Lebar roll</span><strong id="lfLayoutPreviewRollWidth">-</strong></div>
+                    </div>
+                    <div class="lf-layout-preview-overview-card">
+                        <span class="lf-layout-preview-overview-icon"><i class="bi bi-grid"></i></span>
+                        <div><span>Jumlah baris</span><strong id="lfLayoutPreviewRowCount">-</strong></div>
+                    </div>
+                    <div class="lf-layout-preview-overview-card">
+                        <span class="lf-layout-preview-overview-icon"><i class="bi bi-rulers"></i></span>
+                        <div><span>Panjang produksi</span><strong id="lfLayoutPreviewProductionLength">-</strong></div>
+                    </div>
+                </div>
+                <div id="lfLayoutPreviewSlider">
+                    <div class="lf-layout-preview-controls">
+                        <button type="button" id="btnLfLayoutPreviewPrev" disabled><i class="bi bi-chevron-left"></i>
+                            Baris sebelumnya</button>
+                        <strong id="lfLayoutPreviewRowLabel" class="lf-layout-preview-row-count"
+                            aria-live="polite">Baris 1 dari 1</strong>
+                        <button type="button" id="btnLfLayoutPreviewNext" disabled>Baris berikutnya <i
+                                class="bi bi-chevron-right"></i></button>
+                    </div>
+                    <div class="lf-layout-preview-stage">
+                        <canvas id="lfLayoutPreviewLarge" width="1000" height="240"
+                            aria-label="Visualisasi satu baris layout roll"></canvas>
+                    </div>
+                    <div id="lfLayoutPreviewLegend" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;">
+                    </div>
+                </div>
+                <div id="lfLayoutPreviewVertical" style="display: none; max-height: 60vh; overflow-y: auto;"
+                    aria-label="Semua baris preview layout secara vertikal"></div>
+                <small id="lfLayoutPreviewFootnote" class="field-help" style="display: block; margin-top: 12px;">
+                    Visualisasi mengikuti susunan lebar roll dan panjang produksi hasil kalkulasi.
+                </small>
+            </div>
+            <div class="modal-foot-custom">
+                <button type="button" class="btn btn-secondary-custom" data-close-lf-layout-preview>Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    {{-- =========================================================
         MODAL 3: KONFIRMASI PENGIRIMAN KE CETAKIA (DEV MODE)
     ========================================================== --}}
     <div class="modal-overlay" id="modalCetakiaConfirm">
-        <div class="modal modal-content-custom" style="max-width: 530px; border-radius: 16px; overflow: hidden; padding: 0; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);">
+        <div class="modal modal-content-custom"
+            style="max-width: 530px; border-radius: 16px; overflow: hidden; padding: 0; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);">
             {{-- HEADER DENGAN GRADASI BIRU-CYAN ELEGAN --}}
-            <div style="background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%); color: #fff; padding: 22px 24px; position: relative;">
+            <div
+                style="background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%); color: #fff; padding: 22px 24px; position: relative;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start;">
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.18); display: flex; align-items: center; justify-content: center; font-size: 22px;">
+                        <div
+                            style="width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.18); display: flex; align-items: center; justify-content: center; font-size: 22px;">
                             <i class="bi bi-cloud-arrow-up-fill"></i>
                         </div>
                         <div>
-                            <span class="badge" style="background: rgba(255, 255, 255, 0.2); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px;">
+                            <span class="badge"
+                                style="background: rgba(255, 255, 255, 0.2); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px;">
                                 CETAKIA &middot; INTEGRASI RESMI
                             </span>
-                            <h3 style="margin: 0; font-size: 17.5px; font-weight: 700; color: #fff;">Konfirmasi Kirim Penawaran</h3>
+                            <h3 style="margin: 0; font-size: 17.5px; font-weight: 700; color: #fff;">Konfirmasi Kirim
+                                Penawaran</h3>
                         </div>
                     </div>
-                    <button type="button" id="btnCloseConfirmModal" class="btn-modal-close-confirm" aria-label="Tutup">
+                    <button type="button" id="btnCloseConfirmModal" class="btn-modal-close-confirm"
+                        aria-label="Tutup">
                         <i class="bi bi-x-lg"></i>
                     </button>
                 </div>
@@ -3226,51 +4276,68 @@
             {{-- BODY DENGAN RINGKASAN STRUKTUR RAPI --}}
             <div style="padding: 22px 24px; background: var(--bg-card);">
                 <p style="margin: 0 0 16px; font-size: 13px; color: var(--t-muted); line-height: 1.5;">
-                    Data penawaran akan dikirim dan dicatat sebagai draf transaksi resmi di sistem Cetakia. Silakan periksa kembali rincian di bawah ini:
+                    Data penawaran akan dikirim dan dicatat sebagai draf transaksi resmi di sistem Cetakia. Silakan periksa
+                    kembali rincian di bawah ini:
                 </p>
 
                 {{-- CARD DETAIL TRANSAKSI --}}
-                <div style="background: var(--bg-muted); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px;">
+                <div
+                    style="background: var(--bg-muted); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px;">
                     <div style="display: flex; flex-direction: column; gap: 11px; font-size: 13px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
                             <span style="color: var(--t-muted);">Pelanggan (Customer):</span>
                             <strong id="confirmCustomerName" style="color: var(--t-base); font-size: 13.5px;">-</strong>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
                             <span style="color: var(--t-muted);">Sales PIC:</span>
                             <strong id="confirmSalesName" style="color: var(--t-base); font-size: 13.5px;">-</strong>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
                             <span style="color: var(--t-muted);">Bahan &amp; Kuantiti:</span>
-                            <span id="confirmItemDesc" style="color: var(--t-base); font-weight: 600; text-align: right; max-width: 60%;">-</span>
+                            <span id="confirmItemDesc"
+                                style="color: var(--t-base); font-weight: 600; text-align: right; max-width: 60%;">-</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
                             <span style="color: var(--t-muted);">Syarat Pembayaran:</span>
-                            <span id="confirmTermsText" class="badge" style="background: var(--bg-card); color: var(--t-base); border: 1px solid var(--border); font-size: 11.5px;">Cash / Tunai</span>
+                            <span id="confirmTermsText" class="badge"
+                                style="background: var(--bg-card); color: var(--t-base); border: 1px solid var(--border); font-size: 11.5px;">Cash
+                                / Tunai</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
                             <span style="color: var(--t-muted);">PPN (11%):</span>
-                            <span id="confirmTaxText" style="font-weight: 600; color: var(--t-base);">Non-PPN (0%)</span>
+                            <span id="confirmTaxText" style="font-weight: 600; color: var(--t-base);">Non-PPN
+                                (0%)</span>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 4px;">
-                            <span style="font-weight: 700; font-size: 14px; color: var(--t-base);">Grand Total Penawaran:</span>
-                            <strong id="confirmGrandTotal" style="font-size: 18px; color: #10b981; font-weight: 800;">Rp 0,00</strong>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; padding-top: 4px;">
+                            <span style="font-weight: 700; font-size: 14px; color: var(--t-base);">Grand Total
+                                Penawaran:</span>
+                            <strong id="confirmGrandTotal" style="font-size: 18px; color: #10b981; font-weight: 800;">Rp
+                                0,00</strong>
                         </div>
                     </div>
                 </div>
 
                 {{-- INFO AMAN / BADGE KEAMANAN --}}
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--t-muted); margin-bottom: 20px; padding: 8px 12px; background: rgba(16, 185, 129, 0.08); border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                <div
+                    style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--t-muted); margin-bottom: 20px; padding: 8px 12px; background: rgba(16, 185, 129, 0.08); border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2);">
                     <i class="bi bi-shield-check" style="color: #10b981; font-size: 15px;"></i>
                     <span>Tercatat sebagai Draf (Draft). Aman dan tidak mengubah data master apapun.</span>
                 </div>
 
                 {{-- BUTTONS --}}
                 <div style="display: flex; gap: 10px;">
-                    <button type="button" id="btnCancelConfirmModal" class="btn" style="flex: 1; padding: 12px 18px; font-size: 13.5px; font-weight: 600; background: var(--bg-muted); color: var(--t-base); border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s ease;">
+                    <button type="button" id="btnCancelConfirmModal" class="btn"
+                        style="flex: 1; padding: 12px 18px; font-size: 13.5px; font-weight: 600; background: var(--bg-muted); color: var(--t-base); border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s ease;">
                         <i class="bi bi-arrow-left"></i> Periksa Lagi
                     </button>
-                    <button type="button" id="btnExecuteSendToCetakia" class="btn" style="flex: 1.4; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; font-size: 14px; font-weight: 700; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #fff; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); transition: all 0.2s ease;">
+                    <button type="button" id="btnExecuteSendToCetakia" class="btn"
+                        style="flex: 1.4; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; font-size: 14px; font-weight: 700; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #fff; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3); transition: all 0.2s ease;">
                         <i class="bi bi-send-fill"></i>
                         <span>Ya, Kirim Sekarang</span>
                     </button>
@@ -3283,30 +4350,41 @@
         MODAL 4: NOTIFIKASI BERHASIL KIRIM KE CETAKIA
     ========================================================== --}}
     <div class="modal-overlay" id="modalCetakiaSuccess">
-        <div class="modal modal-content-custom" style="max-width: 520px; text-align: center; padding: 0; overflow: hidden; border-radius: 14px;">
-            <div style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #fff; padding: 28px 24px 22px;">
-                <div style="width: 58px; height: 58px; background: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 28px;">
+        <div class="modal modal-content-custom"
+            style="max-width: 520px; text-align: center; padding: 0; overflow: hidden; border-radius: 14px;">
+            <div
+                style="background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #fff; padding: 28px 24px 22px;">
+                <div
+                    style="width: 58px; height: 58px; background: rgba(255, 255, 255, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 28px;">
                     <i class="bi bi-check-lg"></i>
                 </div>
-                <h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 700; color: #fff;">Quotation Berhasil Terkirim!</h3>
-                <p style="margin: 0; font-size: 13px; opacity: 0.9;">Penawaran harga telah resmi tercatat di sistem Cetakia.</p>
+                <h3 style="margin: 0 0 6px; font-size: 19px; font-weight: 700; color: #fff;">Quotation Berhasil Terkirim!
+                </h3>
+                <p style="margin: 0; font-size: 13px; opacity: 0.9;">Penawaran harga telah resmi tercatat di sistem
+                    Cetakia.</p>
             </div>
 
             <div style="padding: 24px; text-align: left;">
-                <div style="background: var(--bg-muted); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 18px;">
+                <div
+                    style="background: var(--bg-muted); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 18px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                         <span style="font-size: 12px; color: var(--t-muted);">Nomor Transaksi Resmi:</span>
-                        <span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #059669; font-weight: 700; font-size: 11.5px;">201 Created</span>
+                        <span class="badge"
+                            style="background: rgba(16, 185, 129, 0.15); color: #059669; font-weight: 700; font-size: 11.5px;">201
+                            Created</span>
                     </div>
                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                        <strong id="cetakiaSuccessCode" style="font-size: 17px; letter-spacing: 0.5px; color: var(--t-base); font-family: monospace;">-</strong>
-                        <button type="button" id="btnCopyCetakiaCode" class="btn btn--sm btn--ghost" style="padding: 4px 10px; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;">
+                        <strong id="cetakiaSuccessCode"
+                            style="font-size: 17px; letter-spacing: 0.5px; color: var(--t-base); font-family: monospace;">-</strong>
+                        <button type="button" id="btnCopyCetakiaCode" class="btn btn--sm btn--ghost"
+                            style="padding: 4px 10px; font-size: 12px; border: 1px solid var(--border); border-radius: 6px; cursor: pointer;">
                             <i class="bi bi-copy"></i> Salin
                         </button>
                     </div>
                 </div>
 
-                <div style="font-size: 13px; display: flex; flex-direction: column; gap: 8px; color: var(--t-base); margin-bottom: 20px;">
+                <div
+                    style="font-size: 13px; display: flex; flex-direction: column; gap: 8px; color: var(--t-base); margin-bottom: 20px;">
                     <div style="display: flex; justify-content: space-between;">
                         <span style="color: var(--t-muted);">Pelanggan:</span>
                         <strong id="cetakiaSuccessCustomer">-</strong>
@@ -3317,12 +4395,14 @@
                     </div>
                     <div style="display: flex; justify-content: space-between;">
                         <span style="color: var(--t-muted);">Total Penawaran:</span>
-                        <strong id="cetakiaSuccessGrandTotal" style="color: #059669; font-size: 14.5px;">Rp 0,00</strong>
+                        <strong id="cetakiaSuccessGrandTotal" style="color: #059669; font-size: 14.5px;">Rp
+                            0,00</strong>
                     </div>
                 </div>
 
                 <div style="margin-top: 10px;">
-                    <button type="button" id="btnCloseCetakiaModal" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; font-size: 14px; font-weight: 700; background: var(--primary); color: #fff; border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;">
+                    <button type="button" id="btnCloseCetakiaModal" class="btn"
+                        style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px; font-size: 14px; font-weight: 700; background: var(--primary); color: #fff; border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;">
                         <i class="bi bi-check-circle-fill"></i>
                         <span>Selesai / Tutup</span>
                     </button>
@@ -3366,6 +4446,36 @@
             const widthInput = document.getElementById('width');
             const qtyInput = document.getElementById('qty');
             const estTimeInput = document.getElementById('estimation_time');
+            const addLfSizeItemButton = document.getElementById('btnAddLfSizeItem');
+            const additionalSizeItemsContainer = document.getElementById('additionalSizeItemsContainer');
+            const sizeItemsHelp = document.getElementById('sizeItemsHelp');
+            const btnAddLfItem = document.getElementById('btnAddLfItem');
+            const lfQueuePanel = document.getElementById('lfQueuePanel');
+            const lfQueueItems = document.getElementById('lfQueueItems');
+            const lfQueueCount = document.getElementById('lfQueueCount');
+            const lfQueueSubtotal = document.getElementById('lfQueueSubtotal');
+            const btnClearLfQueue = document.getElementById('btnClearLfQueue');
+            const layoutPreviewTrigger = document.getElementById('btnOpenLfLayoutPreview');
+            const layoutPreviewThumbnail = document.getElementById('lfLayoutPreviewThumbnail');
+            const layoutPreviewModal = document.getElementById('modalLFLayoutPreview');
+            const layoutPreviewLarge = document.getElementById('lfLayoutPreviewLarge');
+            const layoutPreviewSummary = document.getElementById('lfLayoutPreviewSummary');
+            const layoutPreviewRowLabel = document.getElementById('lfLayoutPreviewRowLabel');
+            const layoutPreviewPrevious = document.getElementById('btnLfLayoutPreviewPrev');
+            const layoutPreviewNext = document.getElementById('btnLfLayoutPreviewNext');
+            const layoutPreviewSlider = document.getElementById('lfLayoutPreviewSlider');
+            const layoutPreviewVertical = document.getElementById('lfLayoutPreviewVertical');
+            const layoutPreviewLegend = document.getElementById('lfLayoutPreviewLegend');
+            const layoutPreviewFootnote = document.getElementById('lfLayoutPreviewFootnote');
+            const layoutPreviewCloseButtons = document.querySelectorAll('[data-close-lf-layout-preview]');
+            const layoutPreviewModeButtons = document.querySelectorAll('[data-lf-preview-mode]');
+            let activeLfLayoutData = null;
+            let activeLfLayoutRow = 0;
+            let lfLayoutPreviewMode = 'slider';
+            let quotationQueue = [];
+            let quotationQueueSeq = 1;
+            let currentQueuedId = null;
+            let lfPricingControlsAvailable = false;
 
             const dimensionFieldsGrid = document.getElementById('dimensionFieldsGrid');
             const materialSizeField = document.getElementById('materialSizeField');
@@ -3405,7 +4515,10 @@
             // Summary card elements
             const liveEmptyState = document.getElementById('liveEmptyState');
             const liveResultContainer = document.getElementById('liveResultContainer');
+            const liveItemPriceSummary = document.getElementById('lfActiveItemPrice');
             const liveErrorState = document.getElementById('liveErrorState');
+            const lfGlobalPricingControls = document.getElementById('lfGlobalPricingControls');
+            const lfQueueRetainedHint = document.getElementById('lfQueueRetainedHint');
             const liveErrorMessage = document.getElementById('liveErrorMessage');
             const btnSwapDimensionsError = document.getElementById('btnSwapDimensionsError');
             const swapLengthPreview = document.getElementById('swapLengthPreview');
@@ -3471,6 +4584,137 @@
                 }).format(n);
             }
 
+            function readLfSizeItems() {
+                const items = [];
+                const firstItem = {
+                    length: Number(lengthInput.value),
+                    width: Number(widthInput.value),
+                    qty: Number(qtyInput.value)
+                };
+                const firstValid = firstItem.length > 0 && firstItem.width > 0 &&
+                    Number.isInteger(firstItem.qty) && firstItem.qty > 0;
+
+                if (firstValid) items.push(firstItem);
+
+                const extraRows = additionalSizeItemsContainer.querySelectorAll('.lf-size-item-row');
+                let allExtraRowsValid = true;
+                extraRows.forEach(function(row) {
+                    const item = {
+                        length: Number(row.querySelector('.lf-size-length').value),
+                        width: Number(row.querySelector('.lf-size-width').value),
+                        qty: Number(row.querySelector('.lf-size-qty').value)
+                    };
+                    const valid = item.length > 0 && item.width > 0 &&
+                        Number.isInteger(item.qty) && item.qty > 0;
+
+                    if (valid) {
+                        items.push(item);
+                    } else {
+                        allExtraRowsValid = false;
+                    }
+                });
+
+                return {
+                    items,
+                    valid: firstValid && allExtraRowsValid
+                };
+            }
+
+            function updateLfSizeItemLabels() {
+                additionalSizeItemsContainer.querySelectorAll('.lf-size-item-row').forEach(function(row, index) {
+                    const label = row.querySelector('.lf-size-item-label');
+                    if (label) label.textContent = `Ukuran ke-${index + 2}`;
+                });
+            }
+
+            function addLfSizeItemRow() {
+                const row = document.createElement('div');
+                row.className = 'lf-size-item-row';
+                row.innerHTML = `
+                    <div class="lf-size-item-row-head">
+                        <strong class="lf-size-item-label" style="font-size:12px;color:var(--t-base);">Ukuran tambahan</strong>
+                        <div class="lf-size-item-actions">
+                            <button type="button" class="btn lf-size-swap" style="font-size:11px;padding:4px 8px;border:1px solid var(--border);background:var(--bg-card);color:var(--t-base);border-radius:6px;">
+                                <i class="bi bi-arrow-left-right"></i> Tukar
+                            </button>
+                            <button type="button" class="btn lf-size-remove" aria-label="Hapus ukuran" style="font-size:11px;padding:4px 8px;border:1px solid rgba(239,68,68,.25);background:rgba(239,68,68,.08);color:#dc2626;border-radius:6px;">
+                                <i class="bi bi-trash3"></i> Hapus
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label class="field-label">Panjang (cm) <span class="req">*</span></label>
+                            <input class="input lf-size-length" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Contoh: 200" required>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Lebar (cm) <span class="req">*</span></label>
+                            <input class="input lf-size-width" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Contoh: 100" required>
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Jumlah (pcs) <span class="req">*</span></label>
+                            <input class="input lf-size-qty" type="number" min="1" step="1" inputmode="numeric" placeholder="Contoh: 2" required>
+                        </div>
+                    </div>
+                `;
+
+                row.querySelectorAll('input').forEach(function(input) {
+                    input.addEventListener('input', triggerRealtimeCalculation);
+                });
+                row.querySelector('.lf-size-swap').addEventListener('click', function() {
+                    const rowLength = row.querySelector('.lf-size-length');
+                    const rowWidth = row.querySelector('.lf-size-width');
+                    const oldLength = rowLength.value;
+                    rowLength.value = rowWidth.value;
+                    rowWidth.value = oldLength;
+                    triggerRealtimeCalculation();
+                });
+                row.querySelector('.lf-size-remove').addEventListener('click', function() {
+                    row.remove();
+                    updateLfSizeItemLabels();
+                    triggerRealtimeCalculation();
+                });
+
+                additionalSizeItemsContainer.appendChild(row);
+                updateLfSizeItemLabels();
+                triggerRealtimeCalculation();
+            }
+
+            function getLfProductSignature() {
+                const componentValues = Array.from(
+                    additionalComponentsContainer.querySelectorAll('.additional-component-item')
+                ).map(function(component) {
+                    return Array.from(component.querySelectorAll('input, select')).map(function(input) {
+                        return input.value;
+                    });
+                });
+
+                return JSON.stringify({
+                    location: locationSelect.val(),
+                    vendor: vendorSelect.val(),
+                    category: categorySelect.val(),
+                    material: materialSelect.val(),
+                    priceType: priceTypeSelect.val(),
+                    sizeItems: readLfSizeItems().items,
+                    materialSize: materialSizeSelect.val(),
+                    materialCustomWidth: materialCustomWidthInput.val(),
+                    materialPriceReference: materialPriceSizeInput.val(),
+                    lamination: laminationSelect.val(),
+                    laminationSize: laminationSizeSelect.val(),
+                    laminationCustomWidth: laminationCustomWidthInput.val(),
+                    components: componentValues
+                });
+            }
+
+            function clearLfSizeItems() {
+                additionalSizeItemsContainer.replaceChildren();
+                updateLfSizeItemLabels();
+            }
+
+            if (addLfSizeItemButton) {
+                addLfSizeItemButton.addEventListener('click', addLfSizeItemRow);
+            }
+
             function formatPercentage(num) {
                 const n = Number(num) || 0;
                 return n.toFixed(1).replace('.', ',') + '%';
@@ -3492,6 +4736,10 @@
                 if (dimensionHeaderWrap) dimensionHeaderWrap.style.display = isDisplay ? 'none' : 'flex';
                 if (dimensionFieldsGrid) dimensionFieldsGrid.style.display = isDisplay ? 'none' : '';
                 if (materialSizeField) materialSizeField.style.display = isDisplay ? 'none' : '';
+                if (additionalSizeItemsContainer) additionalSizeItemsContainer.style.display = isDisplay ? 'none' :
+                    '';
+                if (addLfSizeItemButton) addLfSizeItemButton.style.display = isDisplay ? 'none' : '';
+                if (sizeItemsHelp) sizeItemsHelp.style.display = isDisplay ? 'none' : 'block';
 
                 $(lengthInput).prop('required', !isDisplay);
                 $(widthInput).prop('required', !isDisplay);
@@ -3500,6 +4748,7 @@
                 if (isDisplay) {
                     lengthInput.value = '';
                     widthInput.value = '';
+                    clearLfSizeItems();
                     materialSizeSelect.val(null).trigger('change.select2');
                 }
             }
@@ -3560,22 +4809,25 @@
                 categorySelect.empty().append('<option value="">Pilih Kategori</option>').trigger('change.select2');
 
                 fetch(categoriesUrl, {
-                    method: 'GET',
-                    headers: { 'Accept': 'application/json' }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data && data.success && Array.isArray(data.data)) {
-                        data.data.forEach(category => {
-                            categorySelect.append(new Option(category.name, category.id, false, false));
-                        });
-                        categorySelect.trigger('change.select2');
-                        toggleDisplayFields();
-                    }
-                })
-                .catch(error => {
-                    console.error('Error loading categories:', error);
-                });
+                        method: 'GET',
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data && data.success && Array.isArray(data.data)) {
+                            data.data.forEach(category => {
+                                categorySelect.append(new Option(category.name, category.id, false,
+                                    false));
+                            });
+                            categorySelect.trigger('change.select2');
+                            toggleDisplayFields();
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error loading categories:', error);
+                    });
             }
 
             async function loadMaterials() {
@@ -3587,8 +4839,10 @@
 
                 resetDisplayIdentity();
 
-                materialSelect.empty().append('<option value="">Pilih Material</option>').val(null).trigger('change.select2');
-                materialSizeSelect.empty().append('<option value="">Pilih Lebar Bahan</option>').val(null).trigger('change.select2');
+                materialSelect.empty().append('<option value="">Pilih Material</option>').val(null).trigger(
+                    'change.select2');
+                materialSizeSelect.empty().append('<option value="">Pilih Lebar Bahan</option>').val(null)
+                    .trigger('change.select2');
 
                 if (!locationId || !categoryId) return;
                 if (isOutsourcing && !vendorId) return;
@@ -3636,7 +4890,8 @@
                 const vendorId = vendorSelect.val();
                 const isOutsourcing = isOutsourcingLocation();
 
-                materialSizeSelect.empty().append('<option value="">Pilih Lebar Bahan</option>').val(null).trigger('change.select2');
+                materialSizeSelect.empty().append('<option value="">Pilih Lebar Bahan</option>').val(null)
+                    .trigger('change.select2');
                 materialPriceSizeInput.val('');
                 materialPriceReferenceSelect.empty().append('<option value=""></option>');
                 materialPriceReferenceField.hide();
@@ -3693,7 +4948,8 @@
                 }
                 laminationSelect.val('none').trigger('change.select2');
 
-                laminationSizeSelect.empty().append('<option value="">Pilih Ukuran Laminasi</option>').val(null).trigger('change.select2');
+                laminationSizeSelect.empty().append('<option value="">Pilih Ukuran Laminasi</option>').val(null)
+                    .trigger('change.select2');
                 laminationCustomWidthInput.val('').prop('disabled', true).prop('required', false).hide();
 
                 if (!locationId || !categoryId) return;
@@ -3716,7 +4972,8 @@
                     if (!result.success) throw new Error(result.message || 'Data laminasi gagal diambil.');
 
                     result.data.forEach(function(lamination) {
-                        laminationSelect.append(new Option(lamination.name, lamination.id, false, false));
+                        laminationSelect.append(new Option(lamination.name, lamination.id, false,
+                            false));
                     });
 
                     laminationSelect.val('none').trigger('change.select2');
@@ -3730,7 +4987,8 @@
                 const categoryId = categorySelect.val();
                 const laminationId = laminationSelect.val();
 
-                laminationSizeSelect.empty().append('<option value="">Pilih Ukuran Laminasi</option>').val(null).trigger('change.select2');
+                laminationSizeSelect.empty().append('<option value="">Pilih Ukuran Laminasi</option>').val(null)
+                    .trigger('change.select2');
                 laminationCustomWidthInput.val('').prop('disabled', true).prop('required', false).hide();
 
                 if (!locationId || !categoryId || !laminationId || laminationId === 'none') return;
@@ -3768,7 +5026,8 @@
                         laminationSizeSelect.append(opt);
                     });
 
-                    laminationSizeSelect.append(new Option('+ Custom / Input Manual', '__custom__', false, false));
+                    laminationSizeSelect.append(new Option('+ Custom / Input Manual', '__custom__', false,
+                        false));
                     laminationSizeSelect.trigger('change.select2');
                 } catch (error) {
                     console.error('Load Lamination Size Error:', error);
@@ -3807,7 +5066,8 @@
                     displayComponentInput.val(selectedOption?.dataset.componentId || '');
                     displayComponentTypeInput.val(selectedOption?.dataset.componentType || '');
 
-                    materialSizeSelect.empty().append('<option value=""></option>').val(null).trigger('change.select2');
+                    materialSizeSelect.empty().append('<option value=""></option>').val(null).trigger(
+                        'change.select2');
                     triggerRealtimeCalculation();
                     return;
                 }
@@ -3977,7 +5237,9 @@
 
                 function formatCompNumber(val) {
                     const raw = String(val || '').replace(/\D/g, '');
-                    return raw ? new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(raw)) : '';
+                    return raw ? new Intl.NumberFormat('id-ID', {
+                        maximumFractionDigits: 0
+                    }).format(Number(raw)) : '';
                 }
 
                 function recalcPrice() {
@@ -4029,12 +5291,16 @@
                 });
 
                 $(component).find('.additional-component-type').on('change', triggerRealtimeCalculation);
-                component.querySelector('.additional-component-name').addEventListener('input', triggerRealtimeCalculation);
-                component.querySelector('.additional-component-qty').addEventListener('input', triggerRealtimeCalculation);
+                component.querySelector('.additional-component-name').addEventListener('input',
+                    triggerRealtimeCalculation);
+                component.querySelector('.additional-component-qty').addEventListener('input',
+                    triggerRealtimeCalculation);
 
                 removeButton.addEventListener('click', function() {
                     const selects = $(component).find('.select2-hidden-accessible');
-                    selects.each(function() { $(this).select2('destroy'); });
+                    selects.each(function() {
+                        $(this).select2('destroy');
+                    });
                     component.remove();
                     updateAdditionalComponentNumbers();
                     triggerRealtimeCalculation();
@@ -4091,7 +5357,9 @@
                     this.value = val;
                 } else if (selectedType === 'nominal') {
                     const raw = this.value.replace(/\D/g, '');
-                    this.value = raw ? new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(raw)) : '';
+                    this.value = raw ? new Intl.NumberFormat('id-ID', {
+                        maximumFractionDigits: 0
+                    }).format(Number(raw)) : '';
                 }
                 triggerRealtimeCalculation();
             });
@@ -4100,6 +5368,723 @@
                10. MODAL CONTROLS (QUOTATION & TECHNICAL)
             ===================================================== */
             let lastCalculatedData = null;
+            let lastCalculatedSignature = null;
+            let currentQueuedSignature = null;
+
+            const lfPreviewColors = ['#2563eb', '#f97316', '#10b981', '#a855f7', '#e11d48', '#0891b2'];
+
+            function drawLfLayoutRow(canvas, row, resultData) {
+                if (!canvas || !row) return;
+
+                const bounds = canvas.getBoundingClientRect();
+                const cssWidth = Math.max(160, bounds.width || canvas.width || 440);
+                const cssHeight = Math.max(70, bounds.height || canvas.height || 120);
+                const ratio = window.devicePixelRatio || 1;
+                canvas.width = Math.round(cssWidth * ratio);
+                canvas.height = Math.round(cssHeight * ratio);
+
+                const context = canvas.getContext('2d');
+                context.scale(ratio, ratio);
+                context.clearRect(0, 0, cssWidth, cssHeight);
+
+                const padding = 12;
+                const plotTop = 22;
+                const plotBottom = 8;
+                const availableWidth = cssWidth - (padding * 2);
+                const availableHeight = cssHeight - plotTop - plotBottom;
+                const rollWidth = Number(resultData.material_width) || 1;
+                const rowLength = Number(row.length) || 1;
+                const scaleX = availableWidth / rollWidth;
+                const scaleY = availableHeight / rowLength;
+                const css = getComputedStyle(document.documentElement);
+                const cardColor = css.getPropertyValue('--bg-card').trim() || '#ffffff';
+                const mutedColor = css.getPropertyValue('--bg-muted').trim() || '#f1f5f9';
+                const borderColor = css.getPropertyValue('--border').trim() || '#cbd5e1';
+                const textColor = css.getPropertyValue('--t-base').trim() || '#0f172a';
+                const mutedTextColor = css.getPropertyValue('--t-muted').trim() || '#64748b';
+
+                const background = context.createLinearGradient(0, 0, cssWidth, cssHeight);
+                background.addColorStop(0, cardColor);
+                background.addColorStop(1, mutedColor);
+                context.fillStyle = background;
+                context.fillRect(0, 0, cssWidth, cssHeight);
+
+                context.fillStyle = mutedTextColor;
+                context.font = '700 8px sans-serif';
+                context.textBaseline = 'alphabetic';
+                context.textAlign = 'left';
+                context.fillText(`ROLL · ${formatNumber(rollWidth)} cm`, padding, 13);
+                context.textAlign = 'right';
+                context.fillText(`${formatNumber(rowLength)} cm · BARIS`, cssWidth - padding, 13);
+
+                context.fillStyle = mutedColor;
+                context.fillRect(padding, plotTop, availableWidth, availableHeight);
+                context.save();
+                context.beginPath();
+                context.rect(padding, plotTop, availableWidth, availableHeight);
+                context.clip();
+                context.strokeStyle = borderColor;
+                context.lineWidth = 0.6;
+                context.globalAlpha = 0.38;
+                const gridSize = Math.max(12, Math.min(24, Math.round(availableWidth / 10)));
+                for (let x = padding + gridSize; x < padding + availableWidth; x += gridSize) {
+                    context.beginPath();
+                    context.moveTo(x, plotTop);
+                    context.lineTo(x, plotTop + availableHeight);
+                    context.stroke();
+                }
+                for (let y = plotTop + gridSize; y < plotTop + availableHeight; y += gridSize) {
+                    context.beginPath();
+                    context.moveTo(padding, y);
+                    context.lineTo(padding + availableWidth, y);
+                    context.stroke();
+                }
+                context.restore();
+
+                function drawRoundedRect(x, y, width, height, radius) {
+                    const r = Math.min(radius, width / 2, height / 2);
+                    context.beginPath();
+                    context.moveTo(x + r, y);
+                    context.lineTo(x + width - r, y);
+                    context.quadraticCurveTo(x + width, y, x + width, y + r);
+                    context.lineTo(x + width, y + height - r);
+                    context.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+                    context.lineTo(x + r, y + height);
+                    context.quadraticCurveTo(x, y + height, x, y + height - r);
+                    context.lineTo(x, y + r);
+                    context.quadraticCurveTo(x, y, x + r, y);
+                    context.closePath();
+                }
+
+                (row.items || []).forEach(function(layoutItem) {
+                    const itemInfo = (resultData.size_items || [])[layoutItem.index] || {};
+                    const color = lfPreviewColors[layoutItem.index % lfPreviewColors.length];
+                    for (let pieceIndex = 0; pieceIndex < Number(layoutItem.qty || 0); pieceIndex++) {
+                        const x = padding + (Number(layoutItem.x) + (pieceIndex * Number(layoutItem
+                            .width))) * scaleX;
+                        const y = plotTop;
+                        const width = Number(layoutItem.width) * scaleX;
+                        const height = Number(layoutItem.length) * scaleY;
+
+                        context.save();
+                        context.shadowColor = 'rgba(15, 23, 42, 0.22)';
+                        context.shadowBlur = 4;
+                        context.shadowOffsetY = 2;
+                        drawRoundedRect(x + 1, y + 1, Math.max(0, width - 2), Math.max(0, height - 2), 5);
+                        context.fillStyle = color;
+                        context.fill();
+                        context.restore();
+
+                        const boxY = y;
+                        drawRoundedRect(x + 1, boxY + 1, Math.max(0, width - 2), Math.max(0, height - 2),
+                            5);
+                        context.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+                        context.lineWidth = 1.5;
+                        context.stroke();
+
+                        if (width > 58 && height > 30) {
+                            const label =
+                                `${formatNumber(itemInfo.length || layoutItem.length)} × ${formatNumber(itemInfo.width || layoutItem.width)} cm`;
+                            context.font = '700 10px sans-serif';
+                            const labelWidth = Math.min(width - 10, context.measureText(label).width + 14);
+                            const labelHeight = 19;
+                            const labelX = x + (width - labelWidth) / 2;
+                            const labelY = boxY + (height - labelHeight) / 2;
+                            drawRoundedRect(labelX, labelY, labelWidth, labelHeight, 6);
+                            context.fillStyle = 'rgba(15, 23, 42, 0.7)';
+                            context.fill();
+                            context.fillStyle = '#ffffff';
+                            context.textAlign = 'center';
+                            context.textBaseline = 'middle';
+                            context.fillText(label, x + width / 2, labelY + labelHeight / 2, Math.max(20,
+                                width - 12));
+                        }
+                    }
+                });
+
+                context.strokeStyle = borderColor;
+                context.lineWidth = 1.2;
+                context.strokeRect(padding, plotTop, availableWidth, availableHeight);
+                context.fillStyle = textColor;
+                context.font = '700 8px sans-serif';
+                context.textAlign = 'left';
+                context.textBaseline = 'alphabetic';
+                context.fillText('SUSUNAN PRODUK', padding, cssHeight - 2);
+            }
+
+            function renderLfLayoutPreviewRow() {
+                if (!activeLfLayoutData) return;
+
+                const rows = activeLfLayoutData.layout_preview || [];
+                const row = rows[activeLfLayoutRow];
+                if (!row) return;
+
+                drawLfLayoutRow(layoutPreviewLarge, row, activeLfLayoutData);
+                if (layoutPreviewRowLabel) {
+                    layoutPreviewRowLabel.textContent = `Baris ${activeLfLayoutRow + 1} dari ${rows.length}`;
+                }
+                if (layoutPreviewPrevious) layoutPreviewPrevious.disabled = activeLfLayoutRow <= 0;
+                if (layoutPreviewNext) layoutPreviewNext.disabled = activeLfLayoutRow >= rows.length - 1;
+            }
+
+            function renderLfLayoutPreviewVertical() {
+                if (!activeLfLayoutData || !layoutPreviewVertical) return;
+
+                layoutPreviewVertical.innerHTML = '';
+                (activeLfLayoutData.layout_preview || []).forEach(function(row, index) {
+                    const section = document.createElement('section');
+                    section.className = 'lf-layout-preview-stage';
+                    section.style.marginBottom = '12px';
+                    const title = document.createElement('strong');
+                    title.style.cssText =
+                        'display:block;margin-bottom:8px;font-size:12px;color:var(--t-base);';
+                    title.textContent = `Baris ${index + 1} · ${formatNumber(row.length)} cm`;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 1000;
+                    canvas.height = 180;
+                    canvas.setAttribute('aria-label', `Layout roll baris ${index + 1}`);
+                    section.append(title, canvas);
+                    layoutPreviewVertical.appendChild(section);
+                    drawLfLayoutRow(canvas, row, activeLfLayoutData);
+                });
+            }
+
+            function setLfLayoutPreviewMode(mode) {
+                lfLayoutPreviewMode = mode === 'vertical' ? 'vertical' : 'slider';
+                if (layoutPreviewSlider) layoutPreviewSlider.style.display = lfLayoutPreviewMode === 'slider' ?
+                    'block' : 'none';
+                if (layoutPreviewVertical) layoutPreviewVertical.style.display = lfLayoutPreviewMode ===
+                    'vertical' ? 'block' : 'none';
+                layoutPreviewModeButtons.forEach(function(button) {
+                    const isActive = button.dataset.lfPreviewMode === lfLayoutPreviewMode;
+                    button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                    button.style.borderColor = isActive ? 'var(--primary)' : 'var(--border)';
+                    button.style.color = isActive ? 'var(--primary)' : 'var(--t-base)';
+                });
+                if (lfLayoutPreviewMode === 'vertical') {
+                    renderLfLayoutPreviewVertical();
+                } else {
+                    renderLfLayoutPreviewRow();
+                }
+            }
+
+            function updateLfLayoutPreview(resultData) {
+                activeLfLayoutData = resultData;
+                activeLfLayoutRow = 0;
+                const rows = Array.isArray(resultData.layout_preview) ? resultData.layout_preview : [];
+                const hasPreview = rows.length > 0;
+
+                if (layoutPreviewTrigger) layoutPreviewTrigger.disabled = !hasPreview;
+                const triggerLabel = document.getElementById('lfLayoutPreviewTriggerLabel');
+                if (triggerLabel) {
+                    triggerLabel.textContent = hasPreview ?
+                        'Klik untuk melihat posisi produk pada setiap baris roll.' :
+                        'Preview layout tidak tersedia untuk konfigurasi ini';
+                }
+
+                const triggerRoll = document.getElementById('lfLayoutPreviewTriggerRoll');
+                const triggerRows = document.getElementById('lfLayoutPreviewTriggerRows');
+                const triggerLength = document.getElementById('lfLayoutPreviewTriggerLength');
+                const modalRoll = document.getElementById('lfLayoutPreviewRollWidth');
+                const modalRows = document.getElementById('lfLayoutPreviewRowCount');
+                const modalLength = document.getElementById('lfLayoutPreviewProductionLength');
+                const rollLabel = `${formatNumber(resultData.material_width)} cm`;
+                const rowsLabel = `${formatNumber(resultData.total_rows, 0)} baris`;
+                const productionLengthLabel = `${formatNumber(Number(resultData.production_length) / 100)} m`;
+
+                if (triggerRoll) triggerRoll.textContent = rollLabel + ' roll';
+                if (triggerRows) triggerRows.textContent = rowsLabel;
+                if (triggerLength) triggerLength.textContent = productionLengthLabel + ' produksi';
+                if (modalRoll) modalRoll.textContent = rollLabel;
+                if (modalRows) modalRows.textContent = rowsLabel;
+                if (modalLength) modalLength.textContent = productionLengthLabel;
+
+                if (hasPreview && layoutPreviewThumbnail) {
+                    drawLfLayoutRow(layoutPreviewThumbnail, rows[0], resultData);
+                }
+
+                if (layoutPreviewSummary) {
+                    layoutPreviewSummary.textContent =
+                        `${(resultData.size_items || []).length} varian ukuran · posisi disusun sesuai lebar bahan`;
+                }
+                if (layoutPreviewFootnote) {
+                    layoutPreviewFootnote.textContent = resultData.layout_preview_truncated ?
+                        'Preview dibatasi 100 baris pertama; perhitungan harga tetap menggunakan seluruh jumlah produk.' :
+                        'Setiap kotak menunjukkan ukuran dan posisi produk pada lebar roll. Panjang tiap baris mengikuti produk terpanjang pada baris tersebut.';
+                }
+
+                if (layoutPreviewLegend) {
+                    layoutPreviewLegend.innerHTML = '';
+                    (resultData.size_items || []).forEach(function(item, index) {
+                        const entry = document.createElement('span');
+                        entry.style.cssText =
+                            'display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--border);border-radius:7px;font-size:11px;color:var(--t-base);';
+                        const swatch = document.createElement('span');
+                        swatch.style.cssText =
+                            `width:10px;height:10px;border-radius:3px;background:${lfPreviewColors[index % lfPreviewColors.length]};`;
+                        const label = document.createElement('span');
+                        label.textContent =
+                            `${formatNumber(item.length)} × ${formatNumber(item.width)} cm · ${formatNumber(item.qty, 0)} pcs`;
+                        entry.append(swatch, label);
+                        layoutPreviewLegend.appendChild(entry);
+                    });
+                }
+
+                if (layoutPreviewModal && layoutPreviewModal.classList.contains('is-open')) {
+                    setLfLayoutPreviewMode(lfLayoutPreviewMode);
+                }
+            }
+
+            const layoutPreviewThemeObserver = new MutationObserver(function() {
+                if (!activeLfLayoutData) return;
+
+                const rows = activeLfLayoutData.layout_preview || [];
+                if (rows[0] && layoutPreviewThumbnail) {
+                    drawLfLayoutRow(layoutPreviewThumbnail, rows[0], activeLfLayoutData);
+                }
+                if (layoutPreviewModal && layoutPreviewModal.classList.contains('is-open')) {
+                    setLfLayoutPreviewMode(lfLayoutPreviewMode);
+                }
+            });
+            layoutPreviewThemeObserver.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['data-theme']
+            });
+
+            function openLfLayoutPreview() {
+                if (!activeLfLayoutData || !layoutPreviewModal) return;
+                activeLfLayoutRow = 0;
+                layoutPreviewModal.classList.add('is-open');
+                layoutPreviewModal.setAttribute('aria-hidden', 'false');
+                setLfLayoutPreviewMode('slider');
+            }
+
+            function closeLfLayoutPreview() {
+                if (!layoutPreviewModal) return;
+                layoutPreviewModal.classList.remove('is-open');
+                layoutPreviewModal.setAttribute('aria-hidden', 'true');
+            }
+
+            if (layoutPreviewTrigger) layoutPreviewTrigger.addEventListener('click', openLfLayoutPreview);
+            if (layoutPreviewPrevious) layoutPreviewPrevious.addEventListener('click', function() {
+                activeLfLayoutRow = Math.max(0, activeLfLayoutRow - 1);
+                renderLfLayoutPreviewRow();
+            });
+            if (layoutPreviewNext) layoutPreviewNext.addEventListener('click', function() {
+                activeLfLayoutRow = Math.min((activeLfLayoutData?.layout_preview || []).length - 1,
+                    activeLfLayoutRow + 1);
+                renderLfLayoutPreviewRow();
+            });
+            layoutPreviewModeButtons.forEach(function(button) {
+                button.addEventListener('click', function() {
+                    setLfLayoutPreviewMode(button.dataset.lfPreviewMode);
+                });
+            });
+            layoutPreviewCloseButtons.forEach(function(button) {
+                button.addEventListener('click', closeLfLayoutPreview);
+            });
+            if (layoutPreviewModal) {
+                layoutPreviewModal.addEventListener('click', function(event) {
+                    if (event.target === layoutPreviewModal) closeLfLayoutPreview();
+                });
+            }
+            window.addEventListener('resize', function() {
+                if (layoutPreviewModal && layoutPreviewModal.classList.contains('is-open')) {
+                    setLfLayoutPreviewMode(lfLayoutPreviewMode);
+                }
+            });
+
+            function buildLfQueueItem(resultData, assignQueueId = true) {
+                const sizeItems = Array.isArray(resultData.size_items) ?
+                    JSON.parse(JSON.stringify(resultData.size_items)) : [];
+                const qty = Number(resultData.qty) || 1;
+                const lineAmount = Number(resultData.subtotal) || 0;
+                const sizeSummary = sizeItems.length > 0 ?
+                    sizeItems.map(function(item) {
+                        return `${formatNumber(item.length)} × ${formatNumber(item.width)} cm (${formatNumber(item.qty, 0)} pcs)`;
+                    }).join(' + ') :
+                    `${qty} pcs`;
+                const finishing = resultData.lamination ?
+                    `${resultData.lamination.name || 'Laminasi'} (${formatNumber(resultData.lamination.width)} cm)` :
+                    'Tanpa Laminasi';
+                const componentNames = Array.isArray(resultData.additional_components) ?
+                    resultData.additional_components.map(function(component) {
+                        return component.name || 'Komponen';
+                    }) : [];
+
+                return {
+                    queueId: assignQueueId ? quotationQueueSeq++ : null,
+                    locationId: String(locationSelect.val() || ''),
+                    locationName: resultData.location_name || locationSelect.find('option:selected').text()
+                        .trim() || '-',
+                    priceType: String(priceTypeSelect.val() || 'general'),
+                    categoryName: resultData.category_name || '-',
+                    materialName: resultData.material_name || 'Large Format',
+                    qty,
+                    sizeItems,
+                    sizeSummary,
+                    billingArea: Number(resultData.billing_area) || 0,
+                    materialWidth: Number(resultData.material_width) || 0,
+                    lineAmount,
+                    totalHpp: Number(resultData.total_hpp) || 0,
+                    profit: Number(resultData.profit) || 0,
+                    finishing,
+                    additionalComponents: Array.isArray(resultData.additional_components) ?
+                        JSON.parse(JSON.stringify(resultData.additional_components)) : [],
+                    leadTimeDays: Number(resultData.estimation_time) || 1,
+                    description: [
+                        resultData.material_name || 'Large Format',
+                        sizeSummary,
+                        `${formatNumber(resultData.billing_area)} m2`,
+                        `Lebar ${formatNumber(resultData.material_width)} cm`,
+                        finishing,
+                        ...componentNames
+                    ].join('_'),
+                    technicalDetails: {
+                        size_items: sizeItems,
+                        material_width: Number(resultData.material_width) || 0,
+                        total_rows: Number(resultData.total_rows) || 0,
+                        production_length: Number(resultData.production_length) || 0,
+                        production_area: Number(resultData.production_area) || 0,
+                        billing_area: Number(resultData.billing_area) || 0,
+                        layout_preview: Array.isArray(resultData.layout_preview) ?
+                            JSON.parse(JSON.stringify(resultData.layout_preview)) : [],
+                        layout_preview_truncated: Boolean(resultData.layout_preview_truncated),
+                        lamination: resultData.lamination || null,
+                        additional_components: Array.isArray(resultData.additional_components) ?
+                            JSON.parse(JSON.stringify(resultData.additional_components)) : []
+                    }
+                };
+            }
+
+            function renderLfQueue() {
+                const hasItems = quotationQueue.length > 0;
+                if (lfQueuePanel) lfQueuePanel.style.display = hasItems ? 'block' : 'none';
+                if (lfQueueRetainedHint) lfQueueRetainedHint.style.display = hasItems ? 'block' : 'none';
+                if (lfQueueCount) lfQueueCount.textContent = String(quotationQueue.length);
+                if (lfQueueItems) lfQueueItems.innerHTML = '';
+                const subtotal = quotationQueue.reduce(function(total, item) {
+                    return total + (Number(item.lineAmount) || 0);
+                }, 0);
+                if (lfQueueSubtotal) lfQueueSubtotal.textContent = formatRupiah(subtotal);
+
+                quotationQueue.forEach(function(item) {
+                    const row = document.createElement('div');
+                    row.className = 'lf-queue-item';
+                    const details = document.createElement('div');
+                    details.style.cssText = 'min-width:0;flex:1;';
+                    const title = document.createElement('strong');
+                    title.style.cssText = 'display:block;font-size:12px;color:var(--t-base);';
+                    title.textContent = item.materialName;
+                    const summary = document.createElement('small');
+                    summary.style.cssText =
+                        'display:block;margin-top:3px;color:var(--t-muted);line-height:1.45;';
+                    summary.textContent = `${item.sizeSummary} · ${formatNumber(item.billingArea)} m²`;
+                    const amount = document.createElement('strong');
+                    amount.style.cssText =
+                        'display:block;margin-top:4px;color:var(--primary);font-size:11.5px;';
+                    amount.textContent = formatRupiah(item.lineAmount);
+                    details.append(title, summary, amount);
+
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.className = 'btn btn--ghost';
+                    remove.setAttribute('aria-label', `Hapus ${item.materialName} dari estimasi`);
+                    remove.style.cssText = 'padding:4px 7px;color:#dc2626;';
+                    remove.innerHTML = '<i class="bi bi-trash3"></i>';
+                    remove.addEventListener('click', function() {
+                        quotationQueue = quotationQueue.filter(function(queuedItem) {
+                            return queuedItem.queueId !== item.queueId;
+                        });
+                        if (currentQueuedId === item.queueId) {
+                            currentQueuedId = null;
+                            currentQueuedSignature = null;
+                        }
+                        renderLfQueue();
+                    });
+
+                    row.append(details, remove);
+                    lfQueueItems.appendChild(row);
+                });
+
+                syncLfGlobalPricingControls();
+                renderLfGlobalQuoteTotals();
+            }
+
+            function syncLfGlobalPricingControls() {
+                if (!lfGlobalPricingControls) return;
+                lfGlobalPricingControls.style.display = lfPricingControlsAvailable || quotationQueue.length > 0 ?
+                    'block' :
+                    'none';
+            }
+
+            function addCurrentLfItemToQueue() {
+                if (isCalculating || !lastCalculatedData) {
+                    showNotificationToast('Kalkulasi Belum Siap',
+                        'Tunggu sampai hasil kalkulasi item ini tersedia sebelum menambahkannya.', 'warning');
+                    return;
+                }
+
+                const newItem = buildLfQueueItem(lastCalculatedData);
+                if (quotationQueue.length > 0) {
+                    const firstItem = quotationQueue[0];
+                    if (newItem.locationId !== firstItem.locationId || newItem.priceType !== firstItem.priceType) {
+                        showNotificationToast(
+                            'Lokasi / Profil Harga Berbeda',
+                            `Item dalam satu quotation harus memakai lokasi (${firstItem.locationName}) dan profil harga yang sama.`,
+                            'warning'
+                        );
+                        return;
+                    }
+                }
+
+                quotationQueue.push(newItem);
+                currentQueuedId = newItem.queueId;
+                currentQueuedSignature = lastCalculatedSignature || getLfProductSignature();
+                if (btnAddLfItem) btnAddLfItem.disabled = true;
+                renderLfQueue();
+                showNotificationToast(
+                    'Produk Ditambahkan',
+                    `${newItem.materialName} (${newItem.qty} pcs) masuk ke daftar estimasi.`,
+                    'success'
+                );
+            }
+
+            function getLfQuotationItems() {
+                const items = quotationQueue.slice();
+                if (lastCalculatedData && currentQueuedId === null) {
+                    items.push(buildLfQueueItem(lastCalculatedData, false));
+                }
+                return items;
+            }
+
+            function hasCompatibleLfQuotationItems(items) {
+                if (items.length < 2) return true;
+                const firstItem = items[0];
+                return items.every(function(item) {
+                    return item.locationId === firstItem.locationId && item.priceType === firstItem
+                        .priceType;
+                });
+            }
+
+            function getLfQuotationTotals(items) {
+                const subtotal = items.reduce(function(total, item) {
+                    return total + (Number(item.lineAmount) || 0);
+                }, 0);
+                const discountType = document.querySelector('input[name="discount_type"]:checked')?.value || 'none';
+                const rawDiscount = String(discountValueInput?.value || '');
+                const discountValue = discountType === 'nominal' ?
+                    (Number(rawDiscount.replace(/\./g, '').replace(/[^\d]/g, '')) || 0) :
+                    (Number(rawDiscount) || 0);
+                const discountAmount = discountType === 'percentage' ?
+                    Math.min(subtotal, subtotal * (Math.min(discountValue, 100) / 100)) :
+                    discountType === 'nominal' ?
+                    Math.min(subtotal, discountValue) :
+                    0;
+                const roundedDiscount = Math.round(discountAmount * 100) / 100;
+                const dpp = Math.max(0, subtotal - roundedDiscount);
+                const taxEnabled = $('#tax_enabled_check').is(':checked');
+                const taxAmount = taxEnabled ? Math.round(dpp * 0.11 * 100) / 100 : 0;
+
+                return {
+                    subtotal,
+                    discountType,
+                    discountValue,
+                    discountAmount: roundedDiscount,
+                    dpp,
+                    taxEnabled,
+                    taxAmount,
+                    grandTotal: dpp + taxAmount
+                };
+            }
+
+            function renderLfGlobalQuoteTotals() {
+                const summary = document.getElementById('lfGlobalQuoteTotals');
+                if (!summary) return;
+
+                const items = getLfQuotationItems();
+                summary.style.display = items.length > 0 ? 'flex' : 'none';
+                if (items.length === 0) return;
+
+                const totals = getLfQuotationTotals(items);
+                const setText = function(id, value) {
+                    const element = document.getElementById(id);
+                    if (element) element.textContent = value;
+                };
+                const setRowDisplay = function(id, isVisible) {
+                    const element = document.getElementById(id);
+                    if (element) element.style.display = isVisible ? 'flex' : 'none';
+                };
+
+                setText('lfGlobalQuoteSubtotal', formatRupiah(totals.subtotal));
+                setText('lfGlobalQuoteDiscount', '- ' + formatRupiah(totals.discountAmount));
+                setText('lfGlobalQuoteDpp', formatRupiah(totals.dpp));
+                setText('lfGlobalQuoteTax', '+ ' + formatRupiah(totals.taxAmount));
+                setText('lfGlobalQuoteGrandTotal', formatRupiah(totals.grandTotal));
+                setRowDisplay('lfGlobalQuoteDiscountRow', totals.discountAmount > 0);
+                setRowDisplay('lfGlobalQuoteDppRow', totals.taxEnabled);
+                setRowDisplay('lfGlobalQuoteTaxRow', totals.taxEnabled);
+            }
+
+            function renderLfTechnicalQuotationSummary() {
+                const items = getLfQuotationItems();
+                const tableBody = document.getElementById('techQuoteItemsBody');
+                const summary = document.getElementById('techQuoteGlobalTotals');
+                const count = document.getElementById('techQuoteItemCount');
+                if (!tableBody || !summary) return;
+
+                tableBody.innerHTML = '';
+                if (count) count.textContent = String(items.length);
+
+                items.forEach(function(item, index) {
+                    const row = document.createElement('tr');
+                    const itemCell = document.createElement('td');
+                    itemCell.style.padding = '10px';
+                    const title = document.createElement('strong');
+                    title.textContent = `${index + 1}. ${item.materialName || 'Large Format'}`;
+                    const category = document.createElement('small');
+                    category.style.cssText = 'display:block;margin-top:3px;color:var(--t-muted);';
+                    category.textContent = item.categoryName || '-';
+                    itemCell.append(title, category);
+
+                    const specificationCell = document.createElement('td');
+                    specificationCell.style.cssText = 'padding:10px;min-width:180px;';
+                    const sizeSummary = document.createElement('div');
+                    sizeSummary.textContent = item.sizeSummary || `${formatNumber(item.qty, 0)} pcs`;
+                    const finishing = document.createElement('small');
+                    finishing.style.cssText = 'display:block;margin-top:3px;color:var(--t-muted);';
+                    finishing.textContent = `Finishing: ${item.finishing || 'Tanpa Laminasi'}`;
+                    const components = Array.isArray(item.additionalComponents) ?
+                        item.additionalComponents.map(function(component) {
+                            return component.name || 'Komponen';
+                        }) : [];
+                    if (components.length > 0) {
+                        const componentNames = document.createElement('small');
+                        componentNames.style.cssText = 'display:block;margin-top:3px;color:var(--t-muted);';
+                        componentNames.textContent = `Tambahan: ${components.join(', ')}`;
+                        specificationCell.append(sizeSummary, finishing, componentNames);
+                    } else {
+                        specificationCell.append(sizeSummary, finishing);
+                    }
+
+                    const areaCell = document.createElement('td');
+                    areaCell.style.cssText = 'padding:10px;text-align:right;white-space:nowrap;';
+                    areaCell.textContent = `${formatNumber(item.billingArea)} m²`;
+                    const hppCell = document.createElement('td');
+                    hppCell.style.cssText = 'padding:10px;text-align:right;white-space:nowrap;';
+                    hppCell.textContent = formatRupiah(item.totalHpp);
+                    const subtotalCell = document.createElement('td');
+                    subtotalCell.style.cssText =
+                        'padding:10px;text-align:right;font-weight:700;white-space:nowrap;';
+                    subtotalCell.textContent = formatRupiah(item.lineAmount);
+                    row.append(itemCell, specificationCell, areaCell, hppCell, subtotalCell);
+                    tableBody.appendChild(row);
+                });
+
+                const totals = getLfQuotationTotals(items);
+                const setText = function(id, value) {
+                    const element = document.getElementById(id);
+                    if (element) element.textContent = value;
+                };
+                const setRowDisplay = function(id, isVisible) {
+                    const element = document.getElementById(id);
+                    if (element) element.style.display = isVisible ? 'flex' : 'none';
+                };
+
+                summary.style.display = items.length > 0 ? 'flex' : 'none';
+                setText('techQuoteSubtotal', formatRupiah(totals.subtotal));
+                setText('techQuoteDiscount', '- ' + formatRupiah(totals.discountAmount));
+                setText('techQuoteDpp', formatRupiah(totals.dpp));
+                setText('techQuoteTax', '+ ' + formatRupiah(totals.taxAmount));
+                setText('techQuoteGrandTotal', formatRupiah(totals.grandTotal));
+                setRowDisplay('techQuoteDiscountRow', totals.discountAmount > 0);
+                setRowDisplay('techQuoteDppRow', totals.taxEnabled);
+                setRowDisplay('techQuoteTaxRow', totals.taxEnabled);
+            }
+
+            function renderLfQuotationPreview() {
+                const items = getLfQuotationItems();
+                if (items.length === 0) return;
+
+                const totals = getLfQuotationTotals(items);
+                const totalQty = items.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+                const totalArea = items.reduce((sum, item) => sum + (Number(item.billingArea) || 0), 0);
+                const categoryNames = [...new Set(items.map(item => item.categoryName).filter(Boolean))];
+                const materialNames = [...new Set(items.map(item => item.materialName).filter(Boolean))];
+                const finishingNames = [...new Set(items.map(item => item.finishing).filter(Boolean))];
+                const leadTimeDays = Math.max(...items.map(item => Number(item.leadTimeDays) || 1));
+
+                const setText = function(id, value) {
+                    const element = document.getElementById(id);
+                    if (element) element.textContent = value;
+                };
+                setText('modalQuoteLeadTime', `${leadTimeDays} Hari Kerja`);
+                setText('modalQuoteCategoryName', categoryNames.length === 1 ? categoryNames[0] :
+                    'Beberapa kategori');
+                setText('modalQuoteMaterialName', materialNames.length === 1 ? materialNames[0] :
+                    `${materialNames.length} material`);
+                setText('modalQuoteSizeQty', `${items.length} produk · ${formatNumber(totalQty, 0)} pcs`);
+                setText('modalQuoteBillingArea', `${formatNumber(totalArea)} m²`);
+                setText('modalQuoteFinishing', finishingNames.length === 1 ? finishingNames[0] : 'Beragam');
+
+                const tableBody = document.getElementById('modalQuoteTableBody');
+                if (tableBody) {
+                    tableBody.innerHTML = '';
+                    items.forEach(function(item) {
+                        const row = document.createElement('tr');
+                        const descriptionCell = document.createElement('td');
+                        descriptionCell.style.padding = '10px';
+                        const title = document.createElement('strong');
+                        title.style.color = 'var(--t-base)';
+                        title.textContent = `Cetak Large Format (${item.materialName})`;
+                        const description = document.createElement('div');
+                        description.style.cssText =
+                            'font-size:11.5px;color:var(--t-muted);margin-top:3px;white-space:normal;';
+                        description.textContent = item.description.replace(/_/g, ' · ');
+                        descriptionCell.append(title, description);
+
+                        const qtyCell = document.createElement('td');
+                        qtyCell.style.cssText = 'padding:10px;text-align:center;';
+                        qtyCell.textContent =
+                            `${formatNumber(item.qty, 0)} pcs · ${formatNumber(item.billingArea)} m²`;
+                        const unitCell = document.createElement('td');
+                        unitCell.style.cssText = 'padding:10px;text-align:right;';
+                        unitCell.textContent = formatRupiah(item.qty > 0 ? item.lineAmount / item.qty : item
+                            .lineAmount);
+                        const amountCell = document.createElement('td');
+                        amountCell.style.cssText = 'padding:10px;text-align:right;font-weight:700;';
+                        amountCell.textContent = formatRupiah(item.lineAmount);
+                        row.append(descriptionCell, qtyCell, unitCell, amountCell);
+                        tableBody.appendChild(row);
+                    });
+                }
+
+                const subtotalRow = document.getElementById('modalQuoteSubtotalRow');
+                const discountRow = document.getElementById('modalQuoteDiscountRow');
+                const taxRow = document.getElementById('modalQuoteTaxRow');
+                if (subtotalRow) subtotalRow.style.display = totals.discountAmount > 0 ? 'table-row' : 'none';
+                if (discountRow) discountRow.style.display = totals.discountAmount > 0 ? 'table-row' : 'none';
+                if (taxRow) taxRow.style.display = totals.taxEnabled ? 'table-row' : 'none';
+                setText('modalQuoteSubtotalAmount', formatRupiah(totals.subtotal));
+                setText('modalQuoteDiscountLabel', totals.discountType === 'percentage' ?
+                    `${formatNumber(totals.discountValue)}%` :
+                    'Nominal');
+                setText('modalQuoteDiscountAmount', '- ' + formatRupiah(totals.discountAmount));
+                setText('modalQuoteTaxAmount', '+ ' + formatRupiah(totals.taxAmount));
+                setText('modalQuoteGrandTotal', formatRupiah(totals.grandTotal));
+            }
+
+            if (btnAddLfItem) {
+                btnAddLfItem.addEventListener('click', addCurrentLfItemToQueue);
+            }
+            if (btnClearLfQueue) {
+                btnClearLfQueue.addEventListener('click', function() {
+                    quotationQueue = [];
+                    currentQueuedId = null;
+                    currentQueuedSignature = null;
+                    renderLfQueue();
+                });
+            }
 
             function updateQuotationCustomerInfo() {
                 const custName = (document.getElementById('customer_name')?.value || '').trim() || 'Pelanggan Umum';
@@ -4144,7 +6129,17 @@
             }
 
             function openQuotationModal() {
+                const items = getLfQuotationItems();
+                if (!hasCompatibleLfQuotationItems(items)) {
+                    showNotificationToast(
+                        'Lokasi / Profil Harga Berbeda',
+                        'Semua item dalam satu quotation harus memakai lokasi dan profil harga yang sama.',
+                        'warning'
+                    );
+                    return;
+                }
                 updateQuotationCustomerInfo();
+                renderLfQuotationPreview();
                 if (modalQuotation) modalQuotation.classList.add('is-open');
             }
 
@@ -4153,6 +6148,7 @@
             }
 
             function openTechnicalModal() {
+                renderLfTechnicalQuotationSummary();
                 if (modalTechnical) modalTechnical.classList.add('is-open');
             }
 
@@ -4223,51 +6219,45 @@
             }
 
             function copyFormattedWhatsAppLF(e) {
-                if (!lastCalculatedData) return;
+                const items = getLfQuotationItems();
+                if (items.length === 0) return;
                 const btn = e ? e.currentTarget : null;
-                const d = lastCalculatedData;
+                const totals = getLfQuotationTotals(items);
 
                 const custName = (document.getElementById('customer_name')?.value || '').trim() ||
                     $('#customer_id option:selected').data('name') || 'Pelanggan';
                 const notes = (document.getElementById('customer_notes')?.value || '').trim();
-                const isDisplay = isDisplayCategory();
-                const catName = d.category_name || document.getElementById('modalQuoteCategoryName')?.textContent || 'Large Format';
-                const matName = d.material_name || document.getElementById('modalQuoteMaterialName')?.textContent || '-';
-                const sizeQtyText = isDisplay ?
-                    `${d.qty || 1} pcs (Paket Display)` :
-                    `${formatNumber(d.length)} × ${formatNumber(d.width)} cm · ${d.qty || 1} pcs (${formatNumber(d.billing_area)} m²)`;
-                const finishingText = (d.lamination && Number(d.lamination.subtotal) > 0) ?
-                    `${d.lamination.name} (${formatNumber(d.lamination.width)} cm)` :
-                    'Tanpa Laminasi';
-                const grandTotal = formatRupiah(d.grand_total);
-                const pcsPrice = Number(d.qty) > 0 ? formatRupiah(Number(d.grand_total) / Number(d.qty)) : grandTotal;
-                const leadTime = (d.estimation_time || document.getElementById('estimation_time')?.value || 1) + ' Hari Kerja';
-
-                let extraCompLines = '';
-                if (Array.isArray(d.additional_components) && d.additional_components.length > 0) {
-                    const names = d.additional_components.map(c => `${c.name || 'Komponen'} (${c.qty || 1}x)`).join(', ');
-                    extraCompLines = `*Komponen Tambahan:* ${names}`;
-                }
-
-                let discountLine = '';
-                if (Number(d.discount_amount) > 0) {
-                    const discDesc = d.discount_type === 'percentage' ? `${d.discount_value}%` : 'Nominal';
-                    discountLine = `*Diskon (${discDesc}):* -${formatRupiah(d.discount_amount)} (Subtotal: ${formatRupiah(d.subtotal)})`;
-                }
+                const totalQty = items.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+                const leadTime = Math.max(...items.map(item => Number(item.leadTimeDays) || 1));
+                const itemLines = items.map(function(item, index) {
+                    const componentNames = item.additionalComponents.map(function(component) {
+                        return `${component.name || 'Komponen'} (${component.qty || 1}x)`;
+                    });
+                    return [
+                        `*${index + 1}. ${item.materialName} (${item.categoryName})*`,
+                        `   Ukuran & Qty: ${item.sizeSummary}`,
+                        `   Luas tagihan: ${formatNumber(item.billingArea)} m² · Finishing: ${item.finishing}`,
+                        componentNames.length > 0 ?
+                        `   Komponen tambahan: ${componentNames.join(', ')}` : '',
+                        `   Subtotal: ${formatRupiah(item.lineAmount)}`
+                    ].filter(Boolean).join('\n');
+                }).join('\n\n');
+                const discountLine = totals.discountAmount > 0 ?
+                    `*Diskon:* -${formatRupiah(totals.discountAmount)} (Subtotal: ${formatRupiah(totals.subtotal)})` :
+                    '';
+                const taxLine = totals.taxEnabled ? `*PPN 11%:* +${formatRupiah(totals.taxAmount)}` : '';
 
                 const textLines = [
                     `*SURAT PENAWARAN HARGA (SPH) - CIPTA GRAFIKA*`,
                     `Kepada Yth: *${custName}*`,
                     `Tanggal: ${new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}`,
                     `---------------------------------------------`,
-                    `*Produk:* Cetak Large Format (${catName})`,
-                    `*Material / Bahan:* ${matName}`,
-                    `*Ukuran & Kuantitas:* ${sizeQtyText}`,
-                    `*Finishing:* ${finishingText}`,
-                    extraCompLines,
+                    `*Produk:* Cetak Large Format (${items.length} item · ${formatNumber(totalQty, 0)} pcs)`,
+                    itemLines,
                     discountLine,
-                    `*Total Estimasi:* *${grandTotal}* (${pcsPrice} / pcs)`,
-                    `*Estimasi Pengerjaan:* ${leadTime}`,
+                    taxLine,
+                    `*Total Estimasi:* *${formatRupiah(totals.grandTotal)}*`,
+                    `*Estimasi Pengerjaan:* ${leadTime} Hari Kerja`,
                     notes ? `*Catatan Khusus:* ${notes}` : '',
                     `---------------------------------------------`,
                     `_Harga resmi terstandar dan berlaku selama penawaran masih aktif._`,
@@ -4277,7 +6267,8 @@
                 const onSuccess = () => {
                     if (btn) {
                         const originalHtml = btn.innerHTML;
-                        btn.innerHTML = `<i class="bi bi-check-circle-fill"></i> <span>Tersalin ke Clipboard!</span>`;
+                        btn.innerHTML =
+                            `<i class="bi bi-check-circle-fill"></i> <span>Tersalin ke Clipboard!</span>`;
                         btn.style.pointerEvents = 'none';
                         setTimeout(() => {
                             btn.innerHTML = originalHtml;
@@ -4317,6 +6308,7 @@
                 if (e.key === 'Escape') {
                     closeQuotationModal();
                     closeTechnicalModal();
+                    closeLfLayoutPreview();
                 }
             });
 
@@ -4325,8 +6317,10 @@
             ===================================================== */
             let calcDebounceTimer = null;
             let isCalculating = false;
+            let calculationRevision = 0;
 
             async function executeRealtimeCalculation() {
+                const requestRevision = calculationRevision;
                 const locId = locationSelect.val();
                 const catId = categorySelect.val();
                 const matId = materialSelect.val();
@@ -4343,9 +6337,8 @@
                 if (q <= 0) isReady = false;
 
                 if (!isDisplay) {
-                    const l = parseFloat(lengthInput.value) || 0;
-                    const w = parseFloat(widthInput.value) || 0;
-                    if (l <= 0 || w <= 0) isReady = false;
+                    const sizePayload = readLfSizeItems();
+                    if (!sizePayload.valid || sizePayload.items.length === 0) isReady = false;
 
                     const matSizeVal = materialSizeSelect.val();
                     if (!matSizeVal) isReady = false;
@@ -4371,6 +6364,7 @@
                 if (!isReady) {
                     if (liveEmptyState) liveEmptyState.style.display = 'block';
                     if (liveResultContainer) liveResultContainer.style.display = 'none';
+                    if (liveItemPriceSummary) liveItemPriceSummary.style.display = 'none';
                     if (liveErrorState) liveErrorState.style.display = 'none';
                     return;
                 }
@@ -4382,6 +6376,16 @@
 
                 try {
                     const formData = new FormData(form);
+
+                    if (!isDisplay) {
+                        const sizeItems = readLfSizeItems().items;
+                        formData.delete('size_items');
+                        sizeItems.forEach(function(item, index) {
+                            formData.set(`size_items[${index}][length]`, String(item.length));
+                            formData.set(`size_items[${index}][width]`, String(item.width));
+                            formData.set(`size_items[${index}][qty]`, String(item.qty));
+                        });
+                    }
 
                     // Custom Material Width Handling
                     if (materialSizeSelect.val() === '__custom__') {
@@ -4418,7 +6422,8 @@
                     }
 
                     // Clean and filter additional components
-                    const additionalComponents = additionalComponentsContainer.querySelectorAll('.additional-component-item');
+                    const additionalComponents = additionalComponentsContainer.querySelectorAll(
+                        '.additional-component-item');
                     additionalComponents.forEach(function(comp) {
                         const typeInput = comp.querySelector('.additional-component-type');
                         const nameInput = comp.querySelector('.additional-component-name');
@@ -4436,7 +6441,8 @@
                         const hpp = String(hppInput?.value || '').trim();
                         const margin = String(marginInput?.value || '').trim();
 
-                        const isEmpty = !type && !name && qty === '1' && priceType === 'unit_price' && !unitPrice && !hpp && !margin;
+                        const isEmpty = !type && !name && qty === '1' && priceType === 'unit_price' && !
+                            unitPrice && !hpp && !margin;
                         if (isEmpty) {
                             const fields = comp.querySelectorAll('[name^="additional_components["]');
                             fields.forEach(f => formData.delete(f.name));
@@ -4444,7 +6450,8 @@
                     });
 
                     // Remove dots from additional component numeric inputs
-                    const addInputs = additionalComponentsContainer.querySelectorAll('.additional-component-unit-price, .additional-component-hpp');
+                    const addInputs = additionalComponentsContainer.querySelectorAll(
+                        '.additional-component-unit-price, .additional-component-hpp');
                     addInputs.forEach(function(inp) {
                         const raw = String(inp.value || '').replace(/\./g, '');
                         formData.set(inp.name, raw);
@@ -4460,13 +6467,18 @@
                     });
 
                     const res = await response.json();
+                    if (requestRevision !== calculationRevision) return;
 
                     if (!response.ok || !res.success) {
-                        const errorMsg = res.message || (res.errors ? Object.values(res.errors).flat().join(', ') : 'Terjadi kendala kalkulasi.');
+                        if (layoutPreviewTrigger) layoutPreviewTrigger.disabled = true;
+                        const errorMsg = res.message || (res.errors ? Object.values(res.errors).flat().join(
+                            ', ') : 'Terjadi kendala kalkulasi.');
                         console.warn('Realtime calculation warning:', errorMsg);
 
+                        syncLfGlobalPricingControls();
                         if (liveEmptyState) liveEmptyState.style.display = 'none';
                         if (liveResultContainer) liveResultContainer.style.display = 'none';
+                        if (liveItemPriceSummary) liveItemPriceSummary.style.display = 'none';
                         if (liveErrorState) {
                             liveErrorState.style.display = 'block';
                             if (liveErrorMessage) liveErrorMessage.textContent = errorMsg;
@@ -4475,16 +6487,18 @@
                             const currentL = parseFloat(lengthInput.value) || 0;
                             const currentW = parseFloat(widthInput.value) || 0;
                             const selectedMatOpt = materialSizeSelect.find(':selected');
-                            const matWidth = materialSizeSelect.val() === '__custom__'
-                                ? (parseFloat(materialCustomWidthInput.val()) || 0)
-                                : (parseFloat(selectedMatOpt.data('width')) || 0);
+                            const matWidth = materialSizeSelect.val() === '__custom__' ?
+                                (parseFloat(materialCustomWidthInput.val()) || 0) :
+                                (parseFloat(selectedMatOpt.data('width')) || 0);
 
                             if (matWidth > 0 && currentW > matWidth && currentL <= matWidth && currentL > 0) {
-                                if (btnSwapDimensionsError) btnSwapDimensionsError.style.display = 'inline-flex';
+                                if (btnSwapDimensionsError) btnSwapDimensionsError.style.display =
+                                    'inline-flex';
                                 if (swapLengthPreview) swapLengthPreview.textContent = currentW;
                                 if (swapWidthPreview) swapWidthPreview.textContent = currentL;
                                 if (swapTipText) {
-                                    swapTipText.textContent = `Produk muat jika orientasi diputar: Panjang ${currentW} cm × Lebar ${currentL} cm (muat pada roll ${matWidth} cm).`;
+                                    swapTipText.textContent =
+                                        `Produk muat jika orientasi diputar: Panjang ${currentW} cm × Lebar ${currentL} cm (muat pada roll ${matWidth} cm).`;
                                     swapTipText.style.display = 'block';
                                 }
                             } else {
@@ -4493,9 +6507,12 @@
                             }
 
                             // Cek bantuan jika error laminasi kategori outdoor
-                            const isOutdoor = categorySelect.find(':selected').text().toLowerCase().includes('outdoor');
-                            if (errorMsg.toLowerCase().includes('laminasi') && (errorMsg.includes('belum tersedia') || isOutdoor)) {
-                                if (btnDisableLaminationError) btnDisableLaminationError.style.display = 'inline-flex';
+                            const isOutdoor = categorySelect.find(':selected').text().toLowerCase().includes(
+                                'outdoor');
+                            if (errorMsg.toLowerCase().includes('laminasi') && (errorMsg.includes(
+                                    'belum tersedia') || isOutdoor)) {
+                                if (btnDisableLaminationError) btnDisableLaminationError.style.display =
+                                    'inline-flex';
                             } else {
                                 if (btnDisableLaminationError) btnDisableLaminationError.style.display = 'none';
                             }
@@ -4505,6 +6522,23 @@
 
                     const resultData = res.data;
                     lastCalculatedData = resultData;
+                    lfPricingControlsAvailable = true;
+                    syncLfGlobalPricingControls();
+                    renderLfGlobalQuoteTotals();
+                    lastCalculatedSignature = getLfProductSignature();
+                    if (lastCalculatedSignature !== currentQueuedSignature) {
+                        currentQueuedId = null;
+                        currentQueuedSignature = null;
+                    } else if (currentQueuedId !== null) {
+                        const queuedItem = quotationQueue.find(function(item) {
+                            return item.queueId === currentQueuedId;
+                        });
+                        if (queuedItem) {
+                            queuedItem.leadTimeDays = Number(resultData.estimation_time) || 1;
+                        }
+                    }
+                    if (btnAddLfItem) btnAddLfItem.disabled = currentQueuedId !== null;
+                    updateLfLayoutPreview(resultData);
 
                     // =========================================================
                     // 1. POPULATE LIVE SUMMARY PANEL (STICKY CARD KANAN)
@@ -4512,14 +6546,16 @@
                     if (liveErrorState) liveErrorState.style.display = 'none';
                     if (liveEmptyState) liveEmptyState.style.display = 'none';
                     if (liveResultContainer) liveResultContainer.style.display = 'block';
+                    if (liveItemPriceSummary) liveItemPriceSummary.style.display = 'block';
 
                     // Total Harga Jual
                     const elTotalSelling = document.getElementById('liveTotalSellingPrice');
-                    if (elTotalSelling) elTotalSelling.textContent = formatRupiah(resultData.grand_total);
+                    if (elTotalSelling) elTotalSelling.textContent = formatRupiah(resultData.subtotal);
 
                     // Harga Satuan / Pcs
                     const elPerPcs = document.getElementById('liveSellingPricePerPcs');
-                    const pcsPrice = Number(resultData.qty) > 0 ? (Number(resultData.grand_total) / Number(resultData.qty)) : 0;
+                    const pcsPrice = Number(resultData.qty) > 0 ? (Number(resultData.subtotal) / Number(
+                        resultData.qty)) : 0;
                     if (elPerPcs) elPerPcs.textContent = formatRupiah(pcsPrice);
 
                     if (typeof calculateTaxAndTotal === 'function') {
@@ -4540,23 +6576,9 @@
 
                     const elMinChargeBadge = document.getElementById('liveMinChargeBadge');
                     if (elMinChargeBadge) {
-                        elMinChargeBadge.style.display = (Number(resultData.minimum_charge) > Number(resultData.production_area)) ?
+                        elMinChargeBadge.style.display = (Number(resultData.minimum_charge) > Number(resultData
+                                .production_area)) ?
                             'inline-flex' : 'none';
-                    }
-
-                    // Diskon Wrap
-                    const discountWrap = document.getElementById('liveDiscountWrap');
-                    if (discountWrap) {
-                        if (Number(resultData.discount_amount) > 0) {
-                            discountWrap.style.display = 'block';
-                            document.getElementById('liveSubtotalPrice').textContent = formatRupiah(resultData.subtotal);
-                            document.getElementById('liveDiscountAmount').textContent = '- ' + formatRupiah(resultData.discount_amount);
-                            const discDesc = resultData.discount_type === 'percentage' ?
-                                `${resultData.discount_value}%` : 'Nominal';
-                            document.getElementById('liveDiscountDesc').textContent = discDesc;
-                        } else {
-                            discountWrap.style.display = 'none';
-                        }
                     }
 
                     // Breakdown Rows
@@ -4575,8 +6597,10 @@
                     if (elLamRow) {
                         if (resultData.lamination && Number(resultData.lamination.subtotal) > 0) {
                             elLamRow.style.display = 'flex';
-                            document.getElementById('liveLaminationDetail').textContent = `${resultData.lamination.name || 'Laminasi'} (${formatNumber(resultData.lamination.billing_length)} m)`;
-                            document.getElementById('liveLaminationCost').textContent = formatRupiah(resultData.lamination.subtotal);
+                            document.getElementById('liveLaminationDetail').textContent =
+                                `${resultData.lamination.name || 'Laminasi'} (${formatNumber(resultData.lamination.billing_length)} m)`;
+                            document.getElementById('liveLaminationCost').textContent = formatRupiah(resultData
+                                .lamination.subtotal);
                         } else {
                             elLamRow.style.display = 'none';
                         }
@@ -4585,11 +6609,15 @@
                     // 3. Komponen Tambahan
                     const elAddRow = document.getElementById('liveAdditionalRow');
                     if (elAddRow) {
-                        if (Array.isArray(resultData.additional_components) && resultData.additional_components.length > 0) {
+                        if (Array.isArray(resultData.additional_components) && resultData.additional_components
+                            .length > 0) {
                             elAddRow.style.display = 'flex';
-                            const totalCompCost = resultData.additional_components.reduce((sum, c) => sum + (Number(c.subtotal) || 0), 0);
-                            document.getElementById('liveAdditionalDetail').textContent = `${resultData.additional_components.length} komponen tambahan`;
-                            document.getElementById('liveAdditionalCost').textContent = formatRupiah(totalCompCost);
+                            const totalCompCost = resultData.additional_components.reduce((sum, c) => sum + (
+                                Number(c.subtotal) || 0), 0);
+                            document.getElementById('liveAdditionalDetail').textContent =
+                                `${resultData.additional_components.length} komponen tambahan`;
+                            document.getElementById('liveAdditionalCost').textContent = formatRupiah(
+                                totalCompCost);
                         } else {
                             elAddRow.style.display = 'none';
                         }
@@ -4597,7 +6625,8 @@
 
                     // Total HPP Bar
                     const elTotalHppBadge = document.getElementById('liveTotalHppBadge');
-                    if (elTotalHppBadge) elTotalHppBadge.textContent = 'HPP: ' + formatRupiah(resultData.total_hpp);
+                    if (elTotalHppBadge) elTotalHppBadge.textContent = 'HPP: ' + formatRupiah(resultData
+                        .total_hpp);
                     const elTotalHppVal = document.getElementById('liveTotalHppVal');
                     if (elTotalHppVal) elTotalHppVal.textContent = formatRupiah(resultData.total_hpp);
                     const elProfitVal = document.getElementById('liveProfitVal');
@@ -4608,15 +6637,21 @@
                     // =========================================================
                     // 2. POPULATE MODALS (SURAT PENAWARAN & DETAIL TEKNIS)
                     // =========================================================
-                    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+                    const setTxt = (id, val) => {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = val;
+                    };
 
                     // A. MODAL 1: SURAT PENAWARAN (QUOTATION)
                     updateQuotationCustomerInfo();
-                    const quoteLead = (resultData.estimation_time || document.getElementById('estimation_time')?.value || 1) + ' Hari Kerja';
+                    const quoteLead = (resultData.estimation_time || document.getElementById('estimation_time')
+                        ?.value || 1) + ' Hari Kerja';
                     setTxt('modalQuoteLeadTime', quoteLead);
                     setTxt('modalQuoteCategoryName', resultData.category_name || '-');
                     setTxt('modalQuoteMaterialName', resultData.material_name || '-');
-                    setTxt('modalQuoteSizeQty', isDisplay ? `${resultData.qty} pcs` : `${formatNumber(resultData.length)} × ${formatNumber(resultData.width)} cm · ${resultData.qty} pcs`);
+                    setTxt('modalQuoteSizeQty', isDisplay ? `${resultData.qty} pcs` :
+                        `${formatNumber(resultData.length)} × ${formatNumber(resultData.width)} cm · ${resultData.qty} pcs`
+                    );
                     setTxt('modalQuoteBillingArea', `${formatNumber(resultData.billing_area)} m²`);
 
                     const finishingText = resultData.lamination ?
@@ -4653,7 +6688,8 @@
                         `;
                     }
 
-                    if (Array.isArray(resultData.additional_components) && resultData.additional_components.length > 0) {
+                    if (Array.isArray(resultData.additional_components) && resultData.additional_components
+                        .length > 0) {
                         resultData.additional_components.forEach(function(comp) {
                             quoteRowsHtml += `
                                 <tr>
@@ -4678,7 +6714,8 @@
                         if (quoteSubtotalRow) quoteSubtotalRow.style.display = 'table-row';
                         setTxt('modalQuoteSubtotalAmount', formatRupiah(resultData.subtotal));
                         if (quoteDiscountRow) quoteDiscountRow.style.display = 'table-row';
-                        const discLbl = resultData.discount_type === 'percentage' ? `${resultData.discount_value}%` : 'Nominal';
+                        const discLbl = resultData.discount_type === 'percentage' ?
+                            `${resultData.discount_value}%` : 'Nominal';
                         setTxt('modalQuoteDiscountLabel', discLbl);
                         setTxt('modalQuoteDiscountAmount', '- ' + formatRupiah(resultData.discount_amount));
                     } else {
@@ -4688,7 +6725,8 @@
                     setTxt('modalQuoteGrandTotal', formatRupiah(resultData.grand_total));
 
                     // B. MODAL 2: DETAIL TEKNIS PRODUKSI & BIAYA (TECHNICAL)
-                    setTxt('techLocationName', resultData.location_name || locationSelect.find('option:selected').text().trim() || '-');
+                    setTxt('techLocationName', resultData.location_name || locationSelect.find(
+                        'option:selected').text().trim() || '-');
                     const techVendorItem = document.getElementById('techVendorItem');
                     if (techVendorItem) {
                         if (resultData.vendor_name) {
@@ -4699,20 +6737,28 @@
                         }
                     }
 
-                    setTxt('techPriceType', resultData.price_type === 'division' ? 'Harga Divisi' : 'Harga Umum');
+                    setTxt('techPriceType', resultData.price_type === 'division' ? 'Harga Divisi' :
+                        'Harga Umum');
                     setTxt('techCategoryName', resultData.category_name || '-');
                     setTxt('techMaterialName', resultData.material_name || '-');
-                    setTxt('techFinishedSize', isDisplay ? '—' : `${formatNumber(resultData.length)} × ${formatNumber(resultData.width)} cm`);
-                    setTxt('techMaterialWidth', isDisplay ? '—' : `${formatNumber(resultData.material_width)} cm`);
+                    setTxt('techFinishedSize', isDisplay ? '—' :
+                        `${formatNumber(resultData.length)} × ${formatNumber(resultData.width)} cm`);
+                    setTxt('techMaterialWidth', isDisplay ? '—' :
+                        `${formatNumber(resultData.material_width)} cm`);
                     setTxt('techObjectsPerRow', isDisplay ? '—' : (resultData.objects_per_row || '-'));
                     setTxt('techTotalRows', isDisplay ? '—' : (resultData.total_rows || '-'));
-                    setTxt('techProductionLength', isDisplay ? '—' : `${formatNumber(resultData.production_length / 100)} m`);
-                    setTxt('techAreaCompare', `${formatNumber(resultData.production_area)} m² vs Min ${formatNumber(resultData.minimum_charge)} m²`);
+                    setTxt('techProductionLength', isDisplay ? '—' :
+                        `${formatNumber(resultData.production_length / 100)} m`);
+                    setTxt('techAreaCompare',
+                        `${formatNumber(resultData.production_area)} m² vs Min ${formatNumber(resultData.minimum_charge)} m²`
+                    );
                     setTxt('techBillingArea', `${formatNumber(resultData.billing_area)} m²`);
                     setTxt('techLeadTime', quoteLead);
 
                     // Technical Breakdown Rows
-                    setTxt('techRow1Spec', isDisplay ? `${resultData.qty} pcs` : `${formatNumber(resultData.billing_area)} m² @ ${formatRupiah(resultData.material_price)}/m²`);
+                    setTxt('techRow1Spec', isDisplay ? `${resultData.qty} pcs` :
+                        `${formatNumber(resultData.billing_area)} m² @ ${formatRupiah(resultData.material_price)}/m²`
+                    );
                     setTxt('techRow1Hpp', formatRupiah(resultData.material_total_hpp || 0));
                     setTxt('techRow1Subtotal', formatRupiah(resultData.material_subtotal || 0));
 
@@ -4720,7 +6766,9 @@
                     if (techRowLam) {
                         if (resultData.lamination && Number(resultData.lamination.subtotal) > 0) {
                             techRowLam.style.display = 'table-row';
-                            setTxt('techRow2Spec', `${resultData.lamination.name} (${formatNumber(resultData.lamination.billing_length)} m @ ${formatRupiah(resultData.lamination.price)}/m)`);
+                            setTxt('techRow2Spec',
+                                `${resultData.lamination.name} (${formatNumber(resultData.lamination.billing_length)} m @ ${formatRupiah(resultData.lamination.price)}/m)`
+                            );
                             setTxt('techRow2Hpp', formatRupiah(resultData.lamination.total_hpp || 0));
                             setTxt('techRow2Subtotal', formatRupiah(resultData.lamination.subtotal || 0));
                         } else {
@@ -4732,7 +6780,8 @@
                     const techExtraTbody = document.getElementById('techExtraComponentsRows');
                     if (techExtraTbody) {
                         techExtraTbody.innerHTML = '';
-                        if (Array.isArray(resultData.additional_components) && resultData.additional_components.length > 0) {
+                        if (Array.isArray(resultData.additional_components) && resultData.additional_components
+                            .length > 0) {
                             resultData.additional_components.forEach(function(comp, idx) {
                                 const tr = document.createElement('tr');
                                 tr.innerHTML = `
@@ -4751,51 +6800,39 @@
 
                     // 4-Card KPI Financial Summary
                     setTxt('techKpiTotalHpp', formatRupiah(resultData.total_hpp));
-                    setTxt('techKpiGrandTotal', formatRupiah(resultData.grand_total));
+                    setTxt('techKpiGrandTotal', formatRupiah(resultData.subtotal));
                     setTxt('techKpiProfit', formatRupiah(resultData.profit));
                     setTxt('techKpiMargin', formatPercentage(resultData.margin));
                     setTxt('techKpiMarkup', formatPercentage(resultData.markup));
 
-                    // Technical Discount Rows & Banner
-                    const techSubtotalRow = document.getElementById('techSubtotalRow');
-                    const techDiscountRow = document.getElementById('techDiscountRow');
-                    const techDiscountBanner = document.getElementById('techDiscountBanner');
-
-                    if (Number(resultData.discount_amount) > 0) {
-                        const discLbl = resultData.discount_type === 'percentage' ? `${resultData.discount_value}%` : 'Nominal';
-
-                        if (techSubtotalRow) techSubtotalRow.style.display = 'table-row';
-                        setTxt('techSubtotalAmount', formatRupiah(resultData.subtotal));
-
-                        if (techDiscountRow) techDiscountRow.style.display = 'table-row';
-                        setTxt('techDiscountLabel', discLbl);
-                        setTxt('techDiscountAmount', '- ' + formatRupiah(resultData.discount_amount));
-
-                        if (techDiscountBanner) {
-                            techDiscountBanner.style.display = 'block';
-                            setTxt('techBannerDiscountDesc', discLbl);
-                            setTxt('techBannerOriginalSubtotal', formatRupiah(resultData.subtotal));
-                            setTxt('techBannerDiscountVal', '- ' + formatRupiah(resultData.discount_amount));
-                        }
-                    } else {
-                        if (techSubtotalRow) techSubtotalRow.style.display = 'none';
-                        if (techDiscountRow) techDiscountRow.style.display = 'none';
-                        if (techDiscountBanner) techDiscountBanner.style.display = 'none';
-                    }
-
                     setTxt('techTotalHppCol', 'HPP: ' + formatRupiah(resultData.total_hpp));
-                    setTxt('techGrandTotalCol', formatRupiah(resultData.grand_total));
+                    setTxt('techGrandTotalCol', formatRupiah(resultData.subtotal));
 
                 } catch (err) {
                     console.error('Calculation Error:', err);
                 } finally {
                     isCalculating = false;
                     if (liveCalcSpinner) liveCalcSpinner.style.display = 'none';
+                    if (requestRevision !== calculationRevision) {
+                        clearTimeout(calcDebounceTimer);
+                        calcDebounceTimer = setTimeout(executeRealtimeCalculation, 0);
+                    }
                 }
             }
 
             function triggerRealtimeCalculation() {
                 clearTimeout(calcDebounceTimer);
+                calculationRevision++;
+                if (currentQueuedSignature && getLfProductSignature() !== currentQueuedSignature) {
+                    currentQueuedId = null;
+                    currentQueuedSignature = null;
+                }
+                lastCalculatedData = null;
+                lastCalculatedSignature = null;
+                syncLfGlobalPricingControls();
+                calculateTaxAndTotal();
+                if (btnAddLfItem) btnAddLfItem.disabled = true;
+                if (layoutPreviewTrigger) layoutPreviewTrigger.disabled = true;
                 calcDebounceTimer = setTimeout(function() {
                     executeRealtimeCalculation();
                 }, 350);
@@ -4914,18 +6951,31 @@
             ===================================================== */
             function resetFormEstimation() {
                 clearTimeout(calcDebounceTimer);
-                isCalculating = false;
+                calculationRevision++;
                 lastCalculatedData = null;
+                lfPricingControlsAvailable = false;
 
                 form.reset();
+                clearLfSizeItems();
+                quotationQueue = [];
+                currentQueuedId = null;
+                currentQueuedSignature = null;
+                lastCalculatedSignature = null;
+                renderLfQueue();
+                activeLfLayoutData = null;
+                if (layoutPreviewTrigger) layoutPreviewTrigger.disabled = true;
+                if (btnAddLfItem) btnAddLfItem.disabled = true;
 
                 locationSelect.val('').trigger('change.select2');
                 vendorSelect.val('').trigger('change.select2');
                 categorySelect.val('').trigger('change.select2');
-                materialSelect.empty().append('<option value="">Pilih Material</option>').val('').trigger('change.select2');
-                materialSizeSelect.empty().append('<option value="">Pilih Lebar Bahan</option>').val('').trigger('change.select2');
+                materialSelect.empty().append('<option value="">Pilih Material</option>').val('').trigger(
+                    'change.select2');
+                materialSizeSelect.empty().append('<option value="">Pilih Lebar Bahan</option>').val('').trigger(
+                    'change.select2');
                 laminationSelect.val('none').trigger('change.select2');
-                laminationSizeSelect.empty().append('<option value="">Pilih Ukuran Laminasi</option>').val('').trigger('change.select2');
+                laminationSizeSelect.empty().append('<option value="">Pilih Ukuran Laminasi</option>').val('')
+                    .trigger('change.select2');
                 priceTypeSelect.val('general').trigger('change.select2');
 
                 materialPriceSizeInput.val('');
@@ -4944,7 +6994,9 @@
                 const components = additionalComponentsContainer.querySelectorAll('.additional-component-item');
                 components.forEach(function(comp) {
                     const selects = $(comp).find('.select2-hidden-accessible');
-                    selects.each(function() { $(this).select2('destroy'); });
+                    selects.each(function() {
+                        $(this).select2('destroy');
+                    });
                     comp.remove();
                 });
                 additionalComponentIndex = 0;
@@ -4964,7 +7016,8 @@
                     $('#customer_id').val('').trigger('change.select2');
                 }
                 if (typeof $ !== 'undefined' && $('#cetakia_user_id').length) {
-                    const firstUserVal = $('#cetakia_user_id option:eq(1)').val() || $('#cetakia_user_id option:first').val();
+                    const firstUserVal = $('#cetakia_user_id option:eq(1)').val() || $(
+                        '#cetakia_user_id option:first').val();
                     $('#cetakia_user_id').val(firstUserVal).trigger('change.select2');
                 }
                 if (typeof $ !== 'undefined' && $('#cetakia_terms').length) {
@@ -4984,7 +7037,8 @@
                 const today = new Date().toISOString().split('T')[0];
                 const next30 = new Date();
                 next30.setDate(next30.getDate() + 30);
-                const next30Str = `${next30.getFullYear()}-${String(next30.getMonth() + 1).padStart(2, '0')}-${String(next30.getDate()).padStart(2, '0')}`;
+                const next30Str =
+                    `${next30.getFullYear()}-${String(next30.getMonth() + 1).padStart(2, '0')}-${String(next30.getDate()).padStart(2, '0')}`;
                 $('#quotation_date').val(today);
                 $('#quotation_expired').val(next30Str);
                 $('.btn-expire-preset-lf').removeClass('active');
@@ -4996,6 +7050,7 @@
                 if (liveErrorState) liveErrorState.style.display = 'none';
                 if (liveEmptyState) liveEmptyState.style.display = 'block';
                 if (liveResultContainer) liveResultContainer.style.display = 'none';
+                if (liveItemPriceSummary) liveItemPriceSummary.style.display = 'none';
                 if (liveCalcSpinner) liveCalcSpinner.style.display = 'none';
             }
 
@@ -5014,7 +7069,7 @@
                 category: '{{ $defaultLfCat ?? 'Indoor' }}',
                 displayProduct: 'all',
                 group: 'all', // 'all' | 'general' | 'division' | 'plain'
-                side: 'all',  // 'all' | 'single' | 'double'
+                side: 'all', // 'all' | 'single' | 'double'
                 search: '',
                 page: 1,
                 pageSize: 10
@@ -5044,7 +7099,8 @@
 
             // Format Rupiah
             function formatPlRupiah(val) {
-                if (val === null || val === undefined || isNaN(val) || Number(val) <= 0) return '<span style="color:var(--t-muted); opacity:0.4;">-</span>';
+                if (val === null || val === undefined || isNaN(val) || Number(val) <= 0)
+                    return '<span style="color:var(--t-muted); opacity:0.4;">-</span>';
                 return 'Rp ' + Math.round(Number(val)).toLocaleString('id-ID');
             }
 
@@ -5067,7 +7123,8 @@
                     if (btnPriceTypePlain) btnPriceTypePlain.style.display = 'inline-flex';
                     if (printSideTabCluster) printSideTabCluster.style.display = 'none';
                     if (priceListTitle) priceListTitle.textContent = 'Price List Cetak Large Format';
-                    if (priceListSubtitle) priceListSubtitle.textContent = 'Daftar HPP (Bahan & Ongkos Cetak) dan Rekomendasi Harga Jual (Harga Umum, Divisi, & Polos).';
+                    if (priceListSubtitle) priceListSubtitle.textContent =
+                        'Daftar HPP (Bahan & Ongkos Cetak) dan Rekomendasi Harga Jual (Harga Umum, Divisi, & Polos).';
                     if (plSearchInput) plSearchInput.placeholder = 'Cari nama material / ukuran lebar...';
                 } else {
                     btnScopeDisplay.classList.add('is-active');
@@ -5087,7 +7144,8 @@
                     }
                     if (printSideTabCluster) printSideTabCluster.style.display = 'inline-flex';
                     if (priceListTitle) priceListTitle.textContent = 'Price List Paket Produk Display Large Format';
-                    if (priceListSubtitle) priceListSubtitle.textContent = 'Daftar Rekomendasi Harga Jual Paket Display (Roll Up Banner, X-Banner, dll) berdasarkan Komponen Bahan & Rangka.';
+                    if (priceListSubtitle) priceListSubtitle.textContent =
+                        'Daftar Rekomendasi Harga Jual Paket Display (Roll Up Banner, X-Banner, dll) berdasarkan Komponen Bahan & Rangka.';
                     if (plSearchInput) plSearchInput.placeholder = 'Cari produk / bahan / rangka...';
                 }
 
@@ -5152,17 +7210,21 @@
             function renderRollPriceList() {
                 if (!plTableBody || !priceListRaw || !Array.isArray(priceListRaw.details)) {
                     if (plTableBody) {
-                        plTableBody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:28px; color:var(--t-muted);">Data price list belum tersedia.</td></tr>';
+                        plTableBody.innerHTML =
+                            '<tr><td colspan="10" style="text-align:center; padding:28px; color:var(--t-muted);">Data price list belum tersedia.</td></tr>';
                     }
                     return;
                 }
 
                 // 1. Filter Kategori & Search
                 const filtered = priceListRaw.details.filter(item => {
-                    const matchCat = (plState.category === 'all') || (item.category_name === plState.category);
+                    const matchCat = (plState.category === 'all') || (item.category_name === plState
+                        .category);
                     const matchSearch = (!plState.search) ||
-                        (item.material_name && item.material_name.toLowerCase().includes(plState.search.toLowerCase())) ||
-                        (item.widths_label && item.widths_label.toLowerCase().includes(plState.search.toLowerCase()));
+                        (item.material_name && item.material_name.toLowerCase().includes(plState.search
+                            .toLowerCase())) ||
+                        (item.widths_label && item.widths_label.toLowerCase().includes(plState.search
+                            .toLowerCase()));
                     return matchCat && matchSearch;
                 });
 
@@ -5180,7 +7242,8 @@
 
                 // Update Badge Header Kategori
                 if (currentCatBadge) {
-                    currentCatBadge.innerHTML = `<i class="bi bi-folder2-open me-1"></i> Kategori: ${plState.category === 'all' ? 'Semua' : plState.category}`;
+                    currentCatBadge.innerHTML =
+                        `<i class="bi bi-folder2-open me-1"></i> Kategori: ${plState.category === 'all' ? 'Semua' : plState.category}`;
                 }
 
                 // 3. Render Baris Data
@@ -5200,7 +7263,8 @@
                     pageItems.forEach((item, idx) => {
                         const no = startIdx + idx + 1;
                         let tr = `<tr>`;
-                        tr += `<td class="details-digital-sticky details-digital-col-no" style="text-align:center; color:var(--t-muted); font-size:12px;">${no}</td>`;
+                        tr +=
+                            `<td class="details-digital-sticky details-digital-col-no" style="text-align:center; color:var(--t-muted); font-size:12px;">${no}</td>`;
                         tr += `<td class="details-digital-sticky details-digital-col-material font-semibold" style="font-weight:700; color:var(--t-base);">
                             <div style="display:flex; flex-direction:column; gap:3px; width:100%; min-width:0; max-width:100%;">
                                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; min-width:0;">
@@ -5214,20 +7278,29 @@
                         // Ukuran Lebar Badges
                         let widthsHtml = '-';
                         if (Array.isArray(item.widths) && item.widths.length > 0) {
-                            widthsHtml = item.widths.map(w => `<span class="lf-width-badge">${w}</span>`).join('');
+                            widthsHtml = item.widths.map(w => `<span class="lf-width-badge">${w}</span>`)
+                                .join('');
                         }
-                        tr += `<td style="text-align:center;"><div style="display:flex; flex-wrap:wrap; gap:3px; justify-content:center;">${widthsHtml}</div></td>`;
+                        tr +=
+                            `<td style="text-align:center;"><div style="display:flex; flex-wrap:wrap; gap:3px; justify-content:center;">${widthsHtml}</div></td>`;
 
                         // Biaya & HPP
-                        tr += `<td class="details-digital-cost" style="text-align:right;">${formatPlRupiah(item.price_per_meter)}</td>`;
-                        tr += `<td class="details-digital-cost" style="text-align:right;">${formatPlRupiah(item.production_cost)}</td>`;
-                        tr += `<td class="details-digital-cost" style="text-align:right;">${formatPlRupiah(item.finishing_cost)}</td>`;
-                        tr += `<td class="details-digital-cost details-digital-cost-total" style="text-align:right; font-weight:700;">${formatPlRupiah(item.total_cost || item.vendor_price)}</td>`;
+                        tr +=
+                            `<td class="details-digital-cost" style="text-align:right;">${formatPlRupiah(item.price_per_meter)}</td>`;
+                        tr +=
+                            `<td class="details-digital-cost" style="text-align:right;">${formatPlRupiah(item.production_cost)}</td>`;
+                        tr +=
+                            `<td class="details-digital-cost" style="text-align:right;">${formatPlRupiah(item.finishing_cost)}</td>`;
+                        tr +=
+                            `<td class="details-digital-cost details-digital-cost-total" style="text-align:right; font-weight:700;">${formatPlRupiah(item.total_cost || item.vendor_price)}</td>`;
 
                         // Harga Jual (Warna diatur oleh CSS yang solid dan adaptif terhadap tema)
-                        tr += `<td class="details-digital-price col-price-general" style="text-align:right;">${formatPlRupiah(item.general_price)}</td>`;
-                        tr += `<td class="details-digital-price col-price-division" style="text-align:right;">${formatPlRupiah(item.division_price)}</td>`;
-                        tr += `<td class="details-digital-price col-price-plain" style="text-align:right;">${formatPlRupiah(item.plain_price)}</td>`;
+                        tr +=
+                            `<td class="details-digital-price col-price-general" style="text-align:right;">${formatPlRupiah(item.general_price)}</td>`;
+                        tr +=
+                            `<td class="details-digital-price col-price-division" style="text-align:right;">${formatPlRupiah(item.division_price)}</td>`;
+                        tr +=
+                            `<td class="details-digital-price col-price-plain" style="text-align:right;">${formatPlRupiah(item.plain_price)}</td>`;
 
                         tr += `</tr>`;
                         tbodyHtml += tr;
@@ -5242,9 +7315,11 @@
                 // 5. Update Info Bar
                 const catLabel = plState.category === 'all' ? 'Semua Kategori' : `Kategori: ${plState.category}`;
                 if (totalItems > 0) {
-                    plInfo.innerHTML = `<i class="bi bi-info-circle me-1 text-primary"></i> Menampilkan <strong>${startIdx + 1}</strong> sampai <strong>${endIdx}</strong> dari <strong>${totalItems}</strong> material (${catLabel})`;
+                    plInfo.innerHTML =
+                        `<i class="bi bi-info-circle me-1 text-primary"></i> Menampilkan <strong>${startIdx + 1}</strong> sampai <strong>${endIdx}</strong> dari <strong>${totalItems}</strong> material (${catLabel})`;
                 } else {
-                    plInfo.innerHTML = `<i class="bi bi-info-circle me-1 text-muted"></i> Tidak ada material (${catLabel})`;
+                    plInfo.innerHTML =
+                        `<i class="bi bi-info-circle me-1 text-muted"></i> Tidak ada material (${catLabel})`;
                 }
 
                 // 6. Render Pagination Buttons
@@ -5255,19 +7330,25 @@
             function renderDisplayPriceList() {
                 if (!plDisplayTableBody || !displayPriceListRaw || !Array.isArray(displayPriceListRaw.details)) {
                     if (plDisplayTableBody) {
-                        plDisplayTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--t-muted);">Data paket display belum tersedia.</td></tr>';
+                        plDisplayTableBody.innerHTML =
+                            '<tr><td colspan="5" style="text-align:center; padding:28px; color:var(--t-muted);">Data paket display belum tersedia.</td></tr>';
                     }
                     return;
                 }
 
                 // 1. Filter Produk & Search
                 const filtered = displayPriceListRaw.details.filter(item => {
-                    const matchProd = (plState.displayProduct === 'all') || (item.display_name === plState.displayProduct);
+                    const matchProd = (plState.displayProduct === 'all') || (item.display_name === plState
+                        .displayProduct);
                     const matchSearch = (!plState.search) ||
-                        (item.display_name && item.display_name.toLowerCase().includes(plState.search.toLowerCase())) ||
-                        (item.component_name && item.component_name.toLowerCase().includes(plState.search.toLowerCase())) ||
-                        (item.material_name && item.material_name.toLowerCase().includes(plState.search.toLowerCase())) ||
-                        (item.lamination_name && item.lamination_name.toLowerCase().includes(plState.search.toLowerCase()));
+                        (item.display_name && item.display_name.toLowerCase().includes(plState.search
+                            .toLowerCase())) ||
+                        (item.component_name && item.component_name.toLowerCase().includes(plState.search
+                            .toLowerCase())) ||
+                        (item.material_name && item.material_name.toLowerCase().includes(plState.search
+                            .toLowerCase())) ||
+                        (item.lamination_name && item.lamination_name.toLowerCase().includes(plState.search
+                            .toLowerCase()));
                     return matchProd && matchSearch;
                 });
 
@@ -5285,7 +7366,8 @@
 
                 // Update Badge Header
                 if (currentCatBadge) {
-                    currentCatBadge.innerHTML = `<i class="bi bi-box-seam me-1"></i> Display: ${plState.displayProduct === 'all' ? 'Semua Produk' : plState.displayProduct}`;
+                    currentCatBadge.innerHTML =
+                        `<i class="bi bi-box-seam me-1"></i> Display: ${plState.displayProduct === 'all' ? 'Semua Produk' : plState.displayProduct}`;
                 }
 
                 // 3. Render Baris Data Display
@@ -5305,7 +7387,8 @@
                     pageItems.forEach((item, idx) => {
                         const no = startIdx + idx + 1;
                         let tr = `<tr>`;
-                        tr += `<td class="details-digital-sticky details-digital-col-no" style="text-align:center; color:var(--t-muted); font-size:12px;">${no}</td>`;
+                        tr +=
+                            `<td class="details-digital-sticky details-digital-col-no" style="text-align:center; color:var(--t-muted); font-size:12px;">${no}</td>`;
 
                         // Kolom Paket & Spesifikasi Display (Clean, Modern, No Redundancy)
                         tr += `<td class="details-digital-sticky details-digital-col-material font-semibold" style="font-weight:700; color:var(--t-base);">
@@ -5335,10 +7418,12 @@
                         </td>`;
 
                         // Harga Umum (Jual / Paket)
-                        tr += `<td class="details-digital-price col-display-col-gen" style="text-align:right; font-size:13.5px; font-weight:700;">${formatPlRupiah(item.general_price)}</td>`;
+                        tr +=
+                            `<td class="details-digital-price col-display-col-gen" style="text-align:right; font-size:13.5px; font-weight:700;">${formatPlRupiah(item.general_price)}</td>`;
 
                         // Harga Divisi (Jual / Paket)
-                        tr += `<td class="details-digital-price col-display-col-div" style="text-align:right; font-size:13.5px; font-weight:700;">${formatPlRupiah(item.division_price)}</td>`;
+                        tr +=
+                            `<td class="details-digital-price col-display-col-div" style="text-align:right; font-size:13.5px; font-weight:700;">${formatPlRupiah(item.division_price)}</td>`;
 
                         tr += `</tr>`;
                         tbodyHtml += tr;
@@ -5349,11 +7434,14 @@
 
                 updateColumnVisibility();
 
-                const prodLabel = plState.displayProduct === 'all' ? 'Semua Produk' : `Produk: ${plState.displayProduct}`;
+                const prodLabel = plState.displayProduct === 'all' ? 'Semua Produk' :
+                    `Produk: ${plState.displayProduct}`;
                 if (totalItems > 0) {
-                    plInfo.innerHTML = `<i class="bi bi-info-circle me-1 text-primary"></i> Menampilkan <strong>${startIdx + 1}</strong> sampai <strong>${endIdx}</strong> dari <strong>${totalItems}</strong> paket display (${prodLabel})`;
+                    plInfo.innerHTML =
+                        `<i class="bi bi-info-circle me-1 text-primary"></i> Menampilkan <strong>${startIdx + 1}</strong> sampai <strong>${endIdx}</strong> dari <strong>${totalItems}</strong> paket display (${prodLabel})`;
                 } else {
-                    plInfo.innerHTML = `<i class="bi bi-info-circle me-1 text-muted"></i> Tidak ada paket display (${prodLabel})`;
+                    plInfo.innerHTML =
+                        `<i class="bi bi-info-circle me-1 text-muted"></i> Tidak ada paket display (${prodLabel})`;
                 }
 
                 renderPaginationButtons(totalPages, totalItems);
@@ -5368,7 +7456,8 @@
 
                 let pagHtml = '';
                 // Prev Button
-                pagHtml += `<button type="button" class="price-page-btn" ${plState.page <= 1 ? 'disabled' : ''} data-page="${plState.page - 1}" title="Halaman Sebelumnya"><i class="bi bi-chevron-left"></i></button>`;
+                pagHtml +=
+                    `<button type="button" class="price-page-btn" ${plState.page <= 1 ? 'disabled' : ''} data-page="${plState.page - 1}" title="Halaman Sebelumnya"><i class="bi bi-chevron-left"></i></button>`;
 
                 const maxBtns = 5;
                 let startPage = Math.max(1, plState.page - 2);
@@ -5383,16 +7472,20 @@
                 }
 
                 for (let p = startPage; p <= endPage; p++) {
-                    pagHtml += `<button type="button" class="price-page-btn ${p === plState.page ? 'is-active' : ''}" data-page="${p}">${p}</button>`;
+                    pagHtml +=
+                        `<button type="button" class="price-page-btn ${p === plState.page ? 'is-active' : ''}" data-page="${p}">${p}</button>`;
                 }
 
                 if (endPage < totalPages) {
-                    if (endPage < totalPages - 1) pagHtml += `<span style="color:var(--t-muted); padding:0 3px;">...</span>`;
-                    pagHtml += `<button type="button" class="price-page-btn" data-page="${totalPages}">${totalPages}</button>`;
+                    if (endPage < totalPages - 1) pagHtml +=
+                        `<span style="color:var(--t-muted); padding:0 3px;">...</span>`;
+                    pagHtml +=
+                        `<button type="button" class="price-page-btn" data-page="${totalPages}">${totalPages}</button>`;
                 }
 
                 // Next Button
-                pagHtml += `<button type="button" class="price-page-btn" ${plState.page >= totalPages ? 'disabled' : ''} data-page="${plState.page + 1}" title="Halaman Selanjutnya"><i class="bi bi-chevron-right"></i></button>`;
+                pagHtml +=
+                    `<button type="button" class="price-page-btn" ${plState.page >= totalPages ? 'disabled' : ''} data-page="${plState.page + 1}" title="Halaman Selanjutnya"><i class="bi bi-chevron-right"></i></button>`;
 
                 plPagination.innerHTML = pagHtml;
 
@@ -5400,7 +7493,8 @@
                 plPagination.querySelectorAll('.price-page-btn').forEach(btn => {
                     btn.addEventListener('click', function() {
                         const targetPage = parseInt(this.getAttribute('data-page'), 10);
-                        if (!isNaN(targetPage) && targetPage >= 1 && targetPage <= totalPages && targetPage !== plState.page) {
+                        if (!isNaN(targetPage) && targetPage >= 1 && targetPage <= totalPages &&
+                            targetPage !== plState.page) {
                             plState.page = targetPage;
                             renderPriceList();
                         }
@@ -5492,7 +7586,11 @@
                 if (!locId) return;
                 try {
                     const url = `{{ route('admin_get_pricelist_lf') }}?location_id=${locId}`;
-                    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const res = await fetch(url, {
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    });
                     const json = await res.json();
                     if (json.success && json.data) {
                         priceListRaw = json.data;
@@ -5522,7 +7620,8 @@
                         }
 
                         // Re-populate Display Product Filter
-                        if (plDisplaySelect.length && displayPriceListRaw && Array.isArray(displayPriceListRaw.products)) {
+                        if (plDisplaySelect.length && displayPriceListRaw && Array.isArray(
+                                displayPriceListRaw.products)) {
                             const curDpVal = plDisplaySelect.val();
                             plDisplaySelect.empty();
                             plDisplaySelect.append(new Option('Semua Produk', 'all'));
@@ -5542,7 +7641,8 @@
                         renderPriceList();
                     }
                 } catch (err) {
-                    console.error('Gagal mengambil price list Large Format untuk lokasi terpilih:', err);
+                    console.error('Gagal mengambil price list Large Format untuk lokasi terpilih:',
+                        err);
                 }
             });
 
@@ -5550,26 +7650,19 @@
             // CETAKIA INTEGRATION: TAX (PPN 11%) & QUOTATION DISPATCH
             // =====================================================
             function calculateTaxAndTotal() {
-                if (!lastCalculatedData) return;
+                renderLfGlobalQuoteTotals();
                 const isTaxEnabled = $('#tax_enabled_check').is(':checked');
-                const subtotal = Number(lastCalculatedData.subtotal) || 0;
-                const discountAmount = Number(lastCalculatedData.discount_amount) || 0;
-                const dpp = Math.max(0, subtotal - discountAmount);
-                const taxAmount = isTaxEnabled ? Math.round(dpp * 0.11) : 0;
-                const grandTotalWithTax = dpp + taxAmount;
+                const quotationItems = getLfQuotationItems();
+                const quotationTotals = getLfQuotationTotals(quotationItems);
 
-                if (isTaxEnabled) {
-                    $('#liveTaxDetailsRow').slideDown(150);
-                    $('#liveTaxBaseAmount').text(formatRupiah(dpp));
+                if (isTaxEnabled && quotationItems.length > 0) {
+                    $('#liveTaxDetailsRow').stop(true, true).slideDown(150);
+                    $('#liveTaxBaseAmount').text(formatRupiah(quotationTotals.dpp));
                     $('#liveTaxPpnRow').show();
-                    $('#liveTaxAmountVal').text('+ ' + formatRupiah(taxAmount));
+                    $('#liveTaxAmountVal').text('+ ' + formatRupiah(quotationTotals.taxAmount));
                 } else {
-                    $('#liveTaxDetailsRow').slideUp(150);
+                    $('#liveTaxDetailsRow').stop(true, true).slideUp(150);
                 }
-
-                $('#liveTotalSellingPrice').text(formatRupiah(grandTotalWithTax));
-                const qty = Number(lastCalculatedData.qty) || 1;
-                $('#liveSellingPricePerPcs').text(formatRupiah(grandTotalWithTax / qty));
             }
 
             $('#tax_enabled_check').on('change', function() {
@@ -5582,14 +7675,17 @@
                 if (!container) {
                     container = document.createElement('div');
                     container.id = 'notificationToastContainer';
-                    container.style.cssText = 'position: fixed; top: 24px; right: 24px; z-index: 9999999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;';
+                    container.style.cssText =
+                        'position: fixed; top: 24px; right: 24px; z-index: 9999999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;';
                     document.body.appendChild(container);
                 }
 
                 const toast = document.createElement('div');
-                toast.style.cssText = 'display: flex; align-items: center; gap: 12px; min-width: 320px; max-width: 440px; padding: 14px 18px; border-radius: 12px; background: var(--bg-card); color: var(--t-base); border: 1px solid var(--border); box-shadow: 0 16px 36px rgba(0,0,0,0.35); pointer-events: auto; transform: translateX(120%); opacity: 0; transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), opacity 0.3s ease;';
+                toast.style.cssText =
+                    'display: flex; align-items: center; gap: 12px; min-width: 320px; max-width: 440px; padding: 14px 18px; border-radius: 12px; background: var(--bg-card); color: var(--t-base); border: 1px solid var(--border); box-shadow: 0 16px 36px rgba(0,0,0,0.35); pointer-events: auto; transform: translateX(120%); opacity: 0; transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), opacity 0.3s ease;';
 
-                let iconHtml = '<i class="bi bi-exclamation-triangle-fill" style="color: #f59e0b; font-size: 20px;"></i>';
+                let iconHtml =
+                    '<i class="bi bi-exclamation-triangle-fill" style="color: #f59e0b; font-size: 20px;"></i>';
                 let borderLeftColor = '#f59e0b';
                 let iconBg = 'rgba(245, 158, 11, 0.15)';
 
@@ -5638,21 +7734,34 @@
             $('#btnSendToCetakia').on('click', function(e) {
                 e.preventDefault();
 
-                if (!lastCalculatedData) {
-                    showNotificationToast('Perhitungan Belum Siap', 'Silakan lengkapi formulir estimasi terlebih dahulu hingga hasil hitungan muncul.', 'warning');
+                const items = getLfQuotationItems();
+                if (items.length === 0) {
+                    showNotificationToast('Perhitungan Belum Siap',
+                        'Silakan lengkapi formulir estimasi terlebih dahulu hingga hasil hitungan muncul.',
+                        'warning');
+                    return;
+                }
+                if (!hasCompatibleLfQuotationItems(items)) {
+                    showNotificationToast(
+                        'Lokasi / Profil Harga Berbeda',
+                        'Semua item dalam satu quotation harus memakai lokasi dan profil harga yang sama.',
+                        'warning'
+                    );
                     return;
                 }
 
                 const customerId = $('#customer_id').val();
                 if (!customerId) {
-                    showNotificationToast('Pilih Pelanggan', 'Silakan pilih Nama Pelanggan (Cetakia) terlebih dahulu.', 'warning');
+                    showNotificationToast('Pilih Pelanggan',
+                        'Silakan pilih Nama Pelanggan (Cetakia) terlebih dahulu.', 'warning');
                     $('#customer_id').select2('open');
                     return;
                 }
 
                 const userId = $('#cetakia_user_id').val();
                 if (!userId) {
-                    showNotificationToast('Pilih Sales PIC', 'Silakan pilih Sales / PIC Penanggung Jawab terlebih dahulu.', 'warning');
+                    showNotificationToast('Pilih Sales PIC',
+                        'Silakan pilih Sales / PIC Penanggung Jawab terlebih dahulu.', 'warning');
                     $('#cetakia_user_id').select2('open');
                     return;
                 }
@@ -5660,96 +7769,90 @@
                 const billTo = ($('#bill_to').val() || '').trim();
                 const shipTo = ($('#ship_to').val() || '').trim();
                 if (!billTo || !shipTo) {
-                    showNotificationToast('Alamat Belum Lengkap', 'Silakan lengkapi Alamat Penagihan (Bill To) dan Alamat Pengiriman (Ship To).', 'warning');
+                    showNotificationToast('Alamat Belum Lengkap',
+                        'Silakan lengkapi Alamat Penagihan (Bill To) dan Alamat Pengiriman (Ship To).',
+                        'warning');
                     return;
                 }
 
-                const isTax = $('#tax_enabled_check').is(':checked');
-                const subtotal = Number(lastCalculatedData.subtotal) || 0;
-                const discAmt = Number(lastCalculatedData.discount_amount) || 0;
-                const dpp = Math.max(0, subtotal - discAmt);
-                const taxAmt = isTax ? Math.round(dpp * 0.11) : 0;
-                const grandTotal = dpp + taxAmt;
+                const totals = getLfQuotationTotals(items);
+                const totalHpp = items.reduce((sum, item) => sum + (Number(item.totalHpp) || 0), 0);
 
                 const custName = $('#customer_id option:selected').data('name') || 'Pelanggan Terpilih';
                 const salesName = $('#cetakia_user_id option:selected').text().trim();
                 const termsText = $('#cetakia_terms option:selected').text().trim();
-                const isDisplay = isDisplayCategory();
-
-                let itemDescParts = [];
-                if (isDisplay) {
-                    itemDescParts.push(lastCalculatedData.material_name || '-');
-                    itemDescParts.push((lastCalculatedData.qty || 1) + ' pcs (Paket Display)');
-                    itemDescParts.push(lastCalculatedData.lamination ? (lastCalculatedData.lamination.name || 'Laminasi') : 'Tanpa Laminasi');
-                } else {
-                    itemDescParts.push(lastCalculatedData.material_name || '-');
-                    itemDescParts.push(formatNumber(lastCalculatedData.length) + 'x' + formatNumber(lastCalculatedData.width) + ' cm');
-                    itemDescParts.push((lastCalculatedData.qty || 1) + ' pcs (' + formatNumber(lastCalculatedData.billing_area) + ' m2)');
-                    itemDescParts.push('Lebar ' + formatNumber(lastCalculatedData.material_width) + ' cm');
-                    itemDescParts.push(lastCalculatedData.lamination ? (lastCalculatedData.lamination.name || 'Laminasi') : 'Tanpa Laminasi');
-                }
-
-                if (Array.isArray(lastCalculatedData.additional_components) && lastCalculatedData.additional_components.length > 0) {
-                    const compNames = lastCalculatedData.additional_components.map(c => c.name || c.description || 'Komponen').join(', ');
-                    itemDescParts.push(compNames);
-                }
-
-                const itemDesc = itemDescParts.join('_');
-                const itemName = (lastCalculatedData.material_name || (isDisplay ? 'Paket Display' : 'Large Format')).trim();
-
-                const itemQty = Number(lastCalculatedData.qty) || 1;
-                const itemPrice = itemQty > 0 ? (subtotal / itemQty) : subtotal;
 
                 // Simpan payload untuk dieksekusi dari modal konfirmasi
                 pendingCetakiaPayload = {
                     customer_id: customerId,
                     user_id: userId,
-                    quotation_date: $('#quotation_date').val() || new Date().toISOString().split('T')[0],
-                    quotation_expired: $('#quotation_expired').val() || new Date().toISOString().split('T')[0],
+                    quotation_date: $('#quotation_date').val() || new Date().toISOString().split('T')[
+                        0],
+                    quotation_expired: $('#quotation_expired').val() || new Date().toISOString().split(
+                        'T')[0],
                     bill_to: billTo,
                     ship_to: shipTo,
                     notes: ($('#customer_notes').val() || '').trim(),
                     terms: parseInt($('#cetakia_terms').val()) || 0,
-                    sub_total: subtotal,
-                    discount_enabled: discAmt > 0,
-                    discount_type: lastCalculatedData.discount_type === 'percentage' ? 'percent' : 'nominal',
-                    discount: lastCalculatedData.discount_value || 0,
-                    discount_amount: discAmt,
-                    tax_enabled: isTax,
-                    tax: isTax ? 11 : 0,
-                    tax_amount: taxAmt,
+                    sub_total: totals.subtotal,
+                    discount_enabled: totals.discountAmount > 0,
+                    discount_type: totals.discountType === 'percentage' ? 'percent' : 'nominal',
+                    discount: totals.discountValue,
+                    discount_amount: totals.discountAmount,
+                    tax_enabled: totals.taxEnabled,
+                    tax: totals.taxEnabled ? 11 : 0,
+                    tax_amount: totals.taxAmount,
                     pph_enabled: false,
                     pph: 0,
                     pph_amount: 0,
-                    grand_total: grandTotal,
-                    items: [
-                        {
+                    grand_total: totals.grandTotal,
+                    total_hpp: totalHpp,
+                    total_profit: totals.grandTotal - totalHpp,
+                    items: items.map(function(item) {
+                        const qty = Number(item.qty) || 1;
+                        const amount = Number(item.lineAmount) || 0;
+                        const discountShare = totals.subtotal > 0 ?
+                            totals.discountAmount * amount / totals.subtotal :
+                            0;
+                        const taxShare = totals.subtotal > 0 ?
+                            totals.taxAmount * amount / totals.subtotal :
+                            0;
+                        const totalHpp = Number(item.totalHpp) || 0;
+                        return {
                             type: 'product',
-                            item: itemName,
-                            material_name: lastCalculatedData.material_name || '',
-                            description: itemDesc,
-                            qty: itemQty,
-                            price: itemPrice,
+                            item: item.materialName || 'Large Format',
+                            category: item.categoryName || 'Large Format',
+                            material_name: item.materialName || '',
+                            description: item.description,
+                            qty,
+                            price: amount / qty,
                             unit_id: '019b8a5f-0400-77c0-aeac-3f9eeaed8889',
                             unit_name: 'Pcs',
                             unit_code: 'pcs',
-                            amount: subtotal
-                        }
-                    ],
+                            amount,
+                            total_hpp: totalHpp,
+                            profit: Math.round((amount - discountShare + taxShare - totalHpp) *
+                                100) / 100,
+                            technical_details: item.technicalDetails
+                        };
+                    }),
                     _display: {
                         customerName: custName,
                         salesName: salesName,
-                        grandTotal: grandTotal
+                        grandTotal: totals.grandTotal
                     }
                 };
 
                 // Isi data ke modal konfirmasi
                 $('#confirmCustomerName').text(custName);
                 $('#confirmSalesName').text(salesName);
-                $('#confirmItemDesc').text((lastCalculatedData.material_name || '-') + ' (' + itemQty + ' pcs)');
+                $('#confirmItemDesc').text(
+                    `${items.length} produk · ${formatNumber(items.reduce((sum, item) => sum + (Number(item.qty) || 0), 0), 0)} pcs`
+                );
                 $('#confirmTermsText').text(termsText);
-                $('#confirmTaxText').text(isTax ? ('PPN 11% (+ ' + formatRupiah(taxAmt) + ')') : 'Non-PPN (0%)');
-                $('#confirmGrandTotal').text(formatRupiah(grandTotal));
+                $('#confirmTaxText').text(totals.taxEnabled ? ('PPN 11% (+ ' + formatRupiah(totals
+                    .taxAmount) + ')') : 'Non-PPN (0%)');
+                $('#confirmGrandTotal').text(formatRupiah(totals.grandTotal));
 
                 // Buka modal konfirmasi interaktif
                 $('#modalCetakiaConfirm').addClass('is-open');
@@ -5774,7 +7877,7 @@
                 delete payloadData._display;
 
                 $.ajax({
-                    url: '{{ route("admin_cetakia_quotation_store") }}',
+                    url: '{{ route('admin_cetakia_quotation_store') }}',
                     method: 'POST',
                     contentType: 'application/json',
                     data: JSON.stringify(payloadData),
@@ -5786,15 +7889,20 @@
                         $('#modalCetakiaConfirm').removeClass('is-open');
 
                         if (res.success && res.data) {
-                            const qCode = (res.data.quotation && res.data.quotation.quotation_code) ? res.data.quotation.quotation_code : (res.data.quotation_code || res.data.code || '-');
+                            const qCode = (res.data.quotation && res.data.quotation
+                                .quotation_code) ? res.data.quotation.quotation_code : (res
+                                .data.quotation_code || res.data.code || '-');
                             $('#cetakiaSuccessCode').text(qCode);
                             $('#cetakiaSuccessCustomer').text(disp.customerName || '-');
                             $('#cetakiaSuccessSales').text(disp.salesName || '-');
-                            $('#cetakiaSuccessGrandTotal').text(formatRupiah(disp.grandTotal || 0));
+                            $('#cetakiaSuccessGrandTotal').text(formatRupiah(disp.grandTotal ||
+                                0));
                             $('#modalCetakiaSuccess').addClass('is-open');
-                            showNotificationToast('Quotation Berhasil!', 'Penawaran ' + qCode + ' telah resmi tercatat di Cetakia (Dev Mode).', 'success');
+                            showNotificationToast('Quotation Berhasil!', 'Penawaran ' + qCode +
+                                ' telah resmi tercatat di Cetakia (Dev Mode).', 'success');
                         } else {
-                            showNotificationToast('Pemberitahuan Cetakia', res.message || 'Gagal membuat penawaran di Cetakia.', 'error');
+                            showNotificationToast('Pemberitahuan Cetakia', res.message ||
+                                'Gagal membuat penawaran di Cetakia.', 'error');
                         }
                     },
                     error: function(xhr) {
@@ -5817,7 +7925,8 @@
                 const code = $('#cetakiaSuccessCode').text().trim();
                 if (code && code !== '-') {
                     navigator.clipboard.writeText(code).then(function() {
-                        showNotificationToast('Nomor Disalin!', 'Kode penawaran ' + code + ' telah disalin ke clipboard.', 'success');
+                        showNotificationToast('Nomor Disalin!', 'Kode penawaran ' + code +
+                            ' telah disalin ke clipboard.', 'success');
                     });
                 }
             });

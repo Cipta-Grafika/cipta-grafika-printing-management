@@ -5,6 +5,7 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use App\Services\CetakiaApiService;
 use App\Support\A3PlusImposition;
+use App\Support\LargeFormatRollImposition;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -1365,6 +1366,30 @@ class EstimationCT extends Controller
                 'numeric',
                 'gt:0',
             ];
+
+            $displayRules['size_items'] = [
+                'nullable',
+                'array',
+                'min:1',
+            ];
+
+            $displayRules['size_items.*.length'] = [
+                'required',
+                'numeric',
+                'gt:0',
+            ];
+
+            $displayRules['size_items.*.width'] = [
+                'required',
+                'numeric',
+                'gt:0',
+            ];
+
+            $displayRules['size_items.*.qty'] = [
+                'required',
+                'integer',
+                'gt:0',
+            ];
         }
 
         $validated = $request->validate($displayRules);
@@ -1533,18 +1558,23 @@ class EstimationCT extends Controller
             |--------------------------------------------------------------------------
             */
 
-            $productLength =
-                (float) $validated['length'];
-
-            $productWidth =
-                (float) $validated['width'];
-
-            $qty =
-                (int) $validated['qty'];
-
             $materialWidth = !empty($validated['material_custom_width'])
                 ? (float) $validated['material_custom_width']
                 : (float) $materialSize->width;
+
+            $sizeItems = array_values($validated['size_items'] ?? [[
+                'length' => $validated['length'],
+                'width' => $validated['width'],
+                'qty' => $validated['qty'],
+            ]]);
+            $rollLayout = LargeFormatRollImposition::calculate(
+                $sizeItems,
+                $materialWidth
+            );
+            $isMixedSizeLayout = count($sizeItems) > 1;
+            $qty = $rollLayout['total_qty'];
+            $productLength = max(array_column($sizeItems, 'length'));
+            $productWidth = max(array_column($sizeItems, 'width'));
 
 
             /*
@@ -1553,44 +1583,11 @@ class EstimationCT extends Controller
             |--------------------------------------------------------------------------
             */
 
-            $objectsPerRow =
-                (int) floor(
-                    $materialWidth / $productWidth
-                );
-
-            if ($objectsPerRow < 1) {
-                if ($productLength <= $materialWidth) {
-                    throw new Exception(
-                        "Ukuran lebar produk ({$productWidth} cm) melebihi lebar bahan ({$materialWidth} cm). Silakan tukar posisi Panjang ({$productLength} cm) dan Lebar ({$productWidth} cm) agar muat pada bahan."
-                    );
-                } else {
-                    throw new Exception(
-                        "Ukuran produk ({$productLength} × {$productWidth} cm) tidak dapat dimuat pada lebar bahan ({$materialWidth} cm)."
-                    );
-                }
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | JUMLAH BARIS
-            |--------------------------------------------------------------------------
-            */
-
-            $totalRows =
-                (int) ceil(
-                    $qty / $objectsPerRow
-                );
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | PANJANG PRODUKSI
-            |--------------------------------------------------------------------------
-            */
-
-            $productionLength =
-                $productLength * $totalRows;
+            $objectsPerRow = $isMixedSizeLayout
+                ? null
+                : (int) floor(($materialWidth / $productWidth) + LargeFormatRollImposition::EPSILON);
+            $totalRows = $rollLayout['total_rows'];
+            $productionLength = $rollLayout['production_length'];
 
 
             /*
@@ -1933,8 +1930,7 @@ class EstimationCT extends Controller
             if ($lamination) {
 
                 // Luas aktual produk yang dilaminasi
-                $laminationArea =
-                    ($productLength * $productWidth * $qty) / 10000;
+                $laminationArea = $rollLayout['actual_area'];
 
                 /*
                 |--------------------------------------------------------------------------
@@ -1948,8 +1944,15 @@ class EstimationCT extends Controller
                 |
                 */
 
-                // $laminationBillingLength = $productionLength;
-                $laminationBillingLength = $productionLength / 100;
+                $laminationProductionLength = $productionLength;
+                if ($isMixedSizeLayout) {
+                    $laminationProductionLength = LargeFormatRollImposition::calculate(
+                        $sizeItems,
+                        $laminationWidth
+                    )['production_length'];
+                }
+
+                $laminationBillingLength = $laminationProductionLength / 100;
 
                 $laminationSubtotal =
                     $laminationBillingLength * $laminationPrice;
@@ -1969,7 +1972,27 @@ class EstimationCT extends Controller
                 );
 
 
-            if ($locationName === 'graha') {
+            if ($isMixedSizeLayout && $locationName === 'graha') {
+                $areaCalculation = [
+                    'production_width' => $rollLayout['max_width_used'],
+                    'production_area' => $rollLayout['actual_area'],
+                ];
+            } elseif ($isMixedSizeLayout && $locationName === 'purwakarta') {
+                $areaCalculation = [
+                    'production_width' => $rollLayout['max_width_used'],
+                    'production_area' => $rollLayout['layout_area'],
+                ];
+            } elseif ($isMixedSizeLayout && $locationName === 'outsourcing' && strtolower(trim($material->category_name)) === 'outdoor') {
+                $areaCalculation = [
+                    'production_width' => $materialWidth,
+                    'production_area' => $rollLayout['actual_area'],
+                ];
+            } elseif ($isMixedSizeLayout && $locationName === 'outsourcing') {
+                $areaCalculation = [
+                    'production_width' => $materialWidth,
+                    'production_area' => ($materialWidth * $productionLength) / 10000,
+                ];
+            } elseif ($locationName === 'graha') {
                 $areaCalculation = $this->calculateGrahaArea(
                     $productLength,
                     $productWidth,
@@ -2297,10 +2320,14 @@ class EstimationCT extends Controller
                     $productWidth,
 
                     'size' =>
-                    $productLength
-                        . ' × '
-                        . $productWidth
-                        . ' cm',
+                    $isMixedSizeLayout
+                        ? implode(' + ', array_map(
+                            static fn (array $item): string => $item['length'] . ' × ' . $item['width'] . ' cm (' . $item['qty'] . ' pcs)',
+                            $sizeItems
+                        ))
+                        : $productLength . ' × ' . $productWidth . ' cm',
+
+                    'size_items' => $sizeItems,
 
                     /*
                     |--------------------------------------------------------------------------
@@ -2325,6 +2352,18 @@ class EstimationCT extends Controller
 
                     'production_area' =>
                     $productionArea,
+
+                    'actual_product_area' =>
+                    $rollLayout['actual_area'],
+
+                    'layout_area' =>
+                    $rollLayout['layout_area'],
+
+                    'layout_preview' =>
+                    $rollLayout['layout_preview'],
+
+                    'layout_preview_truncated' =>
+                    $rollLayout['preview_truncated'],
 
                     'minimum_charge' =>
                     $minimumCharge,
