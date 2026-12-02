@@ -165,6 +165,7 @@ class A3PlusCuttingGapEstimationTest extends TestCase
         $this->assertSame(25, $baseline['up_count']);
         $this->assertSame(4, $baseline['total_sheets']);
         $this->assertSame(0, $baseline['cutting_gap_mm']);
+        $this->assertSame([], $baseline['layout_preview_sheets']);
 
         // 5 x 5 cm, 100 pcs: none = 54 pcs (2 lbr), Die Cut (5mm) = 40 pcs (3 lbr)
         $noCutFive = $run(5.0, 5.0, 100, 'none');
@@ -198,5 +199,62 @@ class A3PlusCuttingGapEstimationTest extends TestCase
         $this->assertSame(35, $potongData['up_count']);
         $this->assertSame(3, $potongData['total_sheets']);
         $this->assertSame(0, $potongData['cutting_gap_mm']);
+    }
+
+    public function test_store_a3plus_combines_different_sizes_using_one_material_and_shared_cutting_gap(): void
+    {
+        $controller = new EstimationCT(Mockery::mock(CetakiaApiService::class));
+        $payload = $this->basePayload(10.0, 10.0, 2, '1');
+        $payload['size_items'] = [
+            ['length' => 10.0, 'width' => 10.0, 'qty' => 2],
+            ['length' => 20.0, 'width' => 4.0, 'qty' => 1],
+        ];
+
+        $response = $controller->storeA3plus(
+            Request::create('/admin/estimations/a3-plus', 'POST', $payload)
+        );
+        $json = $response->getData(true);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertTrue($json['success'] ?? false);
+        $this->assertSame(3, $json['data']['qty']);
+        $this->assertSame(1, $json['data']['total_sheets']);
+        $this->assertSame(3, $json['data']['up_count']);
+        $this->assertSame('Mixed', $json['data']['orientation']);
+        $this->assertSame(5, $json['data']['cutting_gap_mm']);
+        $this->assertSame(7000, $json['data']['subtotal']);
+        $this->assertSame(3300, $json['data']['total_hpp']);
+        $this->assertCount(2, $json['data']['size_items']);
+        $this->assertSame(2, $json['data']['first_sheet_items'][0]['qty']);
+        $this->assertSame(1, $json['data']['first_sheet_items'][1]['qty']);
+        $this->assertCount(3, $json['data']['layout_preview']);
+        $this->assertCount(1, $json['data']['layout_preview_sheets']);
+        $this->assertSame(1, $json['data']['layout_preview_sheets'][0]['repeat_count']);
+        $this->assertCount(3, $json['data']['layout_preview_sheets'][0]['layout']);
+        $this->assertFalse($json['data']['layout_preview_truncated']);
+    }
+
+    public function test_store_a3plus_returns_preview_patterns_for_all_mixed_size_sheets(): void
+    {
+        $controller = new EstimationCT(Mockery::mock(CetakiaApiService::class));
+        $payload = $this->basePayload(47.5, 31.5, 2, 'none');
+        $payload['size_items'] = [
+            ['length' => 47.5, 'width' => 31.5, 'qty' => 2],
+            ['length' => 47.0, 'width' => 31.0, 'qty' => 1],
+        ];
+
+        $response = $controller->storeA3plus(
+            Request::create('/admin/estimations/a3-plus', 'POST', $payload)
+        );
+        $json = $response->getData(true);
+        $previewSheets = $json['data']['layout_preview_sheets'];
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertTrue($json['success'] ?? false);
+        $this->assertSame(3, $json['data']['total_sheets']);
+        $this->assertSame([2, 1], array_column($previewSheets, 'repeat_count'));
+        $this->assertSame(3, array_sum(array_column($previewSheets, 'repeat_count')));
+        $this->assertSame(47.5, (float) $previewSheets[0]['layout'][0]['length']);
+        $this->assertSame(47.0, (float) $previewSheets[1]['layout'][0]['length']);
     }
 }

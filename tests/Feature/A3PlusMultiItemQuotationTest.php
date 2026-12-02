@@ -159,7 +159,7 @@ class A3PlusMultiItemQuotationTest extends TestCase
                     'item' => 'Sticker Vinyl Glossy',
                     'category' => 'Digital Print A3+',
                     'material_name' => 'Sticker Vinyl Glossy',
-                    'description' => 'Sticker Vinyl Glossy_Full Color_1 Sisi_5 x 5 cm_Imposisi 40 pcs (Normal)_Tanpa Laminasi_Die Cut',
+                    'description' => 'Sticker Vinyl Glossy_Full Color_1 Sisi_10 x 10 cm (2 pcs) + 20 x 4 cm (1 pcs)_Imposisi Layout campuran_Die Cut',
                     'qty' => 3,
                     'price' => 50000.00,
                     'unit_id' => $lembarUnitId,
@@ -169,6 +169,13 @@ class A3PlusMultiItemQuotationTest extends TestCase
                     'hpp_per_unit' => 20000.00,
                     'total_hpp' => 60000.00,
                     'profit' => 90000.00,
+                    'technical_details' => [
+                        'size_items' => [
+                            ['length' => 10, 'width' => 10, 'qty' => 2],
+                            ['length' => 20, 'width' => 4, 'qty' => 1],
+                        ],
+                        'total_sheets' => 3,
+                    ],
                 ],
                 [
                     'type' => 'product',
@@ -207,6 +214,13 @@ class A3PlusMultiItemQuotationTest extends TestCase
         $savedItems = DB::table('t_estimation_items')->orderBy('id')->get();
         $this->assertSame('Sticker Vinyl Glossy', $savedItems[0]->item_name);
         $this->assertSame('Art Carton 260 gsm', $savedItems[1]->item_name);
+        $this->assertSame(
+            [
+                ['length' => 10, 'width' => 10, 'qty' => 2],
+                ['length' => 20, 'width' => 4, 'qty' => 1],
+            ],
+            json_decode($savedItems[0]->technical_details, true)['size_items']
+        );
     }
 
     public function test_it_resolves_normalized_cetakia_product_ids_and_replaces_stale_cross_env_ids(): void

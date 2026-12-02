@@ -3814,6 +3814,10 @@ class EstimationCT extends Controller
             'length' => 'nullable|numeric|min:0.1',
             'width' => 'nullable|numeric|min:0.1',
             'qty' => 'nullable|integer|min:1',
+            'size_items' => 'nullable|array|min:2',
+            'size_items.*.length' => 'required|numeric|min:0.1',
+            'size_items.*.width' => 'required|numeric|min:0.1',
+            'size_items.*.qty' => 'required|integer|min:1',
             'sheet_qty' => 'nullable|integer|min:1',
             'lamination_type' => 'nullable|string',
             'cutting_type' => 'nullable|string',
@@ -3883,24 +3887,76 @@ class EstimationCT extends Controller
             $cuttingVal = $validated['cutting_type'] ?? 'none';
             $cuttingResolution = $this->resolveA3plusCutting($cuttingVal);
             $cuttingGapCm = $mode === 'layout' ? $cuttingResolution['gap_cm'] : 0.0;
+            $firstSheetItems = [];
+            $layoutPreview = [];
+            $layoutPreviewSheets = [];
+            $layoutPreviewTruncated = false;
 
             if ($mode === 'layout') {
                 $productLength = (float) ($validated['length'] ?? 9.0);
                 $productWidth = (float) ($validated['width'] ?? 5.5);
                 $qty = (int) ($validated['qty'] ?? 1);
 
-                $imposition = A3PlusImposition::calculate(
-                    $productLength,
-                    $productWidth,
-                    $cuttingGapCm,
-                    $sheetPrintableL,
-                    $sheetPrintableW
-                );
-                $upCount = $imposition['up_count'];
-                $orientation = $imposition['orientation'];
+                $sizeItems = array_values($validated['size_items'] ?? []);
+                $mixedLayout = null;
+                if (count($sizeItems) > 1) {
+                    $mixedLayout = A3PlusImposition::calculateMixed(
+                        $sizeItems,
+                        $cuttingGapCm,
+                        $sheetPrintableL,
+                        $sheetPrintableW
+                    );
+                    $firstSheetItems = $mixedLayout['first_sheet_items'];
+                    $layoutPreview = $mixedLayout['first_sheet_layout'];
+                    $layoutPreviewSheets = $mixedLayout['sheet_layouts'];
+                    $layoutPreviewTruncated = $mixedLayout['preview_truncated'];
+                    $qty = array_sum(array_column($sizeItems, 'qty'));
+                    $totalSheets = $mixedLayout['total_sheets'];
+                    $upCount = $mixedLayout['first_sheet_count'];
+                    $orientation = 'Mixed';
+                    $finishedSize = implode(' + ', array_map(
+                        static fn (array $item): string => $item['length'] . ' × ' . $item['width'] . ' cm (' . $item['qty'] . ' pcs)',
+                        $sizeItems
+                    ));
+                    $firstSheetSummary = implode(', ', array_map(
+                        static fn (array $item): string => $item['qty'] . ' pcs ' . $item['length'] . ' × ' . $item['width'] . ' cm',
+                        $mixedLayout['first_sheet_items']
+                    ));
+                    $impositionInfo = 'Layout campuran: ' . $firstSheetSummary . ' / lembar contoh';
 
-                $totalSheets = (int) ceil($qty / $upCount);
-                $finishedSize = $productLength . ' × ' . $productWidth . ' cm';
+                    $largestSize = collect($sizeItems)->sortByDesc(
+                        static fn (array $item): float => (float) $item['length'] * (float) $item['width']
+                    )->first();
+                    $productLength = (float) $largestSize['length'];
+                    $productWidth = (float) $largestSize['width'];
+                } else {
+                    $imposition = A3PlusImposition::calculate(
+                        $productLength,
+                        $productWidth,
+                        $cuttingGapCm,
+                        $sheetPrintableL,
+                        $sheetPrintableW
+                    );
+                    $upCount = $imposition['up_count'];
+                    $orientation = $imposition['orientation'];
+
+                    $totalSheets = (int) ceil($qty / $upCount);
+                    $finishedSize = $productLength . ' × ' . $productWidth . ' cm';
+                    $impositionInfo = $upCount . ' pcs (' . $orientation . ')';
+                    $sizeItems = [];
+                    $mixedLayout = null;
+                    $singlePreview = A3PlusImposition::calculateSinglePreview(
+                        $productLength,
+                        $productWidth,
+                        $qty,
+                        $cuttingGapCm,
+                        $sheetPrintableL,
+                        $sheetPrintableW
+                    );
+                    $firstSheetItems = $singlePreview['first_sheet_items'];
+                    $layoutPreview = $singlePreview['first_sheet_layout'];
+                    $layoutPreviewTruncated = $singlePreview['preview_truncated'];
+                }
             } else {
                 $totalSheets = (int) ($validated['sheet_qty'] ?? 1);
                 $qty = $totalSheets;
@@ -3909,6 +3965,10 @@ class EstimationCT extends Controller
                 $productLength = 48.5;
                 $productWidth = 32.5;
                 $finishedSize = 'Direct Sheet (32.5 × 48.5 cm)';
+                $impositionInfo = 'Direct Sheet';
+                $sizeItems = [];
+                $mixedLayout = null;
+                $firstSheetItems = [];
             }
 
             // 4. DETERMINASI TIER KUANTITI
@@ -4344,12 +4404,17 @@ class EstimationCT extends Controller
                     'color_side' => ($validated['print_color'] === 'fc' ? 'Full Color' : 'Hitam Putih') . ' · ' . ($isDouble ? '2 Sisi' : '1 Sisi'),
                     'production_mode' => $mode === 'layout' ? 'Hitung Layout' : 'Direct Sheet',
                     'finished_size' => $finishedSize,
-                    'imposition_info' => $mode === 'layout' ? ($upCount . ' pcs (' . $orientation . ')') : 'Direct Sheet',
+                    'imposition_info' => $impositionInfo,
                     'cutting_gap_mm' => (int) round($cuttingGapCm * 10),
                     'up_count' => $upCount,
                     'orientation' => $orientation,
                     'qty' => $qty,
                     'total_sheets' => $totalSheets,
+                    'size_items' => $sizeItems,
+                    'first_sheet_items' => $firstSheetItems,
+                    'layout_preview' => $layoutPreview,
+                    'layout_preview_sheets' => $layoutPreviewSheets,
+                    'layout_preview_truncated' => $layoutPreviewTruncated,
                     'quantity_tier' => $tier,
                     'unit_price_sheet' => $printUnitPrice,
                     'print_subtotal' => $printSubtotal,
@@ -4385,6 +4450,11 @@ class EstimationCT extends Controller
                     'estimation_time' => $validated['estimation_time'] ?? 1,
                 ]
             ]);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 422);
         } catch (\Throwable $e) {
             return response()->json([
                 'success' => false,

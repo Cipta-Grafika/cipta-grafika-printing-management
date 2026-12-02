@@ -20,6 +20,191 @@
             width: 100%;
         }
 
+        .a3-size-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+            align-items: end;
+            gap: 12px;
+        }
+
+        .a3-layout-preview-trigger {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            color: var(--t-base);
+            text-align: left;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .a3-layout-preview-trigger:not(:disabled):hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .a3-layout-preview-trigger:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .a3-layout-preview-canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 5px;
+            background: #e2e8f0;
+        }
+
+        .a3-layout-preview-trigger-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 2px 1px;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        .a3-layout-preview-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            margin-top: 12px;
+        }
+
+        .a3-layout-preview-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--t-muted);
+            font-size: 12px;
+        }
+
+        .a3-layout-preview-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .a3-layout-preview-navigation button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .a3-layout-preview-mode-switch {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-bottom: 14px;
+            color: var(--t-muted);
+            font-size: 12px;
+        }
+
+        .a3-layout-preview-mode-options {
+            display: inline-flex;
+            gap: 4px;
+            padding: 3px;
+            background: var(--bg-muted);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        .a3-layout-preview-mode-button {
+            padding: 6px 10px;
+            color: var(--t-muted);
+            background: transparent;
+            border: 0;
+            border-radius: 6px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .a3-layout-preview-mode-button[aria-pressed="true"] {
+            color: var(--primary);
+            background: var(--bg-card);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+        }
+
+        .a3-layout-preview-vertical-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .a3-layout-preview-sheet {
+            padding: 12px;
+            background: var(--bg-muted);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .a3-layout-preview-sheet-title {
+            margin-bottom: 8px;
+            color: var(--t-base);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .a3-layout-preview-sheet-image {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            aspect-ratio: 3 / 2;
+            overflow: hidden;
+            background: #e2e8f0;
+            border-radius: 7px;
+        }
+
+        .a3-layout-preview-sheet-image canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .a3-layout-preview-sheet-count {
+            margin-top: 8px;
+            color: var(--t-muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .a3-layout-preview-load-more {
+            min-height: 1px;
+        }
+
+        @media (max-width: 640px) {
+            .a3-size-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .a3-layout-preview-navigation {
+                gap: 5px;
+            }
+
+            .a3-layout-preview-navigation button {
+                padding: 7px 8px;
+                font-size: 11px;
+            }
+
+            .a3-layout-preview-mode-switch {
+                justify-content: space-between;
+                gap: 6px;
+            }
+
+            .a3-layout-preview-mode-button {
+                padding: 6px 8px;
+                font-size: 11px;
+            }
+        }
+
         /* =========================================================
            MODULAR FORM CARDS STYLING (UX IMPROVEMENT)
         ========================================================== */
@@ -2577,76 +2762,70 @@
 
                                 {{-- CONTAINER MODE HITUNG LAYOUT (DEFAULT) --}}
                                 <div id="layoutFieldsContainer">
-                                    <div class="form-grid">
-                                        {{-- Panjang Jadi --}}
-                                        <div class="field" style="margin-bottom: 20px;">
-                                            <label class="field-label" for="length">
-                                                Panjang Jadi (cm)
-                                                <span class="req">*</span>
-                                            </label>
-                                            <div class="input-suffix">
-                                                <input id="length" name="length" class="input" type="number"
-                                                    min="0.1" step="0.1" inputmode="decimal"
-                                                    placeholder="Contoh: 9" value="{{ old('length') }}">
+                                    <div id="layoutSizeRows">
+                                        <div class="a3-size-row" data-size-row data-primary-size-row>
+                                            <div class="field" style="margin-bottom: 12px;">
+                                                <label class="field-label" for="length">Panjang Jadi (cm) <span class="req">*</span></label>
+                                                <div class="input-suffix">
+                                                    <input id="length" name="length" class="input" type="number"
+                                                        min="0.1" step="0.1" inputmode="decimal" placeholder="Contoh: 9"
+                                                        value="{{ old('length') }}" data-size-length>
+                                                </div>
                                             </div>
-                                            <small class="field-help">Ukuran panjang potongan produk jadi.</small>
-                                        </div>
-
-                                        {{-- Lebar Jadi --}}
-                                        <div class="field" style="margin-bottom: 20px;">
-                                            <label class="field-label" for="width">
-                                                Lebar Jadi (cm)
-                                                <span class="req">*</span>
-                                            </label>
-                                            <div class="input-suffix">
-                                                <input id="width" name="width" class="input" type="number"
-                                                    min="0.1" step="0.1" inputmode="decimal"
-                                                    placeholder="Contoh: 5.5" value="{{ old('width') }}">
+                                            <div class="field" style="margin-bottom: 12px;">
+                                                <label class="field-label" for="width">Lebar Jadi (cm) <span class="req">*</span></label>
+                                                <div class="input-suffix">
+                                                    <input id="width" name="width" class="input" type="number"
+                                                        min="0.1" step="0.1" inputmode="decimal" placeholder="Contoh: 5.5"
+                                                        value="{{ old('width') }}" data-size-width>
+                                                </div>
                                             </div>
-                                            <small class="field-help">Ukuran lebar potongan produk jadi.</small>
+                                            <div class="field" style="margin-bottom: 12px;">
+                                                <label class="field-label" for="qty">Jumlah Produk Jadi (pcs) <span class="req">*</span></label>
+                                                <div class="input-suffix">
+                                                    <input id="qty" name="qty" class="input" type="number"
+                                                        min="1" step="1" inputmode="numeric" placeholder="Contoh: 500"
+                                                        value="{{ old('qty') }}" data-size-qty>
+                                                </div>
+                                            </div>
+                                            <div></div>
                                         </div>
                                     </div>
 
-                                    <div class="form-grid">
-                                        {{-- Jumlah Produk Jadi (pcs) --}}
-                                        <div class="field" style="margin-bottom: 20px;">
-                                            <label class="field-label" for="qty">
-                                                Jumlah Produk Jadi (pcs)
-                                                <span class="req">*</span>
-                                            </label>
-                                            <div class="input-suffix">
-                                                <input id="qty" name="qty" class="input" type="number"
-                                                    min="1" step="1" inputmode="numeric"
-                                                    placeholder="Contoh: 500" value="{{ old('qty') }}">
-                                            </div>
-                                            <small class="field-help">Total kuantiti pcs produk jadi yang diinginkan
-                                                pelanggan.</small>
-                                        </div>
+                                    <button type="button" id="btnAddA3SizeRow" class="btn"
+                                        style="margin: 0 0 16px; padding: 8px 12px; display: inline-flex; align-items: center; gap: 7px; color: var(--primary); background: rgba(59,130,246,.08); border: 1px dashed rgba(59,130,246,.45);">
+                                        <i class="bi bi-plus-circle"></i> Tambah Ukuran
+                                    </button>
 
-                                        {{-- Info Card Imposisi Realtime --}}
+                                    <div class="form-grid">
                                         <div class="field" style="margin-bottom: 20px;">
-                                            <label class="field-label">
-                                                Hasil Imposisi Lembar
-                                            </label>
+                                            <label class="field-label">Preview Layout</label>
+                                            <button type="button" id="btnOpenA3LayoutPreview"
+                                                class="a3-layout-preview-trigger" disabled
+                                                aria-haspopup="dialog" aria-controls="modalA3LayoutPreview">
+                                                <canvas id="a3LayoutPreviewThumbnail" class="a3-layout-preview-canvas"
+                                                    width="1200" height="800" aria-hidden="true"></canvas>
+                                                <span class="a3-layout-preview-trigger-label">
+                                                    <span id="a3LayoutPreviewTriggerLabel">Lengkapi ukuran untuk melihat preview</span>
+                                                    <i class="bi bi-arrows-angle-expand" aria-hidden="true"></i>
+                                                </span>
+                                            </button>
+                                            <small class="field-help" id="a3LayoutPreviewHint">Preview contoh susunan pada lembar pertama akan tampil setelah kalkulasi selesai.</small>
+                                        </div>
+                                        <div class="field" style="margin-bottom: 20px;">
+                                            <label class="field-label">Hasil Imposisi Lembar</label>
                                             <div class="estimation-info"
                                                 style="border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; background: rgba(0,0,0,0.02);">
-                                                <div
-                                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                                                    <span style="font-size: 12px; color: var(--text-muted, #64748b);">Muat
-                                                        per Lembar:</span>
+                                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                                    <span style="font-size: 12px; color: var(--text-muted, #64748b);">Muat per Lembar:</span>
                                                     <strong id="layoutUpCount" style="font-size: 14px;">—</strong>
                                                 </div>
-                                                <div
-                                                    style="display: flex; justify-content: space-between; align-items: center;">
-                                                    <span
-                                                        style="font-size: 12px; color: var(--text-muted, #64748b);">Kebutuhan
-                                                        Lembar A3+:</span>
-                                                    <strong id="layoutTotalSheets"
-                                                        style="font-size: 14px; color: var(--primary, #1e3a8a);">—</strong>
+                                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                                    <span style="font-size: 12px; color: var(--text-muted, #64748b);">Kebutuhan Lembar A3+:</span>
+                                                    <strong id="layoutTotalSheets" style="font-size: 14px; color: var(--primary, #1e3a8a);">—</strong>
                                                 </div>
                                             </div>
-                                            <small class="field-help" id="impositionNotes">Dihitung otomatis berdasarkan
-                                                ukuran lembar A3+ (31.5 × 47.5 cm area cetak).</small>
+                                            <small class="field-help" id="impositionNotes">Dihitung otomatis berdasarkan ukuran lembar A3+ (31.5 × 47.5 cm area cetak).</small>
                                         </div>
                                     </div>
                                 </div>
@@ -3862,6 +4041,62 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="modalA3LayoutPreview" aria-hidden="true">
+        <div class="modal modal-content-custom" style="max-width: 920px;"
+            role="dialog" aria-modal="true" aria-labelledby="a3LayoutPreviewTitle">
+            <div class="modal-head-custom">
+                <div>
+                    <span class="eyebrow" style="color: var(--primary); font-weight: 700;">PRATINJAU PRODUKSI</span>
+                    <h3 class="modal-title-custom" id="a3LayoutPreviewTitle">Layout Lembar A3+</h3>
+                </div>
+                <button type="button" class="modal-close-btn" data-close-a3-layout-preview aria-label="Tutup preview layout">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div id="a3LayoutPreviewContent" style="padding: 20px; overflow-y: auto;">
+                <div id="a3LayoutPreviewModeSwitch" class="a3-layout-preview-mode-switch">
+                    <span>Tampilan preview</span>
+                    <div class="a3-layout-preview-mode-options" role="group" aria-label="Pilih tampilan preview layout">
+                        <button type="button" class="a3-layout-preview-mode-button" data-a3-preview-mode="slider"
+                            aria-pressed="true">Slider</button>
+                        <button type="button" class="a3-layout-preview-mode-button" data-a3-preview-mode="vertical"
+                            aria-pressed="false">Vertikal</button>
+                    </div>
+                </div>
+                <div id="a3LayoutPreviewSummary" style="font-size: 13px; font-weight: 600; margin-bottom: 12px;" aria-live="polite">
+                    Belum ada hasil layout.
+                </div>
+                <div id="a3LayoutPreviewSlider">
+                    <div id="a3LayoutPreviewNavigation" class="a3-layout-preview-navigation" style="display: none;"
+                    aria-label="Navigasi lembar layout">
+                        <button type="button" class="btn btn-secondary-custom" id="btnA3LayoutPreviewPrev" disabled>
+                            <i class="bi bi-chevron-left" aria-hidden="true"></i> Sebelumnya
+                        </button>
+                        <span id="a3LayoutPreviewPageLabel" aria-live="polite">Lembar 1 dari 1</span>
+                        <button type="button" class="btn btn-secondary-custom" id="btnA3LayoutPreviewNext" disabled>
+                            Berikutnya <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div style="padding: 12px; background: #e2e8f0; border: 1px solid var(--border); border-radius: 10px;">
+                        <canvas id="a3LayoutPreviewLarge" class="a3-layout-preview-canvas"
+                            width="1200" height="800" aria-label="Gambar susunan potongan pada lembar A3+"></canvas>
+                    </div>
+                    <div id="a3LayoutPreviewLegend" class="a3-layout-preview-legend" aria-label="Legenda ukuran produk"></div>
+                </div>
+                <div id="a3LayoutPreviewVertical" style="display: none;" aria-label="Semua preview layout secara vertikal">
+                    <div id="a3LayoutPreviewVerticalList" class="a3-layout-preview-vertical-list"></div>
+                    <div id="a3LayoutPreviewLoadMore" class="a3-layout-preview-load-more" aria-hidden="true"></div>
+                </div>
+                <small class="field-help" id="a3LayoutPreviewFootnote">
+                    Area cetak efektif 47,5 × 31,5 cm. Gambar menunjukkan susunan contoh pada lembar pertama.
+                </small>
+            </div>
+            <div class="modal-foot-custom">
+                <button type="button" class="btn btn-secondary-custom" data-close-a3-layout-preview>Tutup</button>
+            </div>
+        </div>
+    </div>
+
     {{-- =========================================================
         MODAL 3: KONFIRMASI PENGIRIMAN KE CETAKIA (DEV MODE)
     ========================================================== --}}
@@ -4042,12 +4277,122 @@
             const widthInput = document.getElementById('width');
             const qtyInput = document.getElementById('qty');
             const sheetQtyInput = document.getElementById('sheet_qty');
+            const layoutSizeRows = document.getElementById('layoutSizeRows');
+            const addA3SizeRowButton = document.getElementById('btnAddA3SizeRow');
+            let isDisplayCategory = false;
 
             const layoutUpCountEl = document.getElementById('layoutUpCount');
             const layoutTotalSheetsEl = document.getElementById('layoutTotalSheets');
+            const layoutPreviewTrigger = document.getElementById('btnOpenA3LayoutPreview');
+            const layoutPreviewThumbnail = document.getElementById('a3LayoutPreviewThumbnail');
+            const layoutPreviewModal = document.getElementById('modalA3LayoutPreview');
+            const layoutPreviewLarge = document.getElementById('a3LayoutPreviewLarge');
+            const layoutPreviewNavigation = document.getElementById('a3LayoutPreviewNavigation');
+            const layoutPreviewPageLabel = document.getElementById('a3LayoutPreviewPageLabel');
+            const layoutPreviewPreviousButton = document.getElementById('btnA3LayoutPreviewPrev');
+            const layoutPreviewNextButton = document.getElementById('btnA3LayoutPreviewNext');
+            const layoutPreviewModeSwitch = document.getElementById('a3LayoutPreviewModeSwitch');
+            const layoutPreviewModeButtons = document.querySelectorAll('[data-a3-preview-mode]');
+            const layoutPreviewSlider = document.getElementById('a3LayoutPreviewSlider');
+            const layoutPreviewVertical = document.getElementById('a3LayoutPreviewVertical');
+            const layoutPreviewContent = document.getElementById('a3LayoutPreviewContent');
+            const layoutPreviewVerticalList = document.getElementById('a3LayoutPreviewVerticalList');
+            const layoutPreviewLoadMore = document.getElementById('a3LayoutPreviewLoadMore');
+            const layoutPreviewCloseButtons = document.querySelectorAll('[data-close-a3-layout-preview]');
+            let a3LayoutPreviewVersion = 0;
+            let activeA3LayoutPreviewData = null;
+            let activeA3LayoutPreviewPage = 0;
+            let a3LayoutPreviewMode = 'slider';
+            let verticalPreviewLoadedCount = 0;
+            let verticalPreviewScrollHandler = null;
+            let verticalPreviewObserver = null;
+            const verticalPreviewBatchSize = 12;
 
             const cuttingSelect = $('#cutting_type');
             const potongOverrideWrap = document.getElementById('potongOverrideContainer');
+
+            function getLayoutSizeRows() {
+                return Array.from(layoutSizeRows.querySelectorAll('[data-size-row]')).map(function(row) {
+                    return {
+                        row,
+                        lengthInput: row.querySelector('[data-size-length]'),
+                        widthInput: row.querySelector('[data-size-width]'),
+                        qtyInput: row.querySelector('[data-size-qty]')
+                    };
+                });
+            }
+
+            function updateSizeRowControls() {
+                const isLayoutActive = !isDisplayCategory && modeSelect.val() === 'layout';
+                const rows = getLayoutSizeRows();
+
+                rows.forEach(function(sizeRow, index) {
+                    sizeRow.lengthInput.required = isLayoutActive;
+                    sizeRow.widthInput.required = isLayoutActive;
+                    sizeRow.qtyInput.required = isLayoutActive;
+
+                    const removeButton = sizeRow.row.querySelector('.btn-remove-a3-size-row');
+                    if (removeButton) {
+                        removeButton.hidden = index === 0;
+                    }
+                });
+
+                addA3SizeRowButton.style.display = isLayoutActive ? 'inline-flex' : 'none';
+            }
+
+            function addLayoutSizeRow() {
+                const row = document.createElement('div');
+                row.className = 'a3-size-row';
+                row.setAttribute('data-size-row', '');
+                row.innerHTML = `
+                    <div class="field" style="margin-bottom: 12px;">
+                        <label class="field-label">Panjang Jadi (cm) <span class="req">*</span></label>
+                        <div class="input-suffix">
+                            <input class="input" type="number" min="0.1" step="0.1" inputmode="decimal"
+                                placeholder="Contoh: 9" data-size-length required>
+                        </div>
+                    </div>
+                    <div class="field" style="margin-bottom: 12px;">
+                        <label class="field-label">Lebar Jadi (cm) <span class="req">*</span></label>
+                        <div class="input-suffix">
+                            <input class="input" type="number" min="0.1" step="0.1" inputmode="decimal"
+                                placeholder="Contoh: 5.5" data-size-width required>
+                        </div>
+                    </div>
+                    <div class="field" style="margin-bottom: 12px;">
+                        <label class="field-label">Jumlah Produk Jadi (pcs) <span class="req">*</span></label>
+                        <div class="input-suffix">
+                            <input class="input" type="number" min="1" step="1" inputmode="numeric"
+                                placeholder="Contoh: 500" data-size-qty required>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-remove-a3-size-row"
+                        style="margin-bottom: 12px; padding: 8px 10px; color: #dc2626;" aria-label="Hapus ukuran">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                `;
+                layoutSizeRows.appendChild(row);
+                updateSizeRowControls();
+                updateImpositionCalculation();
+                triggerRealtimeCalculation();
+            }
+
+            layoutSizeRows.addEventListener('input', function(event) {
+                if (event.target.matches('[data-size-length], [data-size-width], [data-size-qty], #length, #width, #qty')) {
+                    updateImpositionCalculation();
+                    triggerRealtimeCalculation();
+                }
+            });
+            layoutSizeRows.addEventListener('click', function(event) {
+                const removeButton = event.target.closest('.btn-remove-a3-size-row');
+                if (!removeButton) return;
+
+                removeButton.closest('[data-size-row]').remove();
+                updateSizeRowControls();
+                updateImpositionCalculation();
+                triggerRealtimeCalculation();
+            });
+            addA3SizeRowButton.addEventListener('click', addLayoutSizeRow);
 
             // Diskon
             const discountRadios = document.querySelectorAll('input[name="discount_type"]');
@@ -4077,9 +4422,6 @@
                 if (val === 'layout') {
                     layoutFields.style.display = 'block';
                     directFields.style.display = 'none';
-                    lengthInput.setAttribute('required', 'required');
-                    widthInput.setAttribute('required', 'required');
-                    qtyInput.setAttribute('required', 'required');
                     sheetQtyInput.removeAttribute('required');
                     if (potongHelp) {
                         potongHelp.textContent =
@@ -4088,15 +4430,14 @@
                 } else {
                     layoutFields.style.display = 'none';
                     directFields.style.display = 'block';
-                    lengthInput.removeAttribute('required');
-                    widthInput.removeAttribute('required');
-                    qtyInput.removeAttribute('required');
                     sheetQtyInput.setAttribute('required', 'required');
                     if (potongHelp) {
                         potongHelp.textContent =
                             'Pada mode cetak langsung, silakan tentukan kategori ukuran potong secara spesifik (A3, A4, A5, atau ≤ A6).';
                     }
                 }
+                updateSizeRowControls();
+                updateImpositionCalculation();
             });
 
             /* =====================================================
@@ -4150,9 +4491,7 @@
             }
 
             function updateImpositionCalculation() {
-                const l = parseFloat(lengthInput.value) || 0;
-                const w = parseFloat(widthInput.value) || 0;
-                const qty = parseInt(qtyInput.value) || 0;
+                const sizeRows = getLayoutSizeRows();
                 const gapInfo = getSelectedCuttingGapInfo();
 
                 if (impositionNotesEl) {
@@ -4160,6 +4499,21 @@
                         ? `Dihitung otomatis berdasarkan area cetak A3+ (31.5 × 47.5 cm) + jarak antar pcs ${gapInfo.gapMm} mm (${gapInfo.label}).`
                         : 'Dihitung otomatis berdasarkan ukuran lembar A3+ (31.5 × 47.5 cm area cetak).';
                 }
+
+                if (sizeRows.length > 1) {
+                    const allSizesComplete = sizeRows.every(function(sizeRow) {
+                        return Number(sizeRow.lengthInput.value) > 0
+                            && Number(sizeRow.widthInput.value) > 0
+                            && Number(sizeRow.qtyInput.value) > 0;
+                    });
+                    layoutUpCountEl.textContent = allSizesComplete ? 'Layout gabungan' : 'Lengkapi semua ukuran';
+                    layoutTotalSheetsEl.textContent = '—';
+                    return;
+                }
+
+                const l = parseFloat(lengthInput.value) || 0;
+                const w = parseFloat(widthInput.value) || 0;
+                const qty = parseInt(qtyInput.value) || 0;
 
                 if (l > 0 && w > 0) {
                     const upNormal = fitAxisWithGap(SHEET_PRINTABLE_L, l, gapInfo.gapCm) * fitAxisWithGap(SHEET_PRINTABLE_W, w, gapInfo.gapCm);
@@ -4184,10 +4538,6 @@
                     layoutTotalSheetsEl.textContent = '—';
                 }
             }
-
-            lengthInput.addEventListener('input', updateImpositionCalculation);
-            widthInput.addEventListener('input', updateImpositionCalculation);
-            qtyInput.addEventListener('input', updateImpositionCalculation);
 
             /* =====================================================
                5. CUTTING TYPE TOGGLE
@@ -4228,6 +4578,7 @@
             const getMaterialsUrl = "{{ route('admin_get_materials_a3plus') }}";
 
             function toggleDisplayMode(isDisplay) {
+                isDisplayCategory = Boolean(isDisplay);
                 const materialLabel = document.getElementById('materialLabelText');
                 const productionModeWrapper = document.getElementById('productionModeWrapper');
                 const printColorField = document.getElementById('printColorField');
@@ -4261,6 +4612,8 @@
 
                     modeSelect.trigger('change');
                 }
+
+                updateSizeRowControls();
             }
 
             async function loadMaterials() {
@@ -4784,6 +5137,395 @@
                     .replace(/'/g, '&#39;');
             }
 
+            const a3LayoutPreviewColors = ['#2563eb', '#f97316', '#10b981', '#a855f7', '#e11d48', '#0891b2'];
+
+            function drawA3LayoutCanvas(canvas, placements) {
+                if (!canvas) return false;
+
+                const context = canvas.getContext('2d');
+                const canvasWidth = canvas.width;
+                const canvasHeight = canvas.height;
+                const sheetLength = 48.5;
+                const sheetWidth = 32.5;
+                const printableLength = 47.5;
+                const printableWidth = 31.5;
+                const padding = Math.min(canvasWidth, canvasHeight) * 0.06;
+                const scale = Math.min(
+                    (canvasWidth - padding * 2) / sheetLength,
+                    (canvasHeight - padding * 2) / sheetWidth
+                );
+                const renderedSheetLength = sheetLength * scale;
+                const renderedSheetWidth = sheetWidth * scale;
+                const sheetX = (canvasWidth - renderedSheetLength) / 2;
+                const sheetY = (canvasHeight - renderedSheetWidth) / 2;
+                const printX = sheetX + ((sheetLength - printableLength) / 2) * scale;
+                const printY = sheetY + ((sheetWidth - printableWidth) / 2) * scale;
+
+                context.clearRect(0, 0, canvasWidth, canvasHeight);
+                context.fillStyle = '#e2e8f0';
+                context.fillRect(0, 0, canvasWidth, canvasHeight);
+                context.fillStyle = '#ffffff';
+                context.fillRect(sheetX, sheetY, renderedSheetLength, renderedSheetWidth);
+                context.strokeStyle = '#64748b';
+                context.lineWidth = Math.max(1, canvasWidth / 900);
+                context.strokeRect(sheetX, sheetY, renderedSheetLength, renderedSheetWidth);
+                context.setLineDash([canvasWidth / 150, canvasWidth / 120]);
+                context.strokeStyle = '#94a3b8';
+                context.strokeRect(printX, printY, printableLength * scale, printableWidth * scale);
+                context.setLineDash([]);
+
+                if (!Array.isArray(placements) || placements.length === 0) return false;
+
+                for (const placement of placements) {
+                    const x = Number(placement.x);
+                    const y = Number(placement.y);
+                    const length = Number(placement.length);
+                    const width = Number(placement.width);
+                    const index = Number(placement.index);
+                    if (![x, y, length, width, index].every(Number.isFinite)
+                        || x < 0 || y < 0 || length <= 0 || width <= 0
+                        || x + length > printableLength + 0.01
+                        || y + width > printableWidth + 0.01
+                        || index < 0) {
+                        return false;
+                    }
+
+                    const boxX = printX + x * scale;
+                    const boxY = printY + y * scale;
+                    const boxWidth = length * scale;
+                    const boxHeight = width * scale;
+                    context.fillStyle = a3LayoutPreviewColors[index % a3LayoutPreviewColors.length];
+                    context.globalAlpha = 0.78;
+                    context.fillRect(boxX, boxY, boxWidth, boxHeight);
+                    context.globalAlpha = 1;
+                    context.strokeStyle = '#ffffff';
+                    context.lineWidth = Math.max(1, canvasWidth / 1000);
+                    context.strokeRect(boxX, boxY, boxWidth, boxHeight);
+
+                    if (boxWidth > canvasWidth * 0.045 && boxHeight > canvasHeight * 0.07) {
+                        context.fillStyle = '#ffffff';
+                        context.font = `600 ${Math.max(11, canvasWidth / 48)}px sans-serif`;
+                        context.textAlign = 'center';
+                        context.textBaseline = 'middle';
+                        context.fillText(String(index + 1), boxX + boxWidth / 2, boxY + boxHeight / 2);
+                    }
+                }
+
+                return true;
+            }
+
+            function getA3LayoutPreviewPageCount(resultData) {
+                if (!resultData || !Array.isArray(resultData.layout_preview_sheets) || resultData.layout_preview_sheets.length === 0) {
+                    return 1;
+                }
+
+                return resultData.layout_preview_sheets.reduce(function(total, sheet) {
+                    return total + Math.max(1, Number(sheet.repeat_count) || 1);
+                }, 0);
+            }
+
+            function getA3LayoutPreviewPage(resultData, pageIndex) {
+                const sheetPatterns = resultData && Array.isArray(resultData.layout_preview_sheets)
+                    ? resultData.layout_preview_sheets
+                    : [];
+                if (sheetPatterns.length > 0) {
+                    let remainingPageIndex = pageIndex;
+                    for (const sheet of sheetPatterns) {
+                        const repeatCount = Math.max(1, Number(sheet.repeat_count) || 1);
+                        if (remainingPageIndex < repeatCount) return sheet;
+                        remainingPageIndex -= repeatCount;
+                    }
+                    return null;
+                }
+
+                return resultData ? {
+                    items: resultData.first_sheet_items || [],
+                    layout: resultData.layout_preview || [],
+                    preview_truncated: Boolean(resultData.layout_preview_truncated)
+                } : null;
+            }
+
+            function getA3LayoutPreviewItemCount(items) {
+                return Array.isArray(items) ? items.reduce(function(total, item) {
+                    return total + (Number(item.qty) || 0);
+                }, 0) : 0;
+            }
+
+            function createA3LayoutPreviewLegend(items) {
+                const legend = document.createElement('div');
+                legend.className = 'a3-layout-preview-legend';
+                legend.setAttribute('aria-label', 'Legenda ukuran produk');
+
+                if (Array.isArray(items)) {
+                    items.forEach(function(item) {
+                        const legendItem = document.createElement('span');
+                        legendItem.className = 'a3-layout-preview-legend-item';
+                        const color = a3LayoutPreviewColors[Number(item.index) % a3LayoutPreviewColors.length];
+                        const swatch = document.createElement('span');
+                        swatch.setAttribute('aria-hidden', 'true');
+                        swatch.style.cssText = `width: 12px; height: 12px; border-radius: 3px; background: ${color};`;
+                        const label = document.createElement('span');
+                        label.textContent = `Ukuran ${Number(item.index) + 1}: ${Number(item.length).toLocaleString('id-ID')} × ${Number(item.width).toLocaleString('id-ID')} cm · ${Number(item.qty).toLocaleString('id-ID')} pcs`;
+                        legendItem.append(swatch, label);
+                        legend.appendChild(legendItem);
+                    });
+                }
+
+                return legend;
+            }
+
+            function clearA3VerticalPreview() {
+                if (verticalPreviewScrollHandler) {
+                    layoutPreviewContent.removeEventListener('scroll', verticalPreviewScrollHandler);
+                    verticalPreviewScrollHandler = null;
+                }
+                if (verticalPreviewObserver) {
+                    verticalPreviewObserver.disconnect();
+                    verticalPreviewObserver = null;
+                }
+                layoutPreviewVerticalList.innerHTML = '';
+                verticalPreviewLoadedCount = 0;
+            }
+
+            function createA3VerticalPreviewSheet(pageIndex) {
+                const resultData = activeA3LayoutPreviewData;
+                const page = getA3LayoutPreviewPage(resultData, pageIndex);
+                if (!page) return null;
+
+                const sheet = document.createElement('article');
+                sheet.className = 'a3-layout-preview-sheet';
+                sheet.dataset.pageIndex = String(pageIndex);
+
+                const title = document.createElement('div');
+                title.className = 'a3-layout-preview-sheet-title';
+                title.textContent = `Lembar ${pageIndex + 1} dari ${getA3LayoutPreviewPageCount(resultData)}`;
+
+                const image = document.createElement('div');
+                image.className = 'a3-layout-preview-sheet-image';
+                image.dataset.pageIndex = String(pageIndex);
+                image.setAttribute('role', 'img');
+                image.setAttribute('aria-label', `Preview susunan lembar ${pageIndex + 1}`);
+
+                const count = document.createElement('div');
+                count.className = 'a3-layout-preview-sheet-count';
+                count.textContent = `${getA3LayoutPreviewItemCount(page.items).toLocaleString('id-ID')} pcs pada lembar ini`;
+
+                sheet.append(title, image, count, createA3LayoutPreviewLegend(page.items));
+
+                return sheet;
+            }
+
+            function loadNextA3VerticalPreviewBatch() {
+                const pageCount = getA3LayoutPreviewPageCount(activeA3LayoutPreviewData);
+                const batchEnd = Math.min(verticalPreviewLoadedCount + verticalPreviewBatchSize, pageCount);
+
+                while (verticalPreviewLoadedCount < batchEnd) {
+                    const sheet = createA3VerticalPreviewSheet(verticalPreviewLoadedCount);
+                    if (sheet) {
+                        layoutPreviewVerticalList.appendChild(sheet);
+                        const image = sheet.querySelector('.a3-layout-preview-sheet-image');
+                        if (verticalPreviewObserver) verticalPreviewObserver.observe(image);
+                    }
+                    verticalPreviewLoadedCount += 1;
+                }
+            }
+
+            function prepareA3VerticalPreview() {
+                clearA3VerticalPreview();
+                if (!activeA3LayoutPreviewData) return;
+
+                if ('IntersectionObserver' in window) {
+                    verticalPreviewObserver = new IntersectionObserver(function(entries) {
+                        entries.forEach(function(entry) {
+                            const image = entry.target;
+                            const pageIndex = Number(image.dataset.pageIndex);
+                            const existingCanvas = image.querySelector('canvas');
+                            if (entry.isIntersecting) {
+                                if (existingCanvas) return;
+                                const page = getA3LayoutPreviewPage(activeA3LayoutPreviewData, pageIndex);
+                                if (!page) return;
+                                const canvas = document.createElement('canvas');
+                                canvas.width = 900;
+                                canvas.height = 600;
+                                canvas.setAttribute('aria-hidden', 'true');
+                                if (drawA3LayoutCanvas(canvas, page.layout)) image.appendChild(canvas);
+                            } else if (existingCanvas) {
+                                existingCanvas.remove();
+                            }
+                        });
+                    }, {
+                        root: layoutPreviewContent,
+                        rootMargin: '500px 0px'
+                    });
+                }
+
+                loadNextA3VerticalPreviewBatch();
+                verticalPreviewScrollHandler = function() {
+                    const nearBottom = layoutPreviewContent.scrollTop + layoutPreviewContent.clientHeight
+                        >= layoutPreviewContent.scrollHeight - 500;
+                    if (nearBottom && verticalPreviewLoadedCount < getA3LayoutPreviewPageCount(activeA3LayoutPreviewData)) {
+                        loadNextA3VerticalPreviewBatch();
+                    }
+                };
+                layoutPreviewContent.addEventListener('scroll', verticalPreviewScrollHandler, { passive: true });
+
+                if (layoutPreviewContent.scrollHeight <= layoutPreviewContent.clientHeight + 20) {
+                    verticalPreviewScrollHandler();
+                }
+            }
+
+            function setA3LayoutPreviewMode(mode) {
+                a3LayoutPreviewMode = mode === 'vertical' ? 'vertical' : 'slider';
+                layoutPreviewModeButtons.forEach(function(button) {
+                    button.setAttribute('aria-pressed', String(button.dataset.a3PreviewMode === a3LayoutPreviewMode));
+                });
+
+                const isVertical = a3LayoutPreviewMode === 'vertical';
+                layoutPreviewSlider.style.display = isVertical ? 'none' : 'block';
+                layoutPreviewVertical.style.display = isVertical ? 'block' : 'none';
+                if (isVertical) {
+                    layoutPreviewContent.scrollTop = 0;
+                    prepareA3VerticalPreview();
+                    renderA3LayoutPreviewPage();
+                } else {
+                    clearA3VerticalPreview();
+                    renderA3LayoutPreviewPage();
+                }
+            }
+
+            function renderA3LayoutPreviewPage() {
+                const resultData = activeA3LayoutPreviewData;
+                const pageCount = getA3LayoutPreviewPageCount(resultData);
+                const pageNumber = activeA3LayoutPreviewPage + 1;
+                if (a3LayoutPreviewMode === 'vertical') {
+                    layoutPreviewNavigation.style.display = 'none';
+                    const firstPage = getA3LayoutPreviewPage(resultData, 0);
+                    const gapMm = Number(resultData && resultData.cutting_gap_mm || 0);
+                    const note = firstPage && firstPage.preview_truncated
+                        ? `Preview lembar dibatasi maksimal 500 potongan; jumlah produksi tetap menggunakan seluruh kuantitas. Celah cutting: ${gapMm} mm.`
+                        : `Area cetak efektif 47,5 × 31,5 cm · Celah cutting: ${gapMm} mm · Semua lembar dapat ditelusuri dengan scroll.`;
+                    setTxt('a3LayoutPreviewFootnote', note);
+                    setTxt(
+                        'a3LayoutPreviewSummary',
+                        resultData
+                            ? `Menampilkan preview ${pageCount.toLocaleString('id-ID')} lembar secara vertikal · Total kebutuhan ${Number(resultData.total_sheets || 0).toLocaleString('id-ID')} lembar A3+.`
+                            : 'Belum ada hasil layout.'
+                    );
+                    return;
+                }
+                const page = getA3LayoutPreviewPage(resultData, activeA3LayoutPreviewPage);
+                const pageIsValid = Boolean(page && drawA3LayoutCanvas(layoutPreviewLarge, page.layout));
+                if (!pageIsValid) drawA3LayoutCanvas(layoutPreviewLarge, []);
+
+                layoutPreviewNavigation.style.display = pageCount > 1 && a3LayoutPreviewMode === 'slider' ? 'flex' : 'none';
+                layoutPreviewPageLabel.textContent = `Lembar ${pageNumber} dari ${pageCount}`;
+                layoutPreviewPreviousButton.disabled = activeA3LayoutPreviewPage <= 0;
+                layoutPreviewNextButton.disabled = activeA3LayoutPreviewPage >= pageCount - 1;
+
+                setTxt(
+                    'a3LayoutPreviewSummary',
+                    pageIsValid
+                        ? `Susunan lembar ${pageNumber}: ${getA3LayoutPreviewItemCount(page.items).toLocaleString('id-ID')} pcs · Total kebutuhan ${Number(resultData.total_sheets || 0).toLocaleString('id-ID')} lembar A3+.`
+                        : (resultData ? 'Preview layout pada lembar ini tidak valid.' : 'Belum ada hasil layout.')
+                );
+
+                const legend = document.getElementById('a3LayoutPreviewLegend');
+                const nextLegend = createA3LayoutPreviewLegend(pageIsValid ? page.items : []);
+                nextLegend.id = 'a3LayoutPreviewLegend';
+                legend.replaceWith(nextLegend);
+
+                const gapMm = Number(resultData && resultData.cutting_gap_mm || 0);
+                const note = page && page.preview_truncated
+                    ? `Preview lembar ini dibatasi maksimal 500 potongan; jumlah produksi tetap menggunakan seluruh kuantitas. Celah cutting: ${gapMm} mm.`
+                    : `Area cetak efektif 47,5 × 31,5 cm · Celah cutting: ${gapMm} mm · Gambar menunjukkan susunan pada lembar yang dipilih.`;
+                setTxt('a3LayoutPreviewFootnote', note);
+            }
+
+            function renderA3LayoutPreview(resultData) {
+                clearA3VerticalPreview();
+                const previewItems = resultData && Array.isArray(resultData.layout_preview)
+                    ? resultData.layout_preview
+                    : [];
+                const hasPreview = previewItems.length > 0;
+                activeA3LayoutPreviewData = hasPreview ? resultData : null;
+                activeA3LayoutPreviewPage = 0;
+
+                const firstPage = getA3LayoutPreviewPage(activeA3LayoutPreviewData, 0);
+                const firstPageIsValid = Boolean(firstPage && drawA3LayoutCanvas(layoutPreviewThumbnail, firstPage.layout));
+                if (!firstPageIsValid) drawA3LayoutCanvas(layoutPreviewThumbnail, []);
+
+                const firstSheetCount = firstPageIsValid
+                    ? getA3LayoutPreviewItemCount(firstPage.items)
+                    : 0;
+                layoutPreviewModeSwitch.style.display = firstPageIsValid ? 'flex' : 'none';
+                layoutPreviewTrigger.disabled = !firstPageIsValid;
+                setTxt(
+                    'a3LayoutPreviewTriggerLabel',
+                    firstPageIsValid
+                        ? `${firstSheetCount.toLocaleString('id-ID')} pcs · ${Number(resultData.total_sheets || 0).toLocaleString('id-ID')} lembar`
+                        : (hasPreview ? 'Preview layout tidak valid' : 'Lengkapi ukuran untuk melihat preview')
+                );
+                setTxt(
+                    'a3LayoutPreviewHint',
+                    firstPageIsValid
+                        ? 'Klik gambar untuk melihat susunan lembar lebih jelas.'
+                        : 'Preview contoh susunan pada lembar pertama akan tampil setelah kalkulasi selesai.'
+                );
+                renderA3LayoutPreviewPage();
+                if (firstPageIsValid && a3LayoutPreviewMode === 'vertical' && layoutPreviewModal.classList.contains('is-open')) {
+                    prepareA3VerticalPreview();
+                    renderA3LayoutPreviewPage();
+                }
+            }
+
+            layoutPreviewModeButtons.forEach(function(button) {
+                button.addEventListener('click', function() {
+                    setA3LayoutPreviewMode(button.dataset.a3PreviewMode);
+                });
+            });
+            layoutPreviewPreviousButton.addEventListener('click', function() {
+                if (activeA3LayoutPreviewPage <= 0) return;
+                activeA3LayoutPreviewPage -= 1;
+                renderA3LayoutPreviewPage();
+            });
+            layoutPreviewNextButton.addEventListener('click', function() {
+                if (activeA3LayoutPreviewPage >= getA3LayoutPreviewPageCount(activeA3LayoutPreviewData) - 1) return;
+                activeA3LayoutPreviewPage += 1;
+                renderA3LayoutPreviewPage();
+            });
+
+            function openA3LayoutPreview() {
+                if (layoutPreviewTrigger.disabled) return;
+                setA3LayoutPreviewMode('slider');
+                activeA3LayoutPreviewPage = 0;
+                renderA3LayoutPreviewPage();
+                layoutPreviewModal.classList.add('is-open');
+                layoutPreviewModal.setAttribute('aria-hidden', 'false');
+                const closeButton = layoutPreviewModal.querySelector('[data-close-a3-layout-preview]');
+                if (closeButton) closeButton.focus();
+            }
+
+            function closeA3LayoutPreview() {
+                layoutPreviewModal.classList.remove('is-open');
+                layoutPreviewModal.setAttribute('aria-hidden', 'true');
+                clearA3VerticalPreview();
+                layoutPreviewTrigger.focus();
+            }
+
+            layoutPreviewTrigger.addEventListener('click', openA3LayoutPreview);
+            layoutPreviewCloseButtons.forEach(function(button) {
+                button.addEventListener('click', closeA3LayoutPreview);
+            });
+            layoutPreviewModal.addEventListener('click', function(event) {
+                if (event.target === layoutPreviewModal) closeA3LayoutPreview();
+            });
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && layoutPreviewModal.classList.contains('is-open')) {
+                    closeA3LayoutPreview();
+                }
+            });
+            renderA3LayoutPreview(null);
+
             function readActiveGlobalDiscount(subTotal) {
                 const checkedRadio = document.querySelector('input[name="discount_type"]:checked');
                 const activeType = checkedRadio ? checkedRadio.value : 'none';
@@ -4944,6 +5686,8 @@
                         cutting: Boolean(calcData.cutting),
                         cutting_name: calcData.cutting_name || '',
                         cutting_cost: Number(calcData.cutting_subtotal) || 0,
+                        size_items: calcData.size_items || [],
+                        first_sheet_items: calcData.first_sheet_items || [],
                         additional_components: additionalComponents,
                         production_mode: $('#production_mode').val() || 'layout'
                     }
@@ -6029,6 +6773,7 @@
             }
 
             async function executeRealtimeCalculation() {
+                const previewVersion = a3LayoutPreviewVersion;
                 const locId = locationSelect.val();
                 const matId = materialSelect.val();
                 const mode = modeSelect.val();
@@ -6044,10 +6789,14 @@
                     const dQty = parseInt(displayQtyInput ? displayQtyInput.value : 0) || 0;
                     if (dQty <= 0) isReady = false;
                 } else if (mode === 'layout') {
-                    const l = parseFloat(lengthInput.value) || 0;
-                    const w = parseFloat(widthInput.value) || 0;
-                    const q = parseInt(qtyInput.value) || 0;
-                    if (l <= 0 || w <= 0 || q <= 0) isReady = false;
+                    const sizeRows = getLayoutSizeRows();
+                    if (sizeRows.length === 0 || sizeRows.some(function(sizeRow) {
+                            return Number(sizeRow.lengthInput.value) <= 0
+                                || Number(sizeRow.widthInput.value) <= 0
+                                || Number(sizeRow.qtyInput.value) <= 0;
+                        })) {
+                        isReady = false;
+                    }
                 } else {
                     const sq = parseInt(sheetQtyInput.value) || 0;
                     if (sq <= 0) isReady = false;
@@ -6055,6 +6804,7 @@
 
                 if (!isReady) {
                     lastCalculatedData = null;
+                    renderA3LayoutPreview(null);
                     syncStickyVisibility(false);
                     calculateTaxAndTotal();
                     return;
@@ -6073,6 +6823,15 @@
                         const dQty = displayQtyInput ? (parseInt(displayQtyInput.value) || 1) : 1;
                         formData.set('qty', dQty);
                         formData.set('production_mode', 'display');
+                    } else if (mode === 'layout') {
+                        const sizeRows = getLayoutSizeRows();
+                        if (sizeRows.length > 1) {
+                            sizeRows.forEach(function(sizeRow, index) {
+                                formData.append(`size_items[${index}][length]`, sizeRow.lengthInput.value);
+                                formData.append(`size_items[${index}][width]`, sizeRow.widthInput.value);
+                                formData.append(`size_items[${index}][qty]`, sizeRow.qtyInput.value);
+                            });
+                        }
                     }
 
                     // Sinkronkan Diskon Global (di panel ringkasan kanan) ke FormData
@@ -6102,9 +6861,18 @@
                     });
 
                     const res = await response.json();
+                    if (previewVersion !== a3LayoutPreviewVersion) return;
 
                     if (!response.ok || !res.success) {
                         console.warn('Realtime calculation warning:', res.message || res.errors);
+                        lastCalculatedData = null;
+                        renderA3LayoutPreview(null);
+                        syncStickyVisibility(false);
+                        calculateTaxAndTotal();
+                        if (mode === 'layout' && !isDisplay) {
+                            layoutUpCountEl.textContent = res.message || 'Layout tidak dapat dihitung';
+                            layoutTotalSheetsEl.textContent = '—';
+                        }
                         return;
                     }
 
@@ -6114,7 +6882,12 @@
                     // 1. POPULATE LIVE SUMMARY PANEL (STICKY CARD KANAN)
                     // =========================================================
                     lastCalculatedData = resultData;
+                    renderA3LayoutPreview(resultData);
                     syncStickyVisibility(true);
+                    if (!isDisplay && mode === 'layout') {
+                        layoutUpCountEl.textContent = resultData.imposition_info || '—';
+                        layoutTotalSheetsEl.textContent = `${Number(resultData.total_sheets || 0).toLocaleString('id-ID')} lembar A3+`;
+                    }
 
                     // Total Harga Jual
                     const elTotalSelling = document.getElementById('liveTotalSellingPrice');
@@ -6230,13 +7003,20 @@
 
                 } catch (err) {
                     console.error('Calculation Error:', err);
+                    if (previewVersion === a3LayoutPreviewVersion) renderA3LayoutPreview(null);
                 } finally {
                     isCalculating = false;
                     if (liveCalcSpinner) liveCalcSpinner.style.display = 'none';
+                    if (previewVersion !== a3LayoutPreviewVersion) {
+                        clearTimeout(calcDebounceTimer);
+                        calcDebounceTimer = setTimeout(executeRealtimeCalculation, 0);
+                    }
                 }
             }
 
             function triggerRealtimeCalculation() {
+                a3LayoutPreviewVersion += 1;
+                renderA3LayoutPreview(null);
                 clearTimeout(calcDebounceTimer);
                 calcDebounceTimer = setTimeout(function() {
                     executeRealtimeCalculation();
@@ -6252,9 +7032,6 @@
             });
 
             // Input teks & angka (debounced)
-            lengthInput.addEventListener('input', triggerRealtimeCalculation);
-            widthInput.addEventListener('input', triggerRealtimeCalculation);
-            qtyInput.addEventListener('input', triggerRealtimeCalculation);
             sheetQtyInput.addEventListener('input', triggerRealtimeCalculation);
             if (displayQtyInput) displayQtyInput.addEventListener('input', triggerRealtimeCalculation);
             discountValueInput.addEventListener('input', triggerRealtimeCalculation);
@@ -6366,6 +7143,10 @@
 
                 // 2. Native form reset
                 form.reset();
+                layoutSizeRows.querySelectorAll('[data-size-row]:not([data-primary-size-row])').forEach(function(row) {
+                    row.remove();
+                });
+                updateSizeRowControls();
 
                 // 3. Reset Dropdown Select2
                 locationSelect.val('').trigger('change.select2');
@@ -7444,6 +8225,8 @@
                                     cutting: Boolean(lastCalculatedData.cutting),
                                     cutting_name: lastCalculatedData.cutting_name || '',
                                     cutting_cost: lastCalculatedData.cutting_subtotal || 0,
+                                    size_items: lastCalculatedData.size_items || [],
+                                    first_sheet_items: lastCalculatedData.first_sheet_items || [],
                                     production_mode: $('#production_mode').val() || 'layout'
                                 }
                             }
