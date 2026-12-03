@@ -139,6 +139,7 @@ class OffsetCalculationService
                 'category' => $product->category,
                 'final_length' => $product->final_length,
                 'final_width' => $product->final_width,
+                'up_per_sheet' => (int) ($product->up_per_sheet ?? 1),
                 'sheet_per_rim' => $sheetPerRim,
                 'plano_cut_yield' => $planoCutYield,
                 'print_sheet_length' => $product->print_sheet_length,

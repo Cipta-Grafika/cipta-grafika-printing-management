@@ -310,9 +310,14 @@
                                             @foreach ($products ?? [] as $prod)
                                                 <option value="{{ $prod->id }}"
                                                     data-sheet-per-rim="{{ $prod->sheet_per_rim }}"
+                                                    data-up-per-sheet="{{ $prod->up_per_sheet }}"
                                                     data-plano-yield="{{ $prod->plano_cut_yield }}"
                                                     data-final-size="{{ $prod->final_length }} x {{ $prod->final_width }} cm"
                                                     data-press-size="{{ $prod->print_sheet_length }} x {{ $prod->print_sheet_width }} cm"
+                                                    data-final-length="{{ $prod->final_length }}"
+                                                    data-final-width="{{ $prod->final_width }}"
+                                                    data-press-length="{{ $prod->print_sheet_length }}"
+                                                    data-press-width="{{ $prod->print_sheet_width }}"
                                                     {{ str_contains(strtolower($prod->product_name), 'a5') ? 'selected' : '' }}>
                                                     {{ $prod->product_name }} ({{ $prod->final_length }} x
                                                     {{ $prod->final_width }} cm)
@@ -332,14 +337,25 @@
                                                     id="specSheetPerRim">-</strong> lbr
                                             </span>
                                             <span class="badge-spec badge-spec-warning">
-                                                <i class="bi bi-scissors"></i> Potong Plano: <strong
-                                                    id="specPlanoYield">-</strong> up
+                                                <i class="bi bi-scissors"></i> Lembar mesin / plano: <strong
+                                                    id="specPlanoYield">-</strong>
+                                            </span>
+                                            <span class="badge-spec badge-spec-warning">
+                                                <i class="bi bi-grid"></i> Produk / lembar mesin: <strong
+                                                    id="specUpPerSheet">-</strong> up
                                             </span>
                                             <span class="badge-spec badge-spec-purple">
                                                 <i class="bi bi-printer"></i> Lembar Mesin: <strong
                                                     id="specPressSize">-</strong>
                                             </span>
                                         </div>
+                                        <button type="button" id="btnOpenOffsetLayoutPreview"
+                                            class="btn btn--ghost" style="margin-top: 10px;" disabled>
+                                            <i class="bi bi-grid-3x3-gap"></i> Preview Layout Cetak
+                                        </button>
+                                        <small class="field-help" style="display: block; margin-top: 5px;">
+                                            Ilustrasi susunan berdasarkan data master produk dan bahan.
+                                        </small>
                                     </div>
 
                                     {{-- Kertas Plano --}}
@@ -476,96 +492,20 @@
                             </section>
 
                             {{-- =========================================================
-                                4. DISKON, ESTIMASI WAKTU & AKSI
+                                4. ESTIMASI WAKTU & AKSI
                             ========================================================== --}}
                             <section class="card form-module-card" style="margin-bottom: 24px;">
                                 <div class="form-module-card-head">
                                     <div class="form-module-head-left">
                                         <div class="form-module-step-badge">4</div>
                                         <div>
-                                            <h3 class="form-module-title">Diskon, Estimasi Waktu &amp; Aksi</h3>
-                                            <p class="form-module-subtitle">Potongan harga penawaran, lead time pengerjaan, dan aksi formulir.</p>
+                                            <h3 class="form-module-title">Estimasi Waktu &amp; Aksi</h3>
+                                            <p class="form-module-subtitle">Lead time pengerjaan dan aksi formulir.</p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="form-module-card-body">
-                                    <div class="field" style="margin-bottom: 16px;">
-                                        <label class="field-label">
-                                            Jenis Diskon
-                                            <span class="req">*</span>
-                                        </label>
-
-                                        <div class="discount-options">
-                                            {{-- Tanpa Diskon --}}
-                                            <label class="discount-option">
-                                                <input type="radio" name="discount_type" value="none" checked>
-                                                <span class="discount-option__content">
-                                                    <span class="discount-option__icon">
-                                                        <i class="bi bi-tag"></i>
-                                                    </span>
-                                                    <span class="discount-option__text">
-                                                        <strong>Tanpa Diskon</strong>
-                                                        <small>Harga normal standar</small>
-                                                    </span>
-                                                </span>
-                                            </label>
-
-                                            {{-- Diskon Persen --}}
-                                            <label class="discount-option">
-                                                <input type="radio" name="discount_type" value="percentage">
-                                                <span class="discount-option__content">
-                                                    <span class="discount-option__icon">
-                                                        <i class="bi bi-percent"></i>
-                                                    </span>
-                                                    <span class="discount-option__text">
-                                                        <strong>Diskon Persen</strong>
-                                                        <small>Potongan persentase (%)</small>
-                                                    </span>
-                                                </span>
-                                            </label>
-
-                                            {{-- Diskon Nominal --}}
-                                            <label class="discount-option">
-                                                <input type="radio" name="discount_type" value="nominal">
-                                                <span class="discount-option__content">
-                                                    <span class="discount-option__icon">
-                                                        <i class="bi bi-cash-stack"></i>
-                                                    </span>
-                                                    <span class="discount-option__text">
-                                                        <strong>Diskon Nominal</strong>
-                                                        <small>Potongan nominal (Rp)</small>
-                                                    </span>
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    {{-- Input Nilai Diskon --}}
-                                    <div class="field" id="discountValueField"
-                                        style="display: none; margin-bottom: 16px;">
-                                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
-                                            <label class="field-label" for="discount_value" id="discountValueLabel"
-                                                style="margin-bottom: 0;">
-                                                Nilai Diskon
-                                            </label>
-                                            <span class="req">*</span>
-                                        </div>
-                                        <div style="position: relative;">
-                                            <input type="text" id="discount_value" name="discount_value"
-                                                class="input" inputmode="decimal" placeholder="Contoh: 10" disabled
-                                                style="padding-right: 50px; font-weight: 600; font-size: 14.5px;">
-                                            <span id="discountSuffix"
-                                                style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-weight: 700; font-size: 13.5px; color: var(--primary);">
-                                                %
-                                            </span>
-                                        </div>
-                                        <small id="discountHelpText"
-                                            style="display: block; margin-top: 6px; font-size: 12px; color: var(--t-muted);">
-                                            Masukkan besaran persentase diskon (1 - 100%).
-                                        </small>
-                                    </div>
-
                                     {{-- Estimasi Lead Time --}}
                                     <div class="field" style="margin-bottom: 0;">
                                         <label class="field-label" for="lead_time">
@@ -629,76 +569,114 @@
 
                             <div style="padding: 20px;">
 
-                                {{-- HIGHLIGHT TOTAL HARGA JUAL --}}
-                                <div class="selling-price-box">
-                                    <div class="selling-price-box-label" style="display: flex; justify-content: space-between; align-items: center;">
-                                        <span>Total Rekomendasi Harga Jual</span>
-                                        <span id="liveCalcSpinner" style="display: none; font-size: 11px; color: #60a5fa; text-transform: none; font-weight: 600;">
+                                <div class="offset-active-item" id="offsetActiveItemPanel">
+                                    <div class="offset-active-item__head">
+                                        <div>
+                                            <span class="eyebrow">ITEM AKTIF</span>
+                                            <strong id="activeItemTitle">Lengkapi spesifikasi item</strong>
+                                            <small id="activeItemDescription">Hasil item aktif sebelum diskon quotation.</small>
+                                        </div>
+                                        <span id="liveCalcSpinner" style="display: none; font-size: 11px; color: #60a5fa; font-weight: 600;">
                                             <i class="bi bi-arrow-repeat spin"></i> Menghitung...
                                         </span>
                                     </div>
-
-                                    {{-- Info Diskon (Muncul jika ada diskon) --}}
-                                    <div id="liveDiscountWrap"
-                                        style="display: none; margin: 8px 0 10px; padding: 8px 12px; background: rgba(239, 68, 68, 0.08); border-radius: 8px; border: 1px dashed rgba(239, 68, 68, 0.35);">
-                                        <div
-                                            style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
-                                            <span style="color: var(--t-muted);">Harga Sebelum Diskon:</span>
-                                            <s id="liveSubtotalPrice" style="color: var(--t-muted); font-weight: 600;">Rp 0,00</s>
-                                        </div>
-                                        <div
-                                            style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-top: 4px;">
-                                            <span style="color: #ef4444; font-weight: 600;">Hemat Diskon (<span
-                                                    id="liveDiscountDesc">-</span>):</span>
-                                            <strong id="liveDiscountAmount" style="color: #ef4444; font-weight: 700;">- Rp 0,00</strong>
-                                        </div>
-                                    </div>
-
-                                    {{-- Opsi PPN 11% (Cetakia Compatible - Modern iOS/Dashboard Switch) --}}
-                                    <div id="liveTaxToggleWrap"
-                                        style="margin: 8px 0 10px; padding: 10px 14px; background: rgba(59, 130, 246, 0.08); border-radius: 9px; border: 1px solid rgba(59, 130, 246, 0.25); transition: all 0.2s ease;">
-                                        {{-- Toggle PPN 11% --}}
-                                        <label for="tax_enabled_check" style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; margin: 0; width: 100%;">
-                                            <span style="font-size: 13px; font-weight: 600; color: var(--t-base); display: flex; align-items: center; gap: 8px;">
-                                                <i class="bi bi-receipt-cutoff" style="color: #60a5fa; font-size: 15px;"></i>
-                                                <span>Kenakan PPN 11%</span>
-                                            </span>
-                                            <span class="ppn-toggle-switch">
-                                                <input type="checkbox" id="tax_enabled_check" name="tax_enabled" value="1">
-                                                <span class="ppn-toggle-slider"></span>
-                                            </span>
-                                        </label>
-
-                                        {{-- Rincian Pajak (Hanya tampil saat PPN aktif) --}}
-                                        <div id="liveTaxDetailsRow" style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(59, 130, 246, 0.25); font-size: 12px;">
-                                            <div style="display: flex; justify-content: space-between; align-items: center; color: var(--t-muted);">
-                                                <span>Dasar Pengenaan Pajak (DPP):</span>
-                                                <span id="liveTaxBaseAmount" style="font-weight: 600;">Rp 0,00</span>
-                                            </div>
-                                            <div id="liveTaxPpnRow" style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-                                                <span style="color: #60a5fa; font-weight: 600;">PPN (11%):</span>
-                                                <strong id="liveTaxAmount" style="color: #60a5fa; font-weight: 700;">+ Rp 0,00</strong>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div id="liveTotalSellingPrice" class="selling-price-box-val">
-                                        Rp 0,00
-                                    </div>
-                                    <div class="selling-price-box-sub">
+                                    <div class="offset-active-item__prices">
                                         <div>
                                             <span id="lblUnitSelling1" class="sub-label">Per Rim:</span>
                                             <strong id="liveSellingPricePerRim" class="sub-val">Rp 0,00</strong>
                                         </div>
-                                        <div class="sub-divider">
+                                        <div>
                                             <span class="sub-label">Per Lembar/Pcs:</span>
                                             <strong id="liveSellingPricePerPcs" class="sub-val">Rp 0,00</strong>
                                         </div>
+                                        <strong id="liveActiveItemSubtotal">Rp 0,00</strong>
                                     </div>
-                                    <div style="margin-top: 8px;">
-                                        <small class="rounding-pill">
-                                            <i class="bi bi-check2-circle"></i> Pembulatan Kelipatan Rp 5.000
-                                        </small>
+                                    <button type="button" class="btn btn--primary" id="btnAddOffsetItem" disabled>
+                                        <i class="bi bi-plus-circle"></i> Tambahkan Item ke Penawaran
+                                    </button>
+                                    <small id="activeItemQueueStatus" class="field-help"></small>
+                                </div>
+
+                                <div class="offset-quote-items">
+                                    <div class="offset-quote-items__head">
+                                        <div>
+                                            <strong>Daftar Item Penawaran</strong>
+                                            <small id="offsetQuoteItemsCount">Belum ada item yang dihitung.</small>
+                                        </div>
+                                        <span class="badge" id="offsetQuoteMethodsBadge">-</span>
+                                    </div>
+                                    <div id="offsetQuoteItemsList" class="offset-quote-items__list">
+                                        <div class="offset-quote-empty">Item aktif yang sudah dihitung akan tampil di sini.</div>
+                                    </div>
+                                </div>
+
+                                <div class="offset-global-controls">
+                                    <div class="field">
+                                        <label class="field-label">Diskon untuk Total Penawaran</label>
+                                        <div class="discount-options">
+                                            <label class="discount-option">
+                                                <input type="radio" name="discount_type" value="none" form="offsetEstimationForm" checked>
+                                                <span class="discount-option__content">
+                                                    <span class="discount-option__icon"><i class="bi bi-tag"></i></span>
+                                                    <span class="discount-option__text"><strong>Tanpa Diskon</strong><small>Harga normal</small></span>
+                                                </span>
+                                            </label>
+                                            <label class="discount-option">
+                                                <input type="radio" name="discount_type" value="percentage" form="offsetEstimationForm">
+                                                <span class="discount-option__content">
+                                                    <span class="discount-option__icon"><i class="bi bi-percent"></i></span>
+                                                    <span class="discount-option__text"><strong>Diskon Persen</strong><small>Dari subtotal gabungan</small></span>
+                                                </span>
+                                            </label>
+                                            <label class="discount-option">
+                                                <input type="radio" name="discount_type" value="nominal" form="offsetEstimationForm">
+                                                <span class="discount-option__content">
+                                                    <span class="discount-option__icon"><i class="bi bi-cash-stack"></i></span>
+                                                    <span class="discount-option__text"><strong>Diskon Nominal</strong><small>Potongan gabungan</small></span>
+                                                </span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="field" id="discountValueField" style="display: none;">
+                                        <label class="field-label" for="discount_value" id="discountValueLabel">Nilai Diskon</label>
+                                        <div style="position: relative;">
+                                            <input type="text" id="discount_value" name="discount_value" class="input" form="offsetEstimationForm"
+                                                inputmode="decimal" placeholder="Contoh: 10" disabled
+                                                style="padding-right: 50px; font-weight: 600;">
+                                            <span id="discountSuffix" class="offset-discount-suffix">%</span>
+                                        </div>
+                                        <small id="discountHelpText" class="field-help">Masukkan diskon quotation.</small>
+                                    </div>
+
+                                    <div id="liveDiscountWrap" class="offset-discount-summary" style="display: none;">
+                                        <div><span>Subtotal gabungan:</span><strong id="liveSubtotalPrice">Rp 0,00</strong></div>
+                                        <div class="offset-discount-summary__amount">
+                                            <span>Diskon (<span id="liveDiscountDesc">-</span>):</span>
+                                            <strong id="liveDiscountAmount">- Rp 0,00</strong>
+                                        </div>
+                                    </div>
+
+                                    <div id="liveTaxToggleWrap" class="offset-tax-toggle">
+                                        <label for="tax_enabled_check" class="offset-tax-toggle__label">
+                                            <span><i class="bi bi-receipt-cutoff"></i> Kenakan PPN 11% pada total penawaran</span>
+                                            <span class="ppn-toggle-switch">
+                                                <input type="checkbox" id="tax_enabled_check" name="tax_enabled" value="1" form="offsetEstimationForm">
+                                                <span class="ppn-toggle-slider"></span>
+                                            </span>
+                                        </label>
+                                        <div id="liveTaxDetailsRow" class="offset-tax-details" style="display: none;">
+                                            <div><span>Dasar Pengenaan Pajak (DPP):</span><strong id="liveTaxBaseAmount">Rp 0,00</strong></div>
+                                            <div id="liveTaxPpnRow"><span>PPN (11%):</span><strong id="liveTaxAmount">+ Rp 0,00</strong></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="selling-price-box offset-grand-total-box">
+                                    <div class="selling-price-box-label">TOTAL KESELURUHAN PENAWARAN</div>
+                                    <div id="liveTotalSellingPrice" class="selling-price-box-val">Rp 0,00</div>
+                                    <div class="offset-grand-total-sub">
+                                        <span id="offsetGrandTotalItemCount">0 item</span>
+                                        <span class="rounding-pill"><i class="bi bi-check2-circle"></i> Harga sebelum diskon dihitung per item</span>
                                     </div>
                                 </div>
 
@@ -874,6 +852,43 @@
 
     </div>
 
+    <div class="modal-overlay" id="modalOffsetLayoutPreview">
+        <div class="modal modal-content-custom offset-layout-modal">
+            <div class="modal-head-custom">
+                <div>
+                    <span class="eyebrow" style="color: var(--primary); font-weight: 700;">ILUSTRASI TEKNIS</span>
+                    <h3 class="modal-title-custom">Preview Layout Cetak</h3>
+                </div>
+                <button type="button" id="btnCloseOffsetLayoutPreview" class="modal-close-btn" aria-label="Tutup">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <div class="offset-layout-modal__body">
+                <div id="offsetLayoutPreviewMeta" class="offset-layout-meta"></div>
+                <div class="offset-layout-diagrams">
+                    <section class="offset-layout-diagram-card">
+                        <div>
+                            <strong id="offsetLayoutPressTitle">Susunan pada lembar cetak</strong>
+                            <small id="offsetLayoutPressCaption"></small>
+                        </div>
+                        <svg id="offsetLayoutPressSvg" role="img" aria-label="Ilustrasi susunan produk di lembar cetak"></svg>
+                    </section>
+                    <section class="offset-layout-diagram-card" id="offsetLayoutPlanoCard">
+                        <div>
+                            <strong>Plano menjadi lembar mesin</strong>
+                            <small id="offsetLayoutPlanoCaption"></small>
+                        </div>
+                        <svg id="offsetLayoutPlanoSvg" role="img" aria-label="Ilustrasi pemotongan plano menjadi lembar mesin"></svg>
+                    </section>
+                </div>
+                <div class="offset-layout-disclaimer">
+                    <i class="bi bi-info-circle"></i>
+                    <span>Ilustrasi mengikuti ukuran dan jumlah up dari data master. Ini bukan panduan potong final; bleed, margin, tanda potong, dan area gripper belum dimodelkan.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- =========================================================
         MODAL PREVIEW & CETAK ESTIMASI OFFSET & DIGITAL
     ========================================================== --}}
@@ -936,17 +951,7 @@
                             <th style="padding: 8px 10px; text-align: right;">Total Harga</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td style="padding: 10px;">
-                                <strong id="modalItemTitle">Brosur Offset</strong>
-                                <div id="modalItemDesc" style="font-size: 11.5px; color: var(--t-muted);">-</div>
-                            </td>
-                            <td id="modalItemQty" style="padding: 10px; text-align: center;">-</td>
-                            <td id="modalItemUnitPrice" style="padding: 10px; text-align: right;">-</td>
-                            <td id="modalItemSubtotal" style="padding: 10px; text-align: right; font-weight: 700;">-</td>
-                        </tr>
-                    </tbody>
+                    <tbody id="modalItemsBody"></tbody>
                     <tfoot>
                         <tr id="modalSubtotalRow" style="display: none;">
                             <th colspan="3"
@@ -1245,6 +1250,7 @@
             const specFinalSize = document.getElementById('specFinalSize');
             const specSheetPerRim = document.getElementById('specSheetPerRim');
             const specPlanoYield = document.getElementById('specPlanoYield');
+            const specUpPerSheet = document.getElementById('specUpPerSheet');
             const specPressSize = document.getElementById('specPressSize');
             const specGramature = document.getElementById('specGramature');
             const specPlanoDim = document.getElementById('specPlanoDim');
@@ -1260,6 +1266,18 @@
             const liveSubtotalPrice = document.getElementById('liveSubtotalPrice');
             const liveDiscountDesc = document.getElementById('liveDiscountDesc');
             const liveDiscountAmount = document.getElementById('liveDiscountAmount');
+            const liveActiveItemSubtotal = document.getElementById('liveActiveItemSubtotal');
+            const activeItemTitle = document.getElementById('activeItemTitle');
+            const activeItemDescription = document.getElementById('activeItemDescription');
+            const activeItemQueueStatus = document.getElementById('activeItemQueueStatus');
+            const btnAddOffsetItem = document.getElementById('btnAddOffsetItem');
+            const offsetQuoteItemsList = document.getElementById('offsetQuoteItemsList');
+            const offsetQuoteItemsCount = document.getElementById('offsetQuoteItemsCount');
+            const offsetQuoteMethodsBadge = document.getElementById('offsetQuoteMethodsBadge');
+            const offsetGrandTotalItemCount = document.getElementById('offsetGrandTotalItemCount');
+            const locationSelect = document.getElementById('location_id');
+            let offsetQuoteItems = [];
+            let lastCalculatedSignature = null;
 
             // Discount Form Elements
             const discountTypeInputs = document.querySelectorAll('input[name="discount_type"]');
@@ -1313,6 +1331,30 @@
             const btnCancelModal = document.getElementById('btnCancelModal');
             const btnPrintEstimation = document.getElementById('btnPrintEstimation');
             let lastCalculatedData = null;
+            const layoutPreviewModal = document.getElementById('modalOffsetLayoutPreview');
+            const btnOpenOffsetLayoutPreview = document.getElementById('btnOpenOffsetLayoutPreview');
+            const btnCloseOffsetLayoutPreview = document.getElementById('btnCloseOffsetLayoutPreview');
+            const dismissibleModals = Array.from(document.querySelectorAll('.modal-overlay'));
+
+            function closePopup(modalElement) {
+                modalElement.classList.remove('is-open');
+            }
+
+            dismissibleModals.forEach(modalElement => {
+                modalElement.addEventListener('click', function(event) {
+                    if (event.target === modalElement) closePopup(modalElement);
+                });
+            });
+
+            document.addEventListener('keydown', function(event) {
+                if (event.key !== 'Escape') return;
+                const activeModal = dismissibleModals.slice().reverse().find(modalElement =>
+                    modalElement.classList.contains('is-open')
+                );
+                if (!activeModal) return;
+                event.preventDefault();
+                closePopup(activeModal);
+            });
 
             // Helper Format Rupiah (Format Akuntansi Cetakia: Rp ...,00)
             function formatRupiah(number) {
@@ -1322,6 +1364,404 @@
                     maximumFractionDigits: 2
                 });
             }
+
+            function getCurrentCalculationSignature() {
+                return [
+                    currentMethod,
+                    productSelect.value,
+                    planoSelect.value,
+                    currentMethod === 'digital' ? digitalPiecesInput.value : rimsInput.value,
+                    document.querySelector('input[name="print_sides"]:checked')?.value || '1',
+                    priceTypeSelect.value,
+                    locationSelect?.value || ''
+                ].join('|');
+            }
+
+            function getDataMethod(data) {
+                return data?.mode === 'digital' || data?.method === 'digital' ? 'digital' : 'offset';
+            }
+
+            function getItemSubtotal(data) {
+                return Number(data?.totals?.subtotal ?? data?.totals?.total_selling_price) || 0;
+            }
+
+            function getQuoteLine(data, signature, id, queued) {
+                const method = getDataMethod(data);
+                const isDigital = method === 'digital';
+                const pieces = isDigital
+                    ? (Number(data.specs?.pieces) || 0)
+                    : (Number(data.input?.total_pcs) || 0);
+                const digitalRimEquivalent = Math.round((pieces / 500) * 100) / 100;
+                const rims = isDigital
+                    ? digitalRimEquivalent
+                    : (Number(data.input?.rims) || 0);
+                const quantity = isDigital ? (rims > 0 ? rims : 1) : (Number(data.input?.rims) || 0);
+                const amount = getItemSubtotal(data);
+                const productName = data.product?.name || 'Brosur';
+                const productSize = isDigital
+                    ? (data.product?.size_name || '')
+                    : `${data.product?.final_length || '-'} × ${data.product?.final_width || '-'} cm`;
+                const materialName = data.material?.name || 'Material';
+                const sides = isDigital ? Number(data.specs?.print_sides) : Number(data.input?.print_sides);
+                const itemName = /^brosur\b/i.test(productName) ? productName : `Brosur ${productName}`;
+                const qtyText = isDigital
+                    ? `${pieces.toLocaleString('id-ID')} pcs · ${Number(data.specs?.a3_sheets_needed || 0).toLocaleString('id-ID')} lembar A3+`
+                    : `${Number(data.input?.rims || 0).toLocaleString('id-ID')} rim · ${pieces.toLocaleString('id-ID')} pcs`;
+                const methodText = isDigital ? 'Digital Print A3+' : 'Offset SM 52';
+
+                return {
+                    id: id || signature,
+                    signature: signature || '',
+                    queued: Boolean(queued),
+                    method,
+                    data,
+                    itemName,
+                    description: `${methodText} · ${materialName} · ${productSize} · ${sides === 2 ? '2 sisi' : '1 sisi'} · ${qtyText}`,
+                    qtyText,
+                    quantity,
+                    amount,
+                    unitPrice: quantity > 0 ? amount / quantity : amount,
+                    unitName: 'Rim',
+                    productName,
+                    productSize,
+                    materialName,
+                    pieces,
+                    rims,
+                    totalHpp: Number(data.totals?.total_hpp) || 0
+                };
+            }
+
+            function getCurrentQuoteLine() {
+                if (!lastCalculatedData || lastCalculatedSignature !== getCurrentCalculationSignature()) return null;
+                return getQuoteLine(lastCalculatedData, lastCalculatedSignature, 'active-item', false);
+            }
+
+            function getQuoteLines() {
+                if (offsetQuoteItems.length) {
+                    return offsetQuoteItems.map(item => getQuoteLine(item.data, item.signature, item.id, true));
+                }
+                const activeLine = getCurrentQuoteLine();
+                return activeLine ? [activeLine] : [];
+            }
+
+            function getGlobalQuoteTotals(lines) {
+                const subtotal = lines.reduce((sum, item) => sum + item.amount, 0);
+                const discountType = document.querySelector('input[name="discount_type"]:checked')?.value || 'none';
+                let rawDiscountValue = discountValueInput?.value.trim() || '';
+                if (discountType === 'nominal') rawDiscountValue = rawDiscountValue.replace(/\D/g, '');
+                const discountValue = Number(rawDiscountValue) || 0;
+                let discountAmount = 0;
+
+                if (discountType === 'percentage') {
+                    discountAmount = Math.round(subtotal * Math.min(discountValue, 100) / 100 * 100) / 100;
+                } else if (discountType === 'nominal') {
+                    discountAmount = Math.min(subtotal, discountValue);
+                }
+
+                const dpp = Math.max(0, subtotal - discountAmount);
+                const isTaxEnabled = Boolean(document.getElementById('tax_enabled_check')?.checked);
+                const taxAmount = isTaxEnabled ? Math.round(dpp * 0.11 * 100) / 100 : 0;
+
+                return {
+                    subtotal,
+                    discountType,
+                    discountValue,
+                    discountAmount,
+                    dpp,
+                    isTaxEnabled,
+                    taxAmount,
+                    grandTotal: dpp + taxAmount
+                };
+            }
+
+            function renderQuoteItems(lines) {
+                offsetQuoteItemsList.replaceChildren();
+                if (!lines.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'offset-quote-empty';
+                    empty.textContent = 'Hitung spesifikasi item untuk melihat estimasi di sini.';
+                    offsetQuoteItemsList.appendChild(empty);
+                    return;
+                }
+
+                lines.forEach(line => {
+                    const row = document.createElement('div');
+                    row.className = 'offset-quote-item';
+
+                    const details = document.createElement('div');
+                    details.className = 'offset-quote-item__details';
+                    const title = document.createElement('strong');
+                    title.textContent = line.itemName;
+                    const description = document.createElement('small');
+                    description.textContent = line.description;
+                    details.append(title, description);
+
+                    const amount = document.createElement('strong');
+                    amount.className = 'offset-quote-item__amount';
+                    amount.textContent = formatRupiah(line.amount);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'offset-quote-item__actions';
+                    const layoutButton = document.createElement('button');
+                    layoutButton.type = 'button';
+                    layoutButton.className = 'btn btn--ghost btn--sm';
+                    layoutButton.dataset.layoutItemId = line.id;
+                    layoutButton.innerHTML = '<i class="bi bi-grid-3x3-gap"></i> Layout';
+                    actions.appendChild(layoutButton);
+
+                    if (line.queued) {
+                        const removeButton = document.createElement('button');
+                        removeButton.type = 'button';
+                        removeButton.className = 'btn btn--ghost btn--sm offset-remove-item';
+                        removeButton.dataset.removeItemId = line.id;
+                        removeButton.setAttribute('aria-label', 'Hapus ' + line.itemName);
+                        removeButton.innerHTML = '<i class="bi bi-trash3"></i>';
+                        actions.appendChild(removeButton);
+                    }
+
+                    row.append(details, amount, actions);
+                    offsetQuoteItemsList.appendChild(row);
+                });
+            }
+
+            function renderGlobalQuote() {
+                const lines = getQuoteLines();
+                const totals = getGlobalQuoteTotals(lines);
+                renderQuoteItems(lines);
+
+                offsetQuoteItemsCount.textContent = `${lines.length} item${lines.length === 1 ? '' : ''}`;
+                offsetGrandTotalItemCount.textContent = `${lines.length} item`;
+                const methods = [...new Set(lines.map(item => item.method))];
+                offsetQuoteMethodsBadge.textContent = methods.length
+                    ? (methods.length === 2 ? 'Offset + Digital' : methods[0] === 'digital' ? 'Digital A3+' : 'Offset')
+                    : 'Belum ada item';
+
+                liveSubtotalPrice.textContent = formatRupiah(totals.subtotal);
+                if (totals.discountAmount > 0) {
+                    liveDiscountWrap.style.display = 'block';
+                    liveDiscountDesc.textContent = totals.discountType === 'percentage'
+                        ? `${totals.discountValue}%`
+                        : 'Nominal';
+                    liveDiscountAmount.textContent = '- ' + formatRupiah(totals.discountAmount);
+                } else {
+                    liveDiscountWrap.style.display = 'none';
+                }
+
+                const taxDetails = document.getElementById('liveTaxDetailsRow');
+                if (totals.isTaxEnabled) {
+                    taxDetails.style.display = 'block';
+                    document.getElementById('liveTaxBaseAmount').textContent = formatRupiah(totals.dpp);
+                    document.getElementById('liveTaxAmount').textContent = '+ ' + formatRupiah(totals.taxAmount);
+                } else {
+                    taxDetails.style.display = 'none';
+                }
+
+                liveTotalSellingPrice.textContent = formatRupiah(totals.grandTotal);
+                locationSelect.disabled = offsetQuoteItems.length > 0;
+                priceTypeSelect.disabled = offsetQuoteItems.length > 0;
+                $('#location_id, #price_type').trigger('change.select2');
+                updateActiveItemPanel();
+            }
+
+            function drawSheetLayout(svg, sheetWidth, sheetHeight, pieceWidth, pieceHeight, count, label) {
+                const ns = 'http://www.w3.org/2000/svg';
+                const safeCount = Math.max(1, Math.min(24, Math.floor(Number(count) || 1)));
+                const viewWidth = 360;
+                const viewHeight = 250;
+                const bounds = { x: 22, y: 30, width: 316, height: 184 };
+                const scale = Math.min(bounds.width / sheetWidth, bounds.height / sheetHeight);
+                const sheetW = sheetWidth * scale;
+                const sheetH = sheetHeight * scale;
+                const sheetX = bounds.x + (bounds.width - sheetW) / 2;
+                const sheetY = bounds.y + (bounds.height - sheetH) / 2;
+                const sheet = document.createElementNS(ns, 'rect');
+                sheet.setAttribute('x', sheetX);
+                sheet.setAttribute('y', sheetY);
+                sheet.setAttribute('width', sheetW);
+                sheet.setAttribute('height', sheetH);
+                sheet.setAttribute('rx', '7');
+                sheet.setAttribute('class', 'layout-sheet');
+                svg.replaceChildren(sheet);
+
+                let best = null;
+                for (const rotated of [false, true]) {
+                    const itemWidth = rotated ? pieceHeight : pieceWidth;
+                    const itemHeight = rotated ? pieceWidth : pieceHeight;
+                    for (let columns = 1; columns <= safeCount; columns++) {
+                        const rows = Math.ceil(safeCount / columns);
+                        const fits = columns * itemWidth <= sheetWidth && rows * itemHeight <= sheetHeight;
+                        if (!fits) continue;
+                        const fill = (columns * itemWidth / sheetWidth) * (rows * itemHeight / sheetHeight);
+                        const balance = Math.abs((columns * itemWidth / sheetWidth) - (rows * itemHeight / sheetHeight));
+                        const score = fill - balance * 0.02;
+                        if (!best || score > best.score) best = { columns, rows, itemWidth, itemHeight, rotated, score };
+                    }
+                }
+
+                if (!best) {
+                    best = {
+                        columns: Math.ceil(Math.sqrt(safeCount)),
+                        rows: Math.ceil(safeCount / Math.ceil(Math.sqrt(safeCount))),
+                        itemWidth: sheetWidth / Math.ceil(Math.sqrt(safeCount)),
+                        itemHeight: sheetHeight / Math.ceil(safeCount / Math.ceil(Math.sqrt(safeCount))),
+                        rotated: false
+                    };
+                }
+
+                const cellW = best.itemWidth * scale;
+                const cellH = best.itemHeight * scale;
+                const gapX = Math.max(0, (sheetW - best.columns * cellW) / (best.columns + 1));
+                const gapY = Math.max(0, (sheetH - best.rows * cellH) / (best.rows + 1));
+                for (let index = 0; index < safeCount; index++) {
+                    const column = index % best.columns;
+                    const row = Math.floor(index / best.columns);
+                    const rect = document.createElementNS(ns, 'rect');
+                    rect.setAttribute('x', sheetX + gapX + column * (cellW + gapX));
+                    rect.setAttribute('y', sheetY + gapY + row * (cellH + gapY));
+                    rect.setAttribute('width', cellW);
+                    rect.setAttribute('height', cellH);
+                    rect.setAttribute('rx', '3');
+                    rect.setAttribute('class', 'layout-piece');
+                    svg.appendChild(rect);
+                }
+
+                const sheetLabel = document.createElementNS(ns, 'text');
+                sheetLabel.setAttribute('x', viewWidth / 2);
+                sheetLabel.setAttribute('y', viewHeight - 12);
+                sheetLabel.setAttribute('text-anchor', 'middle');
+                sheetLabel.setAttribute('class', 'layout-sheet-label');
+                sheetLabel.textContent = `${sheetWidth} × ${sheetHeight} cm · ${safeCount} ${label}`;
+                svg.appendChild(sheetLabel);
+                svg.setAttribute('viewBox', `0 0 ${viewWidth} ${viewHeight}`);
+            }
+
+            function openLayoutPreview(data) {
+                if (!data) return;
+                const digital = getDataMethod(data) === 'digital';
+                const title = document.getElementById('offsetLayoutPressTitle');
+                const pressCaption = document.getElementById('offsetLayoutPressCaption');
+                const planoCard = document.getElementById('offsetLayoutPlanoCard');
+                const meta = document.getElementById('offsetLayoutPreviewMeta');
+                const pressSvg = document.getElementById('offsetLayoutPressSvg');
+                const method = digital ? 'Digital Print A3+' : 'Offset SM 52';
+                const sides = digital ? data.specs?.print_sides : data.input?.print_sides;
+                const productName = data.product?.name || 'Brosur';
+                const materialName = data.material?.name || '-';
+
+                meta.textContent = `${productName} · ${materialName} · ${method} · ${Number(sides) === 2 ? '2 sisi' : '1 sisi'}`;
+
+                if (digital) {
+                    const up = Number(data.product?.up_per_sheet) || 1;
+                    const sizeName = String(data.product?.size_name || '').toUpperCase();
+                    const pieceWidth = sizeName === 'A4' ? 21 : 10;
+                    const pieceHeight = sizeName === 'A4' ? 29.7 : 14.8;
+                    title.textContent = 'Susunan produk pada lembar A3+';
+                    pressCaption.textContent = `${data.specs?.pieces || 0} pcs · ${data.specs?.a3_sheets_needed || 0} lembar A3+ dibutuhkan`;
+                    drawSheetLayout(pressSvg, 32.5, 48.5, pieceWidth, pieceHeight, up, 'up');
+                    planoCard.style.display = 'none';
+                } else {
+                    const up = Number(data.product?.up_per_sheet) || 1;
+                    const pressWidth = Number(data.product?.print_sheet_width) || 32.5;
+                    const pressHeight = Number(data.product?.print_sheet_length) || 45;
+                    const productWidth = Number(data.product?.final_width) || 10;
+                    const productHeight = Number(data.product?.final_length) || 14.8;
+                    const planoYield = Number(data.product?.plano_cut_yield) || 1;
+                    const planoWidth = Number(data.material?.width) || pressWidth;
+                    const planoHeight = Number(data.material?.length) || pressHeight;
+                    title.textContent = 'Susunan produk pada lembar mesin';
+                    pressCaption.textContent = `${productWidth} × ${productHeight} cm · ${up} up per lembar mesin`;
+                    drawSheetLayout(pressSvg, pressWidth, pressHeight, productWidth, productHeight, up, 'up');
+                    document.getElementById('offsetLayoutPlanoCaption').textContent =
+                        `${planoWidth} × ${planoHeight} cm · ${planoYield} lembar mesin per plano`;
+                    drawSheetLayout(document.getElementById('offsetLayoutPlanoSvg'), planoWidth, planoHeight, pressWidth, pressHeight, planoYield, 'lembar mesin');
+                    planoCard.style.display = '';
+                }
+
+                layoutPreviewModal.classList.add('is-open');
+                layoutPreviewModal.style.display = 'flex';
+            }
+
+            btnOpenOffsetLayoutPreview.addEventListener('click', function() {
+                const line = getCurrentQuoteLine();
+                if (line) openLayoutPreview(line.data);
+            });
+            btnCloseOffsetLayoutPreview.addEventListener('click', function() {
+                layoutPreviewModal.classList.remove('is-open');
+                layoutPreviewModal.style.display = 'none';
+            });
+
+            function updateActiveItemPanel() {
+                const line = getCurrentQuoteLine();
+                if (!line) {
+                    activeItemTitle.textContent = 'Lengkapi spesifikasi item';
+                    activeItemDescription.textContent = 'Hasil item aktif sebelum diskon quotation.';
+                    liveActiveItemSubtotal.textContent = formatRupiah(0);
+                    btnAddOffsetItem.disabled = true;
+                    btnOpenOffsetLayoutPreview.disabled = true;
+                    activeItemQueueStatus.textContent = '';
+                    return;
+                }
+
+                activeItemTitle.textContent = line.itemName;
+                activeItemDescription.textContent = line.description;
+                liveActiveItemSubtotal.textContent = formatRupiah(line.amount);
+                btnOpenOffsetLayoutPreview.disabled = false;
+                const alreadyQueued = offsetQuoteItems.some(item => item.signature === line.signature);
+                const contextMatches = !offsetQuoteItems.length || offsetQuoteItems.every(item =>
+                    item.context.locationId === (locationSelect?.value || '') &&
+                    item.context.priceType === priceTypeSelect.value
+                );
+                btnAddOffsetItem.disabled = alreadyQueued || !contextMatches;
+                activeItemQueueStatus.textContent = alreadyQueued
+                    ? 'Item dengan spesifikasi ini sudah ada di daftar penawaran.'
+                    : !contextMatches
+                        ? 'Lokasi dan profil harga harus sama dengan item yang sudah ditambahkan.'
+                        : offsetQuoteItems.length
+                            ? 'Item ini belum masuk ke daftar penawaran.'
+                            : 'Item aktif menjadi penawaran tunggal sampai item lain ditambahkan.';
+            }
+
+            btnAddOffsetItem.addEventListener('click', function() {
+                const line = getCurrentQuoteLine();
+                if (!line) {
+                    showNotificationToast('Kalkulasi Belum Siap', 'Tunggu sampai hasil kalkulasi item tampil.', 'warning');
+                    return;
+                }
+                if (offsetQuoteItems.some(item => item.signature === line.signature)) return;
+
+                const context = {
+                    locationId: locationSelect?.value || '',
+                    priceType: priceTypeSelect.value
+                };
+                if (offsetQuoteItems.length && offsetQuoteItems.some(item =>
+                    item.context.locationId !== context.locationId || item.context.priceType !== context.priceType
+                )) {
+                    showNotificationToast('Profil Penawaran Berbeda', 'Semua item dalam satu quotation harus memakai lokasi dan profil harga yang sama.', 'warning');
+                    return;
+                }
+
+                offsetQuoteItems.push({
+                    id: `offset-item-${Date.now()}-${offsetQuoteItems.length}`,
+                    signature: line.signature,
+                    data: JSON.parse(JSON.stringify(lastCalculatedData)),
+                    context
+                });
+                renderGlobalQuote();
+            });
+
+            offsetQuoteItemsList.addEventListener('click', function(event) {
+                const layoutButton = event.target.closest('[data-layout-item-id]');
+                if (layoutButton) {
+                    const line = getQuoteLines().find(item => item.id === layoutButton.dataset.layoutItemId);
+                    if (line) openLayoutPreview(line.data);
+                    return;
+                }
+                const removeButton = event.target.closest('[data-remove-item-id]');
+                if (removeButton) {
+                    offsetQuoteItems = offsetQuoteItems.filter(item => item.id !== removeButton.dataset.removeItemId);
+                    renderGlobalQuote();
+                }
+            });
 
             // Switch Method (Offset vs Digital)
             function setMethod(method) {
@@ -1409,12 +1849,14 @@
                     specFinalSize.textContent = '-';
                     specSheetPerRim.textContent = '-';
                     specPlanoYield.textContent = '-';
+                    specUpPerSheet.textContent = '-';
                     specPressSize.textContent = '-';
                     return;
                 }
                 specFinalSize.textContent = opt.getAttribute('data-final-size') || '-';
                 specSheetPerRim.textContent = opt.getAttribute('data-sheet-per-rim') || '-';
                 specPlanoYield.textContent = opt.getAttribute('data-plano-yield') || '-';
+                specUpPerSheet.textContent = opt.getAttribute('data-up-per-sheet') || '-';
                 specPressSize.textContent = opt.getAttribute('data-press-size') || '-';
 
                 updateDigitalSheetsNotice();
@@ -1683,14 +2125,6 @@
                 const leadTime = document.getElementById('lead_time')?.value || 3;
                 const notes = document.getElementById('notes')?.value || '';
 
-                // Diskon input
-                const discountType = document.querySelector('input[name="discount_type"]:checked')?.value ||
-                    'none';
-                let discountValue = discountValueInput ? discountValueInput.value.trim() : '';
-                if (discountType === 'nominal') {
-                    discountValue = discountValue.replace(/\./g, '');
-                }
-
                 if (!productId || !planoMaterialId) {
                     return;
                 }
@@ -1701,6 +2135,8 @@
                 } else {
                     if (!digitalPieces || parseInt(digitalPieces) <= 0) return;
                 }
+                const requestSignature = getCurrentCalculationSignature();
+                renderGlobalQuote();
 
                 if (calcAbortController) {
                     calcAbortController.abort();
@@ -1743,8 +2179,8 @@
                             customer_phone: customerPhone,
                             lead_time: leadTime,
                             notes: notes,
-                            discount_type: discountType,
-                            discount_value: discountValue
+                            discount_type: 'none',
+                            discount_value: 0
                         })
                     });
 
@@ -1754,27 +2190,15 @@
                         showNotificationToast('Gagal Menghitung', res.message || 'Terjadi kesalahan sistem.', 'error');
                         return;
                     }
+                    if (requestSignature !== getCurrentCalculationSignature()) return;
 
                     const data = res.data;
                     lastCalculatedData = data;
+                    lastCalculatedSignature = requestSignature;
                     currentMatrixData = res.matrix;
-
-                    // Update Live Discount Box
-                    if (data.totals && data.totals.discount_amount && data.totals.discount_amount > 0) {
-                        liveDiscountWrap.style.display = 'block';
-                        liveSubtotalPrice.textContent = formatRupiah(data.totals.subtotal);
-                        const desc = data.totals.discount_type === 'percentage' ?
-                            (data.totals.discount_value + '%') :
-                            'Nominal';
-                        liveDiscountDesc.textContent = desc;
-                        liveDiscountAmount.textContent = '- ' + formatRupiah(data.totals.discount_amount);
-                    } else {
-                        liveDiscountWrap.style.display = 'none';
-                    }
 
                     // Mode Digital Print A3+
                     if (res.method === 'digital') {
-                        liveTotalSellingPrice.textContent = formatRupiah(data.totals.total_selling_price);
                         liveSellingPricePerRim.textContent = data.specs.pieces.toLocaleString('id-ID') +
                             ' Lembar';
                         liveSellingPricePerPcs.textContent = formatRupiah(data.totals.selling_price_per_pcs);
@@ -1805,7 +2229,6 @@
                         renderDigitalMatrixTable();
                     } else {
                         // Mode Cetak Mesin Offset
-                        liveTotalSellingPrice.textContent = formatRupiah(data.totals.total_selling_price);
                         liveSellingPricePerRim.textContent = formatRupiah(data.totals.selling_price_per_rim);
                         liveSellingPricePerPcs.textContent = formatRupiah(data.totals.selling_price_per_pcs);
                         priceTypeBadge.textContent = priceType === 'division' ? 'Harga Divisi' : 'Harga Umum';
@@ -1849,8 +2272,7 @@
                         renderOffsetMatrixTable(currentMatrixSide);
                     }
 
-                    // Hitung dan perbarui kalkulasi PPN 11% dan Grand Total
-                    calculateTaxAndTotal();
+                    renderGlobalQuote();
 
                 } catch (err) {
                     if (err.name === 'AbortError') {
@@ -1886,22 +2308,24 @@
 
             // Modal Preview Event Listeners
             function populateModal() {
-                if (!lastCalculatedData) return;
-                const d = lastCalculatedData;
-
-                const custName = (document.getElementById('customer_name')?.value || '').trim() || (d.customer && d
-                    .customer.name !== '-' ? d.customer.name : '') || 'Pelanggan Umum';
-                const custPhone = (document.getElementById('customer_phone')?.value || '').trim() || (d.customer &&
-                    d.customer.phone !== '-' ? d.customer.phone : '') || '-';
+                const lines = getQuoteLines();
+                if (!lines.length) return;
+                const firstData = lines[0].data;
+                const totals = getGlobalQuoteTotals(lines);
+                const methods = [...new Set(lines.map(item => item.method))];
+                const custName = (document.getElementById('customer_name')?.value || '').trim() ||
+                    (firstData.customer?.name && firstData.customer.name !== '-' ? firstData.customer.name : '') ||
+                    'Pelanggan Umum';
+                const custPhone = (document.getElementById('customer_phone')?.value || '').trim() ||
+                    (firstData.customer?.phone && firstData.customer.phone !== '-' ? firstData.customer.phone : '') || '-';
                 const leadTimeVal = (document.getElementById('lead_time')?.value || '').trim();
-                const leadTimeStr = leadTimeVal ? (leadTimeVal + ' hari kerja') : (d.customer?.lead_time ||
-                    '3 hari kerja');
+                const leadTimeStr = leadTimeVal ? (leadTimeVal + ' hari kerja') : (firstData.customer?.lead_time || '3 hari kerja');
                 const locSelect = document.getElementById('location_id');
-                const custLocation = locSelect && locSelect.selectedIndex >= 0 && locSelect.options[locSelect
-                    .selectedIndex].text ? locSelect.options[locSelect.selectedIndex].text : (d.customer
-                    ?.location || '-');
-                const notesVal = (document.getElementById('customer_notes')?.value || document.getElementById('notes')?.value || '').trim() || (d.customer?.notes ||
-                '');
+                const custLocation = locSelect && locSelect.selectedIndex >= 0 && locSelect.options[locSelect.selectedIndex].text
+                    ? locSelect.options[locSelect.selectedIndex].text
+                    : (firstData.customer?.location || '-');
+                const notesVal = (document.getElementById('customer_notes')?.value ||
+                    document.getElementById('notes')?.value || '').trim() || (firstData.customer?.notes || '');
 
                 document.getElementById('modalLeadTime').textContent = leadTimeStr;
                 document.getElementById('modalCustomerName').textContent = custName;
@@ -1934,102 +2358,60 @@
                     }
                 }
 
-                if (currentMethod === 'digital' || d.mode === 'digital' || d.method === 'digital') {
-                    document.getElementById('modalMainTitle').textContent =
-                        'Surat Penawaran Cetak Brosur (Digital Print A3+)';
-                    document.getElementById('modalSystemSub').textContent =
-                        'Printing Management System · Estimator Digital Print A3+';
+                document.getElementById('modalMainTitle').textContent = 'Surat Penawaran Cetak Brosur';
+                document.getElementById('modalSystemSub').textContent =
+                    `Printing Management System · ${lines.length} item · ${methods.length === 2 ? 'Offset + Digital A3+' : methods[0] === 'digital' ? 'Digital Print A3+' : 'Cetak Offset'}`;
+                document.getElementById('modalProductName').textContent = `${lines.length} item brosur`;
+                document.getElementById('modalMaterialName').textContent = [...new Set(lines.map(item => item.materialName))].join(', ');
+                document.getElementById('modalPrintSide').textContent = 'Sesuai spesifikasi tiap item';
+                document.getElementById('modalQty').textContent = 'Rincian kuantitas tercantum per item';
+                document.getElementById('modalFootTerms').textContent =
+                    '* Harga tiap item ditampilkan sebelum diskon. Diskon dan PPN dihitung satu kali pada total quotation.';
 
-                    document.getElementById('modalProductName').textContent = d.product.name + ' (' + d.product
-                        .size_name + ')';
-                    document.getElementById('modalMaterialName').textContent = d.material.name;
-                    document.getElementById('modalPrintSide').textContent = d.specs.print_sides === 2 ?
-                        '2 Sisi (Bolak-Balik)' : '1 Sisi (1 Muka)';
-                    document.getElementById('modalQty').textContent = d.specs.pieces.toLocaleString('id-ID') +
-                        ' Lembar (' + d.specs.a3_sheets_needed + ' lbr A3+)';
+                const itemsBody = document.getElementById('modalItemsBody');
+                itemsBody.replaceChildren();
+                lines.forEach(line => {
+                    const row = document.createElement('tr');
+                    const descriptionCell = document.createElement('td');
+                    descriptionCell.style.padding = '10px';
+                    const title = document.createElement('strong');
+                    title.textContent = line.itemName;
+                    const description = document.createElement('div');
+                    description.style.cssText = 'font-size: 11.5px; color: var(--t-muted);';
+                    description.textContent = line.description;
+                    descriptionCell.append(title, description);
+                    const qtyCell = document.createElement('td');
+                    qtyCell.style.cssText = 'padding: 10px; text-align: center;';
+                    qtyCell.textContent = line.qtyText;
+                    const priceCell = document.createElement('td');
+                    priceCell.style.cssText = 'padding: 10px; text-align: right;';
+                    priceCell.textContent = `${formatRupiah(line.unitPrice)} / rim`;
+                    const amountCell = document.createElement('td');
+                    amountCell.style.cssText = 'padding: 10px; text-align: right; font-weight: 700;';
+                    amountCell.textContent = formatRupiah(line.amount);
+                    row.append(descriptionCell, qtyCell, priceCell, amountCell);
+                    itemsBody.appendChild(row);
+                });
 
-                    document.getElementById('modalItemTitle').textContent = 'Brosur ' + d.material.name + ' (' + d
-                        .product.name + ')';
-                    document.getElementById('modalItemDesc').textContent = 'Digital Print A3+ Full Color · ' + (d
-                            .specs.print_sides === 2 ? '2 Sisi Bolak-Balik' : '1 Sisi') + ' · ' + d.specs
-                        .a3_sheets_needed + ' lbr A3+ · Potong Standar';
-                    document.getElementById('modalItemQty').textContent = d.specs.pieces.toLocaleString('id-ID') +
-                        ' Lembar';
-                    document.getElementById('modalItemUnitPrice').textContent = formatRupiah(d.totals
-                        .selling_price_per_pcs) + ' / pcs';
-                    document.getElementById('modalItemSubtotal').textContent = formatRupiah(d.totals.subtotal || d
-                        .totals.total_selling_price);
-
-                    document.getElementById('modalFootTerms').textContent =
-                        '* Penawaran ini berlaku selama 14 hari sejak tanggal diterbitkan. Harga sudah termasuk cetak mesin Digital Print A3+ Full Color dan ongkos potong standar.';
-                } else {
-                    document.getElementById('modalMainTitle').textContent =
-                        'Surat Penawaran Cetak Brosur (Mesin Offset SM 52)';
-                    document.getElementById('modalSystemSub').textContent =
-                        'Printing Management System · Estimator Cetak Mesin Offset';
-
-                    document.getElementById('modalProductName').textContent = d.product.name + ' (' + d.product
-                        .final_length + ' x ' + d.product.final_width + ' cm)';
-                    document.getElementById('modalMaterialName').textContent = d.material.name;
-                    document.getElementById('modalPrintSide').textContent = d.input.print_sides === 2 ?
-                        '2 Sisi (2 Muka Balikan)' : '1 Sisi (1 Muka)';
-                    document.getElementById('modalQty').textContent = d.input.rims + ' Rim (' + d.input.total_pcs
-                        .toLocaleString('id-ID') + ' pcs)';
-
-                    document.getElementById('modalItemTitle').textContent = 'Brosur ' + d.material.name + ' (' + d
-                        .product.name + ')';
-                    document.getElementById('modalItemDesc').textContent = 'Offset SM 52 4 Warna (CMYK) · ' + (d
-                            .input
-                            .print_sides === 2 ? '2 Muka' : '1 Muka') +
-                        ' · Plat CTP & Kertas Plano · Potong Standar';
-                    document.getElementById('modalItemQty').textContent = d.input.rims + ' Rim';
-                    document.getElementById('modalItemUnitPrice').textContent = formatRupiah(d.totals
-                        .selling_price_per_rim) + ' / rim';
-                    document.getElementById('modalItemSubtotal').textContent = formatRupiah(d.totals
-                        .subtotal || d.totals.total_selling_price);
-
-                    document.getElementById('modalFootTerms').textContent =
-                        '* Penawaran ini berlaku selama 14 hari sejak tanggal diterbitkan. Harga sudah termasuk plat CTP 4 warna, kertas plano, cetak mesin offset SM 52, dan ongkos potong standar.';
-                }
-
-                // Tampilkan Rincian Subtotal & Diskon jika ada diskon
                 const subtotalRow = document.getElementById('modalSubtotalRow');
                 const subtotalAmount = document.getElementById('modalSubtotalAmount');
                 const discountRow = document.getElementById('modalDiscountRow');
                 const discountLabel = document.getElementById('modalDiscountLabel');
                 const discountAmount = document.getElementById('modalDiscountAmount');
 
-                if (d.totals && d.totals.discount_amount && d.totals.discount_amount > 0) {
-                    if (subtotalRow) subtotalRow.style.display = 'table-row';
-                    if (subtotalAmount) subtotalAmount.textContent = formatRupiah(d.totals.subtotal);
-                    if (discountRow) discountRow.style.display = 'table-row';
-                    const desc = d.totals.discount_type === 'percentage' ?
-                        (d.totals.discount_value + '%') :
-                        'Nominal';
-                    if (discountLabel) discountLabel.textContent = desc;
-                    if (discountAmount) discountAmount.textContent = '- ' + formatRupiah(d.totals.discount_amount);
-                } else {
-                    if (subtotalRow) subtotalRow.style.display = 'none';
-                    if (discountRow) discountRow.style.display = 'none';
-                }
-
-                // Hitung PPN jika opsi PPN aktif
-                const isTax = $('#tax_enabled_check').is(':checked');
-                const subtotal = Number(d.totals.subtotal) || Number(d.totals.total_selling_price) || 0;
-                const discAmt = Number(d.totals.discount_amount) || 0;
-                const dpp = Math.max(0, subtotal - discAmt);
-                const taxAmount = isTax ? Math.round(dpp * 0.11) : 0;
-                const grandTotalWithTax = dpp + taxAmount;
+                subtotalRow.style.display = 'table-row';
+                subtotalAmount.textContent = formatRupiah(totals.subtotal);
+                discountRow.style.display = totals.discountAmount > 0 ? 'table-row' : 'none';
+                discountLabel.textContent = totals.discountType === 'percentage'
+                    ? `${totals.discountValue}%`
+                    : 'Nominal';
+                discountAmount.textContent = '- ' + formatRupiah(totals.discountAmount);
 
                 const taxRow = document.getElementById('modalTaxRow');
                 const taxAmountEl = document.getElementById('modalTaxAmount');
-                if (isTax && taxAmount > 0) {
-                    if (taxRow) taxRow.style.display = 'table-row';
-                    if (taxAmountEl) taxAmountEl.textContent = '+ ' + formatRupiah(taxAmount);
-                } else {
-                    if (taxRow) taxRow.style.display = 'none';
-                }
-                document.getElementById('modalGrandTotal').textContent = formatRupiah(grandTotalWithTax);
+                taxRow.style.display = totals.isTaxEnabled ? 'table-row' : 'none';
+                taxAmountEl.textContent = '+ ' + formatRupiah(totals.taxAmount);
+                document.getElementById('modalGrandTotal').textContent = formatRupiah(totals.grandTotal);
             }
 
             function openModal() {
@@ -2044,20 +2426,18 @@
             }
 
             btnOpenModal.addEventListener('click', async function() {
-                if (!lastCalculatedData) {
+                if (!getQuoteLines().length) {
                     await executeCalculation();
+                }
+                if (!getQuoteLines().length) {
+                    showNotificationToast('Kalkulasi Belum Siap', 'Silakan tunggu hasil kalkulasi item sebelum membuka preview.', 'warning');
+                    return;
                 }
                 openModal();
             });
 
             btnCloseModal.addEventListener('click', closeModal);
             btnCancelModal.addEventListener('click', closeModal);
-
-            modal.addEventListener('click', function(e) {
-                if (e.target === modal) {
-                    closeModal();
-                }
-            });
 
             btnPrintEstimation.addEventListener('click', function() {
                 window.print();
@@ -2113,53 +2493,43 @@
 
             async function copyFormattedWhatsAppOffset(e) {
                 const btn = e ? e.currentTarget : null;
-                if (!lastCalculatedData) {
+                if (!getQuoteLines().length) {
                     await executeCalculation();
                 }
-                if (!lastCalculatedData) return;
-                const d = lastCalculatedData;
+                const lines = getQuoteLines();
+                if (!lines.length) {
+                    showNotificationToast('Kalkulasi Belum Siap', 'Silakan tunggu hasil kalkulasi item sebelum menyalin penawaran.', 'warning');
+                    return;
+                }
+                const totals = getGlobalQuoteTotals(lines);
+                const firstData = lines[0].data;
 
                 const custName = (document.getElementById('customer_name')?.value || '').trim() ||
                     $('#customer_id option:selected').data('name') ||
-                    (d.customer && d.customer.name !== '-' ? d.customer.name : '') || 'Pelanggan';
+                    (firstData.customer && firstData.customer.name !== '-' ? firstData.customer.name : '') || 'Pelanggan';
                 const notes = (document.getElementById('customer_notes')?.value || document.getElementById('notes')?.value || '').trim() ||
-                    (d.customer?.notes || '');
+                    (firstData.customer?.notes || '');
                 const leadTimeVal = (document.getElementById('lead_time')?.value || '').trim();
-                const leadTimeStr = leadTimeVal ? (leadTimeVal + ' Hari Kerja') : (d.customer?.lead_time || '3 Hari Kerja');
-
-                const isDigital = (currentMethod === 'digital' || d.mode === 'digital' || d.method === 'digital');
-                const prodTitle = isDigital ?
-                    `Cetak Brosur Digital Print A3+ (${d.product.name} - ${d.product.size_name})` :
-                    `Cetak Brosur Mesin Offset SM 52 (${d.product.name} - ${d.product.final_length}x${d.product.final_width} cm)`;
-                const matName = d.material?.name || '-';
-                const printSide = isDigital ?
-                    (d.specs.print_sides === 2 ? '2 Sisi (Bolak-Balik)' : '1 Sisi (1 Muka)') :
-                    (d.input.print_sides === 2 ? '2 Sisi (2 Muka Balikan)' : '1 Sisi (1 Muka)');
-                const qtyText = isDigital ?
-                    `${d.specs.pieces.toLocaleString('id-ID')} Lembar (${d.specs.a3_sheets_needed} lbr A3+)` :
-                    `${d.input.rims} Rim (${d.input.total_pcs.toLocaleString('id-ID')} pcs)`;
-                const grandTotal = formatRupiah(d.totals.total_selling_price);
-                const unitPriceStr = isDigital ?
-                    `${formatRupiah(d.totals.selling_price_per_pcs)} / pcs` :
-                    `${formatRupiah(d.totals.selling_price_per_rim)} / rim (${formatRupiah(d.totals.selling_price_per_pcs)} / pcs)`;
-
-                let discountLine = '';
-                if (d.totals && d.totals.discount_amount && Number(d.totals.discount_amount) > 0) {
-                    const discDesc = d.totals.discount_type === 'percentage' ? `${d.totals.discount_value}%` : 'Nominal';
-                    discountLine = `*Diskon (${discDesc}):* -${formatRupiah(d.totals.discount_amount)} (Subtotal: ${formatRupiah(d.totals.subtotal)})`;
-                }
+                const leadTimeStr = leadTimeVal ? (leadTimeVal + ' Hari Kerja') : (firstData.customer?.lead_time || '3 Hari Kerja');
+                const discountLine = totals.discountAmount > 0
+                    ? `*Diskon (${totals.discountType === 'percentage' ? totals.discountValue + '%' : 'Nominal'}):* -${formatRupiah(totals.discountAmount)}`
+                    : '';
+                const taxLine = totals.isTaxEnabled ? `*PPN 11%:* +${formatRupiah(totals.taxAmount)}` : '';
+                const itemLines = lines.map((line, index) =>
+                    `${index + 1}. *${line.itemName}* — ${line.description}\n   ${formatRupiah(line.amount)}`
+                );
 
                 const textLines = [
                     `*SURAT PENAWARAN HARGA (SPH) - CIPTA GRAFIKA*`,
                     `Kepada Yth: *${custName}*`,
                     `Tanggal: ${new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}`,
                     `---------------------------------------------`,
-                    `*Produk:* ${prodTitle}`,
-                    `*Material / Bahan:* ${matName}`,
-                    `*Sisi Cetak:* ${printSide}`,
-                    `*Kuantitas:* ${qtyText}`,
+                    `*Rincian ${lines.length} Item:*`,
+                    ...itemLines,
+                    `*Subtotal:* ${formatRupiah(totals.subtotal)}`,
                     discountLine,
-                    `*Total Estimasi:* *${grandTotal}* (${unitPriceStr})`,
+                    taxLine,
+                    `*Total Keseluruhan:* *${formatRupiah(totals.grandTotal)}*`,
                     `*Estimasi Pengerjaan:* ${leadTimeStr}`,
                     notes ? `*Catatan Khusus:* ${notes}` : '',
                     `---------------------------------------------`,
@@ -2200,6 +2570,7 @@
 
             function debounceCalculation(delay = 250) {
                 clearTimeout(calcDebounceTimer);
+                renderGlobalQuote();
                 calcDebounceTimer = setTimeout(() => {
                     executeCalculation();
                 }, delay);
@@ -2279,7 +2650,7 @@
                         discountValueField.style.display = 'none';
                         discountValueInput.disabled = true;
                         discountValueInput.value = '';
-                        executeCalculation();
+                        renderGlobalQuote();
                         return;
                     }
 
@@ -2299,9 +2670,7 @@
                     }
 
                     discountValueInput.focus();
-                    if (discountValueInput.value.trim() !== '') {
-                        executeCalculation();
-                    }
+                    renderGlobalQuote();
                 });
             });
 
@@ -2325,47 +2694,14 @@
                     }).format(Number(raw)) : '';
                 }
 
-                debounceCalculation(350);
+                renderGlobalQuote();
             });
 
             // -------------------------------------------------------------
             // CETAKIA INTEGRATION & TAX (PPN 11%) CALCULATION (DEV MODE)
             // -------------------------------------------------------------
             function calculateTaxAndTotal() {
-                if (!lastCalculatedData || !lastCalculatedData.totals) return;
-                const isTaxEnabled = $('#tax_enabled_check').is(':checked');
-                const subtotal = Number(lastCalculatedData.totals.subtotal) || Number(lastCalculatedData.totals.total_selling_price) || 0;
-                const discountAmount = Number(lastCalculatedData.totals.discount_amount) || 0;
-                const dpp = Math.max(0, subtotal - discountAmount);
-                const taxAmount = isTaxEnabled ? Math.round(dpp * 0.11) : 0;
-                const grandTotalWithTax = dpp + taxAmount;
-
-                if (isTaxEnabled) {
-                    $('#liveTaxDetailsRow').slideDown(150);
-                    $('#liveTaxBaseAmount').text(formatRupiah(dpp));
-                    $('#liveTaxPpnRow').show();
-                    $('#liveTaxAmount').text('+ ' + formatRupiah(taxAmount));
-                } else {
-                    $('#liveTaxDetailsRow').slideUp(150);
-                }
-
-                $('#liveTotalSellingPrice').text(formatRupiah(grandTotalWithTax));
-
-                // Recalculate price per rim and price per pcs with tax
-                const isDigital = (currentMethod === 'digital' || lastCalculatedData.mode === 'digital' || lastCalculatedData.method === 'digital');
-                let totalPcs = 1;
-                let totalRims = 1;
-
-                if (isDigital) {
-                    totalPcs = Number(lastCalculatedData.specs?.pieces) || 100;
-                    $('#liveSellingPricePerRim').text(totalPcs.toLocaleString('id-ID') + ' Lembar');
-                    $('#liveSellingPricePerPcs').text(formatRupiah(grandTotalWithTax / totalPcs));
-                } else {
-                    totalRims = Number(lastCalculatedData.input?.rims) || 1;
-                    totalPcs = totalRims * 500;
-                    $('#liveSellingPricePerRim').text(formatRupiah(grandTotalWithTax / totalRims));
-                    $('#liveSellingPricePerPcs').text(formatRupiah(grandTotalWithTax / totalPcs));
-                }
+                renderGlobalQuote();
             }
 
             $('#tax_enabled_check').on('change', function() {
@@ -2434,11 +2770,12 @@
             $('#btnSendToCetakia').on('click', async function(e) {
                 e.preventDefault();
 
-                if (!lastCalculatedData) {
+                if (!getQuoteLines().length) {
                     await executeCalculation();
                 }
 
-                if (!lastCalculatedData || !lastCalculatedData.totals) {
+                const lines = getQuoteLines();
+                if (!lines.length) {
                     showNotificationToast('Perhitungan Belum Siap', 'Silakan lengkapi formulir estimasi terlebih dahulu hingga hasil hitungan muncul.', 'warning');
                     return;
                 }
@@ -2464,57 +2801,44 @@
                     return;
                 }
 
-                const isTax = $('#tax_enabled_check').is(':checked');
-                const subtotal = Number(lastCalculatedData.totals.subtotal) || Number(lastCalculatedData.totals.total_selling_price) || 0;
-                const discAmt = Number(lastCalculatedData.totals.discount_amount) || 0;
-                const dpp = Math.max(0, subtotal - discAmt);
-                const taxAmt = isTax ? Math.round(dpp * 0.11) : 0;
-                const grandTotal = dpp + taxAmt;
+                const totals = getGlobalQuoteTotals(lines);
+                const subtotal = lines.reduce((sum, line) => sum + line.amount, 0);
 
                 const custName = $('#customer_id option:selected').data('name') || $('#customer_id option:selected').text().trim() || 'Pelanggan Terpilih';
                 const salesName = $('#cetakia_user_id option:selected').text().trim() || '-';
                 const termsText = $('#cetakia_terms option:selected').text().trim() || 'Cash / Tunai';
-
-                const isDigital = (currentMethod === 'digital' || lastCalculatedData.mode === 'digital' || lastCalculatedData.method === 'digital');
-                let itemName = '';
-                let itemDesc = '';
-                let itemQty = 1;
-                let itemPrice = 0;
-
-                if (isDigital) {
-                    const pieces = Number(lastCalculatedData.specs?.pieces) || 100;
-                    // Sesuai arahan: Brosur dikirim dengan satuan Rim
-                    const rimEq = Math.round((pieces / 500) * 100) / 100;
-                    itemQty = rimEq > 0 ? rimEq : 1;
-                    itemPrice = Math.round((subtotal / itemQty) * 100) / 100;
-                    itemName = (lastCalculatedData.material?.name || lastCalculatedData.specs?.material_name || lastCalculatedData.product?.name || 'Brosur').trim();
-                    itemDesc = [
-                        (lastCalculatedData.material?.name || '-'),
-                        (lastCalculatedData.specs?.print_sides === 2 ? '2 Sisi Bolak-Balik' : '1 Sisi'),
-                        itemQty + ' Rim (' + pieces.toLocaleString('id-ID') + ' pcs / ' + (lastCalculatedData.specs?.a3_sheets_needed || '-') + ' lbr A3+)',
-                        'Potong Jadi Standar'
-                    ].join('_');
-                } else {
-                    const rimCount = Number(lastCalculatedData.input?.rims) || 1;
-                    const totalPieces = Number(lastCalculatedData.input?.total_pcs) || (rimCount * 500);
-                    itemQty = rimCount;
-                    itemPrice = Number(lastCalculatedData.totals?.selling_price_per_rim) || (itemQty > 0 ? Math.round((subtotal / itemQty) * 100) / 100 : subtotal);
-                    itemName = (lastCalculatedData.material?.name || lastCalculatedData.product?.name || 'Brosur').trim();
-                    itemDesc = [
-                        (lastCalculatedData.material?.name || '-'),
-                        itemQty + ' Rim (' + totalPieces.toLocaleString('id-ID') + ' pcs)',
-                        (lastCalculatedData.input?.print_sides === 2 ? '2 Sisi Balikan' : '1 Sisi Muka'),
-                        'Plat CTP SM 52_Kertas Plano_Potong Standar'
-                    ].join('_');
-                }
+                const totalHpp = lines.reduce((sum, line) => sum + line.totalHpp, 0);
+                const methods = [...new Set(lines.map(line => line.method))];
+                const payloadItems = lines.map(line => ({
+                    type: 'product',
+                    item: line.materialName || line.itemName,
+                    material_name: line.materialName,
+                    description: line.description.replace(/[·,]/g, '_'),
+                    qty: line.quantity,
+                    price: line.quantity > 0 ? line.amount / line.quantity : line.amount,
+                    unit_id: '019b8a5f-2942-7383-be6b-a7984193d8ab',
+                    unit_name: 'Rim',
+                    unit_code: 'rim',
+                    amount: line.amount,
+                    hpp_per_unit: line.quantity > 0 ? line.totalHpp / line.quantity : line.totalHpp,
+                    total_hpp: line.totalHpp,
+                    profit: line.amount - line.totalHpp,
+                    technical_details: {
+                        production_method: line.method,
+                        product_name: line.productName,
+                        product_size: line.productSize,
+                        quantity_details: line.qtyText
+                    }
+                }));
+                const totalProfit = subtotal - totalHpp;
 
                 // Isi data ringkasan ke modal konfirmasi
                 $('#confirmCustomerName').text(custName);
                 $('#confirmSalesName').text(salesName);
-                $('#confirmItemDesc').text(itemName + ' (' + itemQty + ' Rim)');
+                $('#confirmItemDesc').text(`${lines.length} item · ${methods.length === 2 ? 'Offset + Digital A3+' : methods[0] === 'digital' ? 'Digital A3+' : 'Offset'}`);
                 $('#confirmTermsText').text(termsText);
-                $('#confirmTaxText').text(isTax ? 'PPN 11% (+ ' + formatRupiah(taxAmt) + ')' : 'Non-PPN (0%)');
-                $('#confirmGrandTotal').text(formatRupiah(grandTotal));
+                $('#confirmTaxText').text(totals.isTaxEnabled ? 'PPN 11% (+ ' + formatRupiah(totals.taxAmount) + ')' : 'Non-PPN (0%)');
+                $('#confirmGrandTotal').text(formatRupiah(totals.grandTotal));
 
                 // Simpan payload untuk dieksekusi dari modal konfirmasi
                 pendingCetakiaPayload = {
@@ -2527,35 +2851,29 @@
                     notes: ($('#customer_notes').val() || '').trim(),
                     terms: parseInt($('#cetakia_terms').val()) || 0,
                     sub_total: subtotal,
-                    discount_enabled: discAmt > 0,
-                    discount_type: lastCalculatedData.totals?.discount_type === 'percentage' ? 'percent' : 'nominal',
-                    discount: lastCalculatedData.totals?.discount_value || 0,
-                    discount_amount: discAmt,
-                    tax_enabled: isTax,
-                    tax: isTax ? 11 : 0,
-                    tax_amount: taxAmt,
+                    discount_enabled: totals.discountAmount > 0,
+                    discount_type: totals.discountType === 'percentage' ? 'percent' : 'nominal',
+                    discount: totals.discountValue,
+                    discount_amount: totals.discountAmount,
+                    tax_enabled: totals.isTaxEnabled,
+                    tax: totals.isTaxEnabled ? 11 : 0,
+                    tax_amount: totals.taxAmount,
                     pph_enabled: false,
                     pph: 0,
                     pph_amount: 0,
-                    grand_total: grandTotal,
-                    items: [
-                        {
-                            type: 'product',
-                            item: itemName,
-                            material_name: lastCalculatedData.material?.name || '',
-                            description: itemDesc,
-                            qty: itemQty,
-                            price: itemPrice,
-                            unit_id: '019b8a5f-2942-7383-be6b-a7984193d8ab',
-                            unit_name: 'Rim',
-                            unit_code: 'rim',
-                            amount: subtotal
-                        }
-                    ],
+                    grand_total: totals.grandTotal,
+                    location_id: locationSelect.value || null,
+                    price_type: priceTypeSelect.value,
+                    estimation_type: 'brochure',
+                    total_hpp: totalHpp,
+                    total_profit: totalProfit,
+                    margin_percent: subtotal > 0 ? (totalProfit / subtotal) * 100 : 0,
+                    markup_percent: totalHpp > 0 ? (totalProfit / totalHpp) * 100 : 0,
+                    items: payloadItems,
                     _display: {
                         customerName: custName,
                         salesName: salesName,
-                        grandTotal: grandTotal
+                        grandTotal: totals.grandTotal
                     }
                 };
 
@@ -2630,6 +2948,9 @@
 
             form.addEventListener('reset', function() {
                 setTimeout(() => {
+                    offsetQuoteItems = [];
+                    lastCalculatedData = null;
+                    lastCalculatedSignature = null;
                     if (typeof $ !== 'undefined') {
                         if ($('#customer_id').length) $('#customer_id').val('').trigger('change.select2');
                         if ($('#cetakia_user_id').length) $('#cetakia_user_id').val($('#cetakia_user_id option:first').val()).trigger('change.select2');
@@ -2663,6 +2984,7 @@
                     updatePlanoBadges();
                     updateExcelEquivBadge();
                     updateQtyPieces();
+                    renderGlobalQuote();
                     executeCalculation();
                 }, 50);
             });
@@ -2999,6 +3321,382 @@
             .offset-sticky-card {
                 position: sticky;
                 top: 20px;
+            }
+        }
+
+        .offset-active-item,
+        .offset-quote-items,
+        .offset-global-controls {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-card);
+            padding: 14px;
+            margin-bottom: 14px;
+        }
+
+        .offset-active-item__head,
+        .offset-quote-items__head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .offset-active-item__head > div,
+        .offset-quote-items__head > div {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            gap: 3px;
+        }
+
+        .offset-active-item__head strong,
+        .offset-quote-items__head strong {
+            color: var(--t-base);
+            font-size: 13px;
+        }
+
+        .offset-active-item__head small,
+        .offset-quote-items__head small,
+        .offset-active-item .field-help {
+            color: var(--t-muted);
+            font-size: 11.5px;
+            line-height: 1.45;
+        }
+
+        .offset-active-item__prices {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 20px;
+            margin: 12px 0;
+            padding: 10px 0;
+            border-top: 1px dashed var(--border);
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .offset-active-item__prices > div {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .offset-active-item__prices > strong {
+            margin-left: auto;
+            color: var(--t-base);
+            font-size: 15px;
+        }
+
+        .offset-quote-items__head {
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .offset-quote-items__list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .offset-quote-item {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--bg-muted);
+        }
+
+        .offset-quote-item__details {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            gap: 3px;
+        }
+
+        .offset-quote-item__details strong,
+        .offset-quote-item__amount {
+            color: var(--t-base);
+            font-size: 12.5px;
+        }
+
+        .offset-quote-item__details small {
+            color: var(--t-muted);
+            font-size: 11px;
+            line-height: 1.4;
+            overflow-wrap: anywhere;
+        }
+
+        .offset-quote-item__actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .offset-quote-empty {
+            padding: 12px;
+            color: var(--t-muted);
+            font-size: 12px;
+            text-align: center;
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+        }
+
+        .offset-summary-col .discount-options {
+            grid-template-columns: 1fr;
+            gap: 7px;
+        }
+
+        .offset-summary-col .discount-option__content {
+            min-height: 48px;
+            padding: 8px 10px;
+        }
+
+        .offset-summary-col .discount-option__icon {
+            width: 30px;
+            height: 30px;
+        }
+
+        .offset-global-controls .field-label {
+            margin-bottom: 8px;
+        }
+
+        .offset-discount-suffix {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .offset-discount-summary {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin: 12px 0;
+            padding: 10px 12px;
+            border: 1px dashed rgba(239, 68, 68, 0.35);
+            border-radius: 8px;
+            background: rgba(239, 68, 68, 0.08);
+            font-size: 12px;
+        }
+
+        .offset-discount-summary > div,
+        .offset-tax-details > div {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .offset-discount-summary span {
+            color: var(--t-muted);
+        }
+
+        .offset-discount-summary strong {
+            color: var(--t-base);
+            text-align: right;
+        }
+
+        .offset-discount-summary__amount strong,
+        .offset-discount-summary__amount span {
+            color: #ef4444;
+            font-weight: 700;
+        }
+
+        .offset-tax-toggle {
+            margin-top: 12px;
+            padding: 10px 12px;
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: 9px;
+            background: rgba(59, 130, 246, 0.08);
+        }
+
+        .offset-tax-toggle__label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin: 0;
+            color: var(--t-base);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .offset-tax-toggle__label > span:first-child {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .offset-tax-toggle__label i {
+            color: #60a5fa;
+        }
+
+        .offset-tax-details {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 9px;
+            padding-top: 8px;
+            border-top: 1px dashed rgba(59, 130, 246, 0.25);
+            color: var(--t-muted);
+            font-size: 11.5px;
+        }
+
+        #liveTaxPpnRow strong,
+        #liveTaxPpnRow span {
+            color: #60a5fa;
+            font-weight: 700;
+        }
+
+        .offset-grand-total-box {
+            border-color: rgba(37, 99, 235, 0.3);
+            background: var(--primary-soft);
+            margin-top: 14px;
+            padding: 16px;
+        }
+
+        .offset-grand-total-box .selling-price-box-val {
+            margin: 6px 0;
+            color: var(--primary);
+            overflow-wrap: anywhere;
+        }
+
+        .offset-grand-total-sub {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            color: var(--t-muted);
+            font-size: 11px;
+        }
+
+        .offset-grand-total-sub .rounding-pill {
+            color: var(--t-muted);
+        }
+
+        .offset-layout-modal {
+            width: min(920px, calc(100vw - 28px));
+            max-height: 92vh;
+        }
+
+        .offset-layout-modal__body {
+            padding: 18px 22px 22px;
+            overflow-y: auto;
+        }
+
+        .offset-layout-meta {
+            margin-bottom: 14px;
+            color: var(--t-base);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .offset-layout-diagrams {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .offset-layout-diagram-card {
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg-muted);
+        }
+
+        .offset-layout-diagram-card > div {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .offset-layout-diagram-card strong {
+            color: var(--t-base);
+            font-size: 13px;
+        }
+
+        .offset-layout-diagram-card small {
+            color: var(--t-muted);
+            font-size: 11px;
+        }
+
+        .offset-layout-diagram-card svg {
+            display: block;
+            width: 100%;
+            max-height: 290px;
+            margin-top: 8px;
+        }
+
+        .layout-sheet {
+            fill: var(--bg-card);
+            stroke: var(--border);
+            stroke-width: 2;
+        }
+
+        .layout-piece {
+            fill: rgba(37, 99, 235, 0.22);
+            stroke: var(--primary);
+            stroke-width: 1.5;
+        }
+
+        .layout-sheet-label {
+            fill: var(--t-muted);
+            font-size: 11px;
+            font-family: inherit;
+        }
+
+        .offset-layout-disclaimer {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--t-muted);
+            font-size: 11.5px;
+            line-height: 1.5;
+        }
+
+        .offset-layout-disclaimer i {
+            color: #f59e0b;
+        }
+
+        @media (max-width: 640px) {
+            .offset-quote-item {
+                grid-template-columns: minmax(0, 1fr) auto;
+            }
+
+            .offset-quote-item__amount {
+                grid-column: 1;
+            }
+
+            .offset-quote-item__actions {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+            }
+
+            .offset-active-item__prices > strong {
+                width: 100%;
+                margin-left: 0;
+            }
+
+            .offset-layout-diagrams {
+                grid-template-columns: 1fr;
+            }
+
+            .offset-layout-modal__body {
+                padding: 14px;
             }
         }
 
