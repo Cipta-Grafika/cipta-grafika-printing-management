@@ -926,10 +926,23 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* 1. Normal State: Sticky Cells Must Be 100% Solid Opaque */
-        .details-digital-table thead th.details-digital-sticky {
+        /* 1. Normal State: Sticky Cells & Sticky Headers Must Be 100% Solid Opaque */
+        #a3plusPriceListTable thead th {
+            background-color: #f1f5f9 !important;
+            background-image: none !important;
+            color: #1e293b !important;
+            z-index: 12 !important;
+        }
+
+        :root[data-theme="dark"] #a3plusPriceListTable thead th {
+            background-color: #1a2237 !important;
+            color: #e2e8f0 !important;
+        }
+
+        .details-digital-table thead th.details-digital-sticky,
+        #a3plusPriceListTable thead th.details-digital-sticky {
             position: sticky !important;
-            z-index: 20 !important;
+            z-index: 25 !important;
         }
 
         .details-digital-table tbody td.details-digital-sticky {
@@ -964,38 +977,42 @@
             background-image: none !important;
         }
 
-        /* Table Column Group Headers (Theme Adaptive, No Dull Blue) */
-        .details-digital-table thead th.details-digital-group--general_single,
-        .details-digital-table thead th.details-digital-group--general_double {
-            background-color: rgba(245, 158, 11, 0.09) !important;
+        /* Table Column Group Headers (100% Solid & Selaras dengan Background Tbody Light/Dark) */
+        #a3plusPriceListTable thead th.details-digital-group--general_single,
+        #a3plusPriceListTable thead th.details-digital-group--general_double {
+            background-color: #fef5e7 !important;
+            background-image: none !important;
             color: #92400e !important;
             font-weight: 700;
-            border-bottom: 1px solid rgba(245, 158, 11, 0.25);
+            border-bottom: 1px solid var(--border) !important;
         }
 
-        .details-digital-table thead th.details-digital-group--division_single,
-        .details-digital-table thead th.details-digital-group--division_double {
-            background-color: rgba(139, 92, 246, 0.08) !important;
-            color: #5b21b6 !important;
+        #a3plusPriceListTable thead th.details-digital-group--division_single,
+        #a3plusPriceListTable thead th.details-digital-group--division_double {
+            background-color: #e7f8f2 !important;
+            background-image: none !important;
+            color: #065f46 !important;
             font-weight: 700;
-            border-bottom: 1px solid rgba(139, 92, 246, 0.25);
+            border-bottom: 1px solid var(--border) !important;
         }
 
-        :root[data-theme="dark"] .details-digital-table thead th.details-digital-group--general_single,
-        :root[data-theme="dark"] .details-digital-table thead th.details-digital-group--general_double {
-            background-color: rgba(245, 158, 11, 0.16) !important;
+        :root[data-theme="dark"] #a3plusPriceListTable thead th.details-digital-group--general_single,
+        :root[data-theme="dark"] #a3plusPriceListTable thead th.details-digital-group--general_double {
+            background-color: #2b282a !important;
+            background-image: none !important;
             color: #fbbf24 !important;
-            border-bottom-color: rgba(245, 158, 11, 0.35);
+            border-bottom: 1px solid var(--border) !important;
         }
 
-        :root[data-theme="dark"] .details-digital-table thead th.details-digital-group--division_single,
-        :root[data-theme="dark"] .details-digital-table thead th.details-digital-group--division_double {
-            background-color: rgba(139, 92, 246, 0.15) !important;
-            color: #c4b5fd !important;
-            border-bottom-color: rgba(139, 92, 246, 0.35);
+        :root[data-theme="dark"] #a3plusPriceListTable thead th.details-digital-group--division_single,
+        :root[data-theme="dark"] #a3plusPriceListTable thead th.details-digital-group--division_double {
+            background-color: #142b35 !important;
+            background-image: none !important;
+            color: #34d399 !important;
+            border-bottom: 1px solid var(--border) !important;
         }
 
-        /* Markup Pill Styling - Amber / Gold for General, Violet / Lavender for Division */
+        /* Markup Pill Styling - Amber / Gold for General, Emerald / Mint for Division */
         .markup-pill {
             display: inline-flex;
             align-items: center;
@@ -1009,7 +1026,7 @@
             letter-spacing: 0.02em;
         }
 
-        /* Light Theme: Amber for General, Violet for Division */
+        /* Light Theme: Amber for General, Emerald for Division */
         .markup-pill--general {
             background: #fef3c7;
             color: #92400e;
@@ -1017,12 +1034,12 @@
         }
 
         .markup-pill--division {
-            background: #ede9fe;
-            color: #5b21b6;
-            border: 1px solid #ddd6fe;
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
         }
 
-        /* Dark Theme: Vibrant Amber for General, Lavender for Division */
+        /* Dark Theme: Vibrant Amber for General, Emerald for Division */
         :root[data-theme="dark"] .markup-pill--general {
             background: rgba(245, 158, 11, 0.2);
             color: #fde68a;
@@ -1030,9 +1047,9 @@
         }
 
         :root[data-theme="dark"] .markup-pill--division {
-            background: rgba(139, 92, 246, 0.2);
-            color: #ddd6fe;
-            border: 1px solid rgba(139, 92, 246, 0.45);
+            background: rgba(16, 185, 129, 0.2);
+            color: #a7f3d0;
+            border: 1px solid rgba(16, 185, 129, 0.45);
         }
 
         /* Pagination Buttons */
