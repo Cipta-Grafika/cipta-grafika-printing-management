@@ -42,37 +42,30 @@
                 <div class="merch-tab-container" style="margin-bottom: 20px;">
                     <div class="merch-tabs-nav" style="display: flex; flex-wrap: wrap; gap: 10px;">
                         <button type="button" class="merch-tab-btn active" data-tab="lanyard">
-                            <span class="tab-icon">🎗️</span>
                             <span class="tab-label">Tali Lanyard &amp; ID Card</span>
                             <span class="tab-badge">24 Tier</span>
                         </button>
                         <button type="button" class="merch-tab-btn" data-tab="nametag">
-                            <span class="tab-icon">🏷️</span>
                             <span class="tab-label">Papan Nama Dada (Name Tag)</span>
                             <span class="tab-badge">3 Varian</span>
                         </button>
                         <button type="button" class="merch-tab-btn" data-tab="plakat">
-                            <span class="tab-icon">🏆</span>
                             <span class="tab-label">Plakat Akrilik UV &amp; Kayu</span>
                             <span class="tab-badge">13 Tipe</span>
                         </button>
                         <button type="button" class="merch-tab-btn" data-tab="nota">
-                            <span class="tab-icon">📑</span>
                             <span class="tab-label">Buku Nota (NCR &amp; HVS)</span>
                             <span class="tab-badge">11 Varian</span>
                         </button>
                         <button type="button" class="merch-tab-btn" data-tab="mug">
-                            <span class="tab-icon">☕</span>
                             <span class="tab-label">Mug Sublimasi</span>
                             <span class="tab-badge">6 Tier</span>
                         </button>
                         <button type="button" class="merch-tab-btn" data-tab="pvccard">
-                            <span class="tab-icon">🪪</span>
                             <span class="tab-label">Kartu PVC (ID Card / KTA)</span>
                             <span class="tab-badge">7 Tier</span>
                         </button>
                         <button type="button" class="merch-tab-btn" data-tab="akrilikuv">
-                            <span class="tab-icon">💎</span>
                             <span class="tab-label">Bahan Akrilik UV (2 Muka)</span>
                             <span class="tab-badge">2 Varian</span>
                         </button>
@@ -415,12 +408,14 @@
                                             <div style="display: flex; gap: 12px; flex-wrap: wrap;">
                                                 <label class="choice-pill active" id="pillFastenerMagnet">
                                                     <input type="radio" name="nametag_fastener" value="magnet" checked>
-                                                    <i class="bi bi-magnet me-1"></i> Magnet Neodymium (Kuat &amp; Tidak
+                                                    <i class="bi bi-magnet me-1" style="margin-right: 10px;"></i> Magnet
+                                                    Neodymium (Kuat &amp; Tidak
                                                     Merusak Baju)
                                                 </label>
                                                 <label class="choice-pill" id="pillFastenerPeniti">
                                                     <input type="radio" name="nametag_fastener" value="peniti">
-                                                    <i class="bi bi-pin-angle me-1"></i> Peniti Stainless Standar
+                                                    <i class="bi bi-pin-angle me-1" style="margin-right: 10px;"></i>
+                                                    Peniti Stainless Standar
                                                 </label>
                                             </div>
                                         </div>
@@ -541,7 +536,8 @@
                                                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                                                     <label class="choice-pill active" id="pillPlakatWithBox">
                                                         <input type="radio" name="plakat_box" value="box" checked>
-                                                        <i class="bi bi-box2 me-1"></i> Termasuk Box Beludru
+                                                        <i class="bi bi-box2 me-1" style="margin-right: 10px;"></i>
+                                                        Termasuk Box Beludru
                                                     </label>
                                                     <label class="choice-pill" id="pillPlakatNoBox">
                                                         <input type="radio" name="plakat_box" value="tanpa_box">
@@ -581,25 +577,19 @@
                                         </div>
 
                                         {{-- Opsi Desain --}}
-                                        <div class="field"
-                                            style="padding: 13px 16px; border-radius: 10px; background: var(--bg-muted); border: 1px solid var(--border);">
-                                            <label
-                                                style="display: flex; align-items: center; gap: 12px; cursor: pointer; margin: 0; user-select: none;">
-                                                <input type="checkbox" id="checkPlakatDesign"
-                                                    style="width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0;">
-                                                <div>
-                                                    <span
-                                                        style="font-weight: 600; color: var(--t-base); font-size: 13px;">Tambah
-                                                        Jasa Desain /
-                                                        Setting Plakat (+ Rp 35.000)</span>
-                                                    <small
-                                                        style="display: block; color: var(--t-muted); font-size: 11.5px; margin-top: 2px;">
+                                        <label class="choice-check-card" for="checkPlakatDesign">
+                                            <input type="checkbox" id="checkPlakatDesign">
+                                            <div class="choice-check-card-body">
+                                                <div class="choice-check-card-text">
+                                                    <div class="choice-title">Tambah Jasa Desain / Setting Plakat (+ Rp 35.000)</div>
+                                                    <div class="choice-sub">
                                                         Centang jika pemesan belum memiliki file vector/siap cetak dan
                                                         membutuhkan tim desainer membuat layout plakat.
-                                                    </small>
+                                                    </div>
                                                 </div>
-                                            </label>
-                                        </div>
+                                                <span class="choice-check-indicator" aria-hidden="true"></span>
+                                            </div>
+                                        </label>
 
                                     </div>
 
@@ -736,45 +726,31 @@
 
                                         {{-- Opsi Nomorator & Jasa Desain Nota --}}
                                         <div style="display: flex; flex-direction: column; gap: 10px;">
-                                            <div
-                                                style="padding: 13px 16px; border-radius: 10px; background: var(--bg-muted); border: 1px solid var(--border);">
-                                                <label
-                                                    style="display: flex; align-items: center; gap: 12px; cursor: pointer; margin: 0; user-select: none;">
-                                                    <input type="checkbox" id="checkNotaNumerator" checked
-                                                        style="width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0;">
-                                                    <div>
-                                                        <span
-                                                            style="font-weight: 600; color: var(--t-base); font-size: 13px;">Tambah
-                                                            Nomorator
-                                                            Otomatis 6 Digit (Gratis / Standar)</span>
-                                                        <small
-                                                            style="display: block; color: var(--t-muted); font-size: 11.5px; margin-top: 2px;">
-                                                            Penomoran berurutan rapi di pojok nota (misal: No. 000001 s.d
-                                                            selesai).
-                                                        </small>
+                                            <label class="choice-check-card" for="checkNotaNumerator">
+                                                <input type="checkbox" id="checkNotaNumerator" checked>
+                                                <div class="choice-check-card-body">
+                                                    <div class="choice-check-card-text">
+                                                        <div class="choice-title">Tambah Nomorator Otomatis 6 Digit (Gratis / Standar)</div>
+                                                        <div class="choice-sub">
+                                                            Penomoran berurutan rapi di pojok nota (misal: No. 000001 s.d selesai).
+                                                        </div>
                                                     </div>
-                                                </label>
-                                            </div>
+                                                    <span class="choice-check-indicator" aria-hidden="true"></span>
+                                                </div>
+                                            </label>
 
-                                            <div
-                                                style="padding: 13px 16px; border-radius: 10px; background: var(--bg-muted); border: 1px solid var(--border);">
-                                                <label
-                                                    style="display: flex; align-items: center; gap: 12px; cursor: pointer; margin: 0; user-select: none;">
-                                                    <input type="checkbox" id="checkNotaDesign"
-                                                        style="width: 18px; height: 18px; accent-color: var(--primary); flex-shrink: 0;">
-                                                    <div>
-                                                        <span
-                                                            style="font-weight: 600; color: var(--t-base); font-size: 13px;">Jasa
-                                                            Setting /
-                                                            Pembuatan Desain Form Nota (+ Rp 30.000)</span>
-                                                        <small
-                                                            style="display: block; color: var(--t-muted); font-size: 11.5px; margin-top: 2px;">
-                                                            Centang jika pemesan belum memiliki file layout nota dan butuh
-                                                            didesainkan oleh tim kami.
-                                                        </small>
+                                            <label class="choice-check-card" for="checkNotaDesign">
+                                                <input type="checkbox" id="checkNotaDesign">
+                                                <div class="choice-check-card-body">
+                                                    <div class="choice-check-card-text">
+                                                        <div class="choice-title">Jasa Setting / Pembuatan Desain Form Nota (+ Rp 30.000)</div>
+                                                        <div class="choice-sub">
+                                                            Centang jika pemesan belum memiliki file layout nota dan butuh didesainkan oleh tim kami.
+                                                        </div>
                                                     </div>
-                                                </label>
-                                            </div>
+                                                    <span class="choice-check-indicator" aria-hidden="true"></span>
+                                                </div>
+                                            </label>
                                         </div>
 
                                     </div>
@@ -1073,93 +1049,21 @@
                             </section>
 
                             {{-- =========================================================
-                                3. DISKON, CATATAN & AKSI
+                                3. CATATAN & AKSI
                             ========================================================== --}}
                             <section class="card form-module-card" style="margin-bottom: 24px;">
                                 <div class="form-module-card-head">
                                     <div class="form-module-head-left">
                                         <div class="form-module-step-badge">3</div>
                                         <div>
-                                            <h3 class="form-module-title">Diskon, Catatan &amp; Aksi</h3>
-                                            <p class="form-module-subtitle">Potongan harga penawaran, catatan
-                                                produksi/instruksi, dan aksi formulir.</p>
+                                            <h3 class="form-module-title">Catatan &amp; Aksi Formulir</h3>
+                                            <p class="form-module-subtitle">Catatan produksi/instruksi khusus dan aksi
+                                                formulir estimasi (Diskon &amp; PPN global ada di Ringkasan Estimasi).</p>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="form-module-card-body">
-                                    <div class="field" style="margin-bottom: 16px;">
-                                        <label class="field-label">
-                                            Jenis Diskon
-                                            <span class="req">*</span>
-                                        </label>
-
-                                        <div class="discount-options">
-                                            {{-- Tanpa Diskon --}}
-                                            <label class="discount-option">
-                                                <input type="radio" name="discount_type" value="none" checked>
-                                                <span class="discount-option__content">
-                                                    <span class="discount-option__icon">
-                                                        <i class="bi bi-tag"></i>
-                                                    </span>
-                                                    <span class="discount-option__text">
-                                                        <strong>Tanpa Diskon</strong>
-                                                        <small>Harga normal</small>
-                                                    </span>
-                                                </span>
-                                            </label>
-
-                                            {{-- Diskon Persen --}}
-                                            <label class="discount-option">
-                                                <input type="radio" name="discount_type" value="percentage">
-                                                <span class="discount-option__content">
-                                                    <span class="discount-option__icon">
-                                                        <i class="bi bi-percent"></i>
-                                                    </span>
-                                                    <span class="discount-option__text">
-                                                        <strong>Diskon Persen</strong>
-                                                        <small>Potongan berdasarkan persentase</small>
-                                                    </span>
-                                                </span>
-                                            </label>
-
-                                            {{-- Diskon Nominal --}}
-                                            <label class="discount-option">
-                                                <input type="radio" name="discount_type" value="nominal">
-                                                <span class="discount-option__content">
-                                                    <span class="discount-option__icon">
-                                                        <i class="bi bi-cash-stack"></i>
-                                                    </span>
-                                                    <span class="discount-option__text">
-                                                        <strong>Diskon Nominal</strong>
-                                                        <small>Potongan berdasarkan nominal rupiah</small>
-                                                    </span>
-                                                </span>
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-grid">
-                                        {{-- Input Diskon --}}
-                                        <div class="field" id="discountValueField" hidden style="margin-bottom: 0;">
-                                            <div style="display: flex; align-items: center; gap: 5px;">
-                                                <label class="field-label" for="discount_value" id="discountValueLabel">
-                                                    Nilai Diskon
-                                                </label>
-                                                <span class="input-suffix__text" id="discountSuffix">
-                                                    %
-                                                </span>
-                                            </div>
-
-                                            <div class="input-suffix" id="discountInputWrapper">
-                                                <input id="discount_value" name="discount_value" class="input"
-                                                    type="text" inputmode="decimal" placeholder="0" disabled>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-module-divider"></div>
-
                                     {{-- Catatan Khusus Produksi / Penawaran --}}
                                     <div class="field" style="margin-bottom: 0;">
                                         <label class="field-label" for="merch_custom_notes">
@@ -1258,99 +1162,213 @@
                                         <span id="summaryMerchExtraLabel" class="row-label">Jasa Tambahan:</span>
                                         <span id="summaryMerchExtraFee" class="row-val">Rp 0</span>
                                     </div>
-                                </div>
-
-                                {{-- Info Diskon --}}
-                                <div id="liveDiscountWrap"
-                                    style="display: none; margin: 8px 0 10px; padding: 8px 12px; background: rgba(239, 68, 68, 0.08); border-radius: 8px; border: 1px dashed rgba(239, 68, 68, 0.35);">
-                                    <div
-                                        style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
-                                        <span style="color: var(--t-muted);">Harga Sebelum Diskon:</span>
-                                        <s id="liveSubtotalPrice" style="color: var(--t-muted); font-weight: 600;">Rp
-                                            0</s>
-                                    </div>
-                                    <div
-                                        style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; margin-top: 4px;">
-                                        <span style="color: #ef4444; font-weight: 600;">Hemat Diskon (<span
-                                                id="liveDiscountDesc">-</span>):</span>
-                                        <strong id="liveDiscountAmount" style="color: #ef4444; font-weight: 700;">- Rp
-                                            0</strong>
+                                    <div class="summary-row"
+                                        style="margin-top: 6px; padding-top: 8px; border-top: 1px dashed var(--border);">
+                                        <span class="row-label" style="font-weight: 700; color: var(--t-base);">Subtotal
+                                            Item Aktif:</span>
+                                        <span id="summaryMerchActiveSubtotal" class="row-val"
+                                            style="font-weight: 800; color: var(--primary);">Rp 575.000,00</span>
                                     </div>
                                 </div>
 
-                                {{-- Opsi PPN 11% (Cetakia Compatible - Modern iOS/Dashboard Switch) --}}
-                                <div id="liveTaxToggleWrap"
-                                    style="margin: 12px 0 14px; padding: 10px 14px; background: rgba(59, 130, 246, 0.08); border-radius: 9px; border: 1px solid rgba(59, 130, 246, 0.25); transition: all 0.2s ease;">
-                                    {{-- Toggle PPN 11% --}}
-                                    <label for="tax_enabled_check"
-                                        style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; margin: 0; width: 100%;">
-                                        <span
-                                            style="font-size: 13px; font-weight: 600; color: var(--t-base); display: flex; align-items: center; gap: 8px;">
-                                            <i class="bi bi-receipt-cutoff"
-                                                style="color: #60a5fa; font-size: 15px;"></i>
-                                            <span>Kenakan PPN 11%</span>
-                                        </span>
-                                        <span class="ppn-toggle-switch">
-                                            <input type="checkbox" id="tax_enabled_check" name="tax_enabled"
-                                                value="1">
-                                            <span class="ppn-toggle-slider"></span>
-                                        </span>
-                                    </label>
+                                {{-- TOMBOL TAMBAH KE DAFTAR ITEM PENAWARAN (MULTI-ITEM) --}}
+                                <div style="margin: 12px 0 8px;">
+                                    <button type="button" id="btnAddToQuotationQueue" class="btn-add-queue">
+                                        <i class="bi bi-plus-circle-fill"></i>
+                                        <span>Tambah ke Daftar Item Penawaran</span>
+                                    </button>
+                                    <div
+                                        style="font-size: 11px; color: var(--t-muted); text-align: center; margin-top: 5px;">
+                                        Untuk 1 item saja dapat langsung kirim. Gunakan tombol di atas untuk menggabungkan
+                                        2+ item Merchandise dalam 1 quotation.
+                                    </div>
+                                </div>
 
-                                    {{-- Rincian Pajak (Hanya tampil saat PPN aktif) --}}
-                                    <div id="liveTaxDetailsRow"
-                                        style="display: none; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(59, 130, 246, 0.25); font-size: 12px;">
+                                {{-- PANEL DAFTAR ITEM PENAWARAN & KONTROL DISKON + PPN GLOBAL --}}
+                                <div id="quotationQueueCard" class="quote-queue-card">
+                                    <div id="quotationQueueListWrap" style="display: none;">
+                                        <div class="quote-queue-header">
+                                            <div class="quote-queue-title">
+                                                <i class="bi bi-bag-check-fill" style="color: var(--primary);"></i>
+                                                <span>Daftar Item Penawaran</span>
+                                                <span id="quotationQueueCountBadge" class="quote-queue-count-badge">0
+                                                    Item</span>
+                                            </div>
+                                            <button type="button" id="btnClearQuotationQueue" class="btn-clear-queue">
+                                                <i class="bi bi-trash3"></i> Kosongkan
+                                            </button>
+                                        </div>
+
+                                        <div id="quotationQueueList" class="quote-queue-list"></div>
+                                    </div>
+
+                                    {{-- PENGATURAN GLOBAL PENAWARAN: DISKON & PPN 11% --}}
+                                    <div class="global-pricing-controls" id="globalPricingControls">
                                         <div
-                                            style="display: flex; justify-content: space-between; align-items: center; color: var(--t-muted);">
-                                            <span>Dasar Pengenaan Pajak (DPP):</span>
-                                            <span id="liveTaxBaseAmount" style="font-weight: 600;">Rp 0,00</span>
+                                            style="font-size: 11px; font-weight: 700; color: var(--t-muted); text-transform: uppercase; letter-spacing: 0.4px;">
+                                            Diskon &amp; Pajak Penawaran (Global)
                                         </div>
-                                        <div id="liveTaxPpnRow"
-                                            style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
-                                            <span style="color: #60a5fa; font-weight: 600;">PPN (11%):</span>
-                                            <strong id="liveTaxAmount" style="color: #60a5fa; font-weight: 700;">+ Rp
-                                                0,00</strong>
+
+                                        {{-- Diskon Global --}}
+                                        <div class="global-discount-pills" role="radiogroup"
+                                            aria-label="Jenis Diskon Penawaran">
+                                            <label class="global-discount-pill">
+                                                <input type="radio" name="discount_type" value="none"
+                                                    form="merchEstimationForm" checked>
+                                                <span class="global-discount-pill-body">
+                                                    <i class="bi bi-tag"></i>
+                                                    <span>Tanpa Diskon</span>
+                                                </span>
+                                            </label>
+                                            <label class="global-discount-pill">
+                                                <input type="radio" name="discount_type" value="percentage"
+                                                    form="merchEstimationForm">
+                                                <span class="global-discount-pill-body">
+                                                    <i class="bi bi-percent"></i>
+                                                    <span>Persen (%)</span>
+                                                </span>
+                                            </label>
+                                            <label class="global-discount-pill">
+                                                <input type="radio" name="discount_type" value="nominal"
+                                                    form="merchEstimationForm">
+                                                <span class="global-discount-pill-body">
+                                                    <i class="bi bi-cash-stack"></i>
+                                                    <span>Nominal (Rp)</span>
+                                                </span>
+                                            </label>
                                         </div>
+
+                                        <div id="discountValueField" class="global-discount-value-row" hidden>
+                                            <label class="field-label" for="discount_value" id="discountValueLabel"
+                                                style="font-size: 11.5px; margin: 0;">
+                                                Nilai Diskon
+                                            </label>
+                                            <div class="global-discount-input-group" id="discountInputWrapper">
+                                                <input id="discount_value" name="discount_value"
+                                                    form="merchEstimationForm" class="input" type="text"
+                                                    inputmode="decimal" placeholder="0" disabled>
+                                                <span class="global-discount-unit" id="discountSuffix">%</span>
+                                            </div>
+                                        </div>
+
+                                        {{-- Opsi PPN 11% (Global Quotation) --}}
+                                        <div id="liveTaxToggleWrap"
+                                            style="padding: 9px 12px; background: rgba(59, 130, 246, 0.08); border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.25); transition: all 0.2s ease;">
+                                            <label for="tax_enabled_check"
+                                                style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; margin: 0; width: 100%;">
+                                                <span
+                                                    style="font-size: 12.5px; font-weight: 600; color: var(--t-base); display: flex; align-items: center; gap: 7px;">
+                                                    <i class="bi bi-receipt-cutoff"
+                                                        style="color: #60a5fa; font-size: 14px;"></i>
+                                                    <span>Kenakan PPN 11%</span>
+                                                </span>
+                                                <span class="ppn-toggle-switch">
+                                                    <input type="checkbox" id="tax_enabled_check" name="tax_enabled"
+                                                        value="1" form="merchEstimationForm">
+                                                    <span class="ppn-toggle-slider"></span>
+                                                </span>
+                                            </label>
+
+                                            <div id="liveTaxDetailsRow"
+                                                style="display: none; margin-top: 7px; padding-top: 7px; border-top: 1px dashed rgba(59, 130, 246, 0.25); font-size: 11.5px;">
+                                                <div
+                                                    style="display: flex; justify-content: space-between; align-items: center; color: var(--t-muted);">
+                                                    <span>Dasar Pengenaan Pajak (DPP):</span>
+                                                    <span id="liveTaxBaseAmount" style="font-weight: 600;">Rp
+                                                        0,00</span>
+                                                </div>
+                                                <div id="liveTaxPpnRow"
+                                                    style="display: flex; justify-content: space-between; align-items: center; margin-top: 3px;">
+                                                    <span style="color: #60a5fa; font-weight: 600;">PPN (11%):</span>
+                                                    <strong id="liveTaxAmount"
+                                                        style="color: #60a5fa; font-weight: 700;">+ Rp 0,00</strong>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {{-- Ringkasan Total Mode Multi-Item --}}
+                                    <div id="quotationQueueTotals" class="quote-queue-totals" style="display: none;">
+                                        <div class="quote-queue-total-row">
+                                            <span>Subtotal Gabungan (<span id="queueTotalSummaryText">0
+                                                    Item</span>):</span>
+                                            <strong id="queueSubtotalVal">Rp 0,00</strong>
+                                        </div>
+                                        <div class="quote-queue-total-row" id="queueDiscountRow"
+                                            style="display: none; color: #ef4444;">
+                                            <span style="color: #ef4444;">Diskon Global (<span
+                                                    id="queueDiscountLabel">-</span>):</span>
+                                            <strong id="queueDiscountVal" style="color: #ef4444;">- Rp 0,00</strong>
+                                        </div>
+                                        <div class="quote-queue-total-row" id="queueTaxRow" style="display: none;">
+                                            <span style="color: #60a5fa;">PPN 11%:</span>
+                                            <strong id="queueTaxVal" style="color: #60a5fa;">+ Rp 0,00</strong>
+                                        </div>
+                                    </div>
+
+                                    {{-- Ringkasan Total Mode 1 Item --}}
+                                    <div id="singleQuoteTotals" class="quote-queue-totals">
+                                        <div class="quote-queue-total-row">
+                                            <span>Subtotal Item:</span>
+                                            <strong id="singleSubtotalVal">Rp 0,00</strong>
+                                        </div>
+                                        <div class="quote-queue-total-row" id="singleDiscountRow"
+                                            style="display: none; color: #ef4444;">
+                                            <span style="color: #ef4444;">Diskon (<span
+                                                    id="singleDiscountLabel">-</span>):</span>
+                                            <strong id="singleDiscountVal" style="color: #ef4444;">- Rp 0,00</strong>
+                                        </div>
+                                        <div class="quote-queue-total-row" id="singleTaxRow" style="display: none;">
+                                            <span style="color: #60a5fa;">PPN 11%:</span>
+                                            <strong id="singleTaxVal" style="color: #60a5fa;">+ Rp 0,00</strong>
+                                        </div>
+                                    </div>
+
+                                    {{-- GRAND TOTAL PENAWARAN BOX --}}
+                                    <div class="grand-total-box"
+                                        style="margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); text-align: center;">
+                                        <span id="summaryGrandTotalLabel"
+                                            style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--t-muted); display: block;">
+                                            GRAND TOTAL PENAWARAN
+                                        </span>
+                                        <div id="summaryMerchGrandTotal"
+                                            style="font-size: 1.75rem; font-weight: 800; color: var(--primary); margin: 4px 0 2px;">
+                                            Rp 575.000,00
+                                        </div>
+                                        <small id="summaryMerchPerUnit"
+                                            style="font-size: 12px; color: #10b981; font-weight: 600;">
+                                            (Rp 23.000,00 / pcs)
+                                        </small>
                                     </div>
                                 </div>
 
-                                {{-- GRAND TOTAL BOX --}}
-                                <div class="grand-total-box"
-                                    style="margin: 18px 0; padding: 14px 16px; border-radius: 10px; background: var(--bg-muted); border: 1px solid var(--border); text-align: center;">
-                                    <span
-                                        style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--t-muted); display: block;">
-                                        TOTAL ESTIMASI HARGA
-                                    </span>
-                                    <div id="summaryMerchGrandTotal"
-                                        style="font-size: 1.85rem; font-weight: 800; color: var(--primary); margin: 4px 0 2px;">
-                                        Rp 575.000,00
-                                    </div>
-                                    <small id="summaryMerchPerUnit"
-                                        style="font-size: 12px; color: #10b981; font-weight: 600;">
-                                        (Rp 23.000,00 / pcs)
-                                    </small>
+                                {{-- Hidden legacy hook kept for safe compat --}}
+                                <div id="liveDiscountWrap" style="display: none;">
+                                    <s id="liveSubtotalPrice">Rp 0</s>
+                                    <span id="liveDiscountDesc">-</span>
+                                    <strong id="liveDiscountAmount">- Rp 0</strong>
                                 </div>
 
                                 {{-- TOMBOL AKSI ESTIMASI --}}
-                                <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
                                     {{-- Tombol Detail Estimasi (Membuka Modal Pop-up Rincian SPH) --}}
                                     <button type="button" id="btnOpenDetailEstimasiModal"
                                         class="btn-detail-estimation">
                                         <i class="bi bi-file-earmark-spreadsheet"></i>
-                                        <span>Detail Estimasi</span>
+                                        <span id="btnDetailEstimasiLabel">Detail Estimasi</span>
                                     </button>
 
                                     {{-- Tombol Salin WA --}}
                                     <button type="button" id="btnCopyWaQuotation" class="btn-action-wa">
                                         <i class="bi bi-whatsapp"></i>
-                                        <span>Salin Penawaran WhatsApp</span>
+                                        <span id="btnCopyWaLabel">Salin Penawaran WhatsApp</span>
                                     </button>
 
                                     {{-- Tombol Kirim ke Cetakia --}}
                                     <button type="button" id="btnSendToCetakia" class="btn"
                                         style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; font-size: 13.5px; font-weight: 700; background: linear-gradient(135deg, #059669 0%, #10b981 100%); color: #fff; border: none; border-radius: 9px; cursor: pointer; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35); transition: all 0.2s ease;">
                                         <i class="bi bi-cloud-arrow-up-fill" style="font-size: 16px;"></i>
-                                        <span>Kirim Penawaran ke Cetakia</span>
+                                        <span id="btnSendCetakiaLabel">Kirim Penawaran ke Cetakia</span>
                                     </button>
                                 </div>
                             </div>
@@ -1388,9 +1406,8 @@
                             </div>
 
                             {{-- TOOLBAR: CARI & ENTRIES PER PAGE --}}
-                            <div class="matrix-toolbar-wrap"
-                                style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                <div class="select2-sm-wrap" style="display: flex; align-items: center; gap: 6px;">
+                            <div class="matrix-toolbar-wrap">
+                                <div class="select2-sm-wrap" style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
                                     <span style="font-size: 12px; color: var(--t-muted); font-weight: 500;">Baris:</span>
                                     <select id="merchMatrixPageSize" class="select select2 select-sm"
                                         style="width: 85px;">
@@ -1401,25 +1418,19 @@
                                     </select>
                                 </div>
 
-                                <div class="matrix-search-box"
-                                    style="position: relative; flex: 1 1 200px; min-width: 0;">
-                                    <input type="text" id="merchMatrixSearch" class="input"
-                                        placeholder="Cari varian, ketebalan, harga..."
-                                        style="padding-left: 34px; padding-right: 30px; font-size: 12.5px; height: 36px; border-radius: 8px;">
-                                    <i class="bi bi-search"
-                                        style="position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--t-muted); font-size: 12px;"></i>
-                                    <button type="button" id="merchMatrixSearchClear"
-                                        style="display: none; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: transparent; border: none; font-size: 14px; color: var(--t-muted); cursor: pointer; padding: 2px 4px;">&times;</button>
+                                <div class="matrix-search-box">
+                                    <i class="bi bi-search matrix-search-icon" aria-hidden="true"></i>
+                                    <input type="text" id="merchMatrixSearch" class="input matrix-search-input"
+                                        placeholder="Cari varian, ketebalan, harga...">
+                                    <button type="button" id="merchMatrixSearchClear" class="matrix-search-clear" aria-label="Hapus pencarian">&times;</button>
                                 </div>
                             </div>
                         </div>
 
                         <div class="card-body" style="padding: 0;">
-                            <div class="table-responsive" style="overflow-x: auto; max-width: 100%;">
-                                <table class="table"
-                                    style="width: 100%; border-collapse: collapse; text-align: left; font-size: 13px;">
-                                    <thead id="merchMatrixTableHead"
-                                        style="background: var(--bg-muted); border-bottom: 2px solid var(--border);">
+                            <div class="merch-matrix-table-wrap">
+                                <table class="table merch-matrix-table" id="merchMatrixTable">
+                                    <thead id="merchMatrixTableHead">
                                         {{-- Header di-render dinamis via JS --}}
                                     </thead>
                                     <tbody id="merchMatrixTableBody">
@@ -1515,69 +1526,105 @@
                 </div>
 
                 {{-- Table Rincian Biaya Penawaran --}}
-                <table class="printable-table">
-                    <thead>
-                        <tr>
-                            <th style="padding: 10px 12px; text-align: left;">Item Deskripsi</th>
-                            <th style="padding: 10px 12px; text-align: center;">Jumlah / Satuan</th>
-                            <th style="padding: 10px 12px; text-align: right;">Harga Satuan</th>
-                            <th style="padding: 10px 12px; text-align: right;">Total Harga</th>
-                        </tr>
-                    </thead>
-                    <tbody id="modalQuoteTableBody">
-                        <tr>
-                            <td style="padding: 12px;">
-                                <strong id="modalTableItemName">Produk Merchandise</strong>
-                                <div id="modalTableItemSpecs"
-                                    style="font-size: 11.5px; color: var(--t-muted); margin-top: 2px;">-</div>
-                            </td>
-                            <td id="modalTableItemQty" style="padding: 12px; text-align: center;">-</td>
-                            <td id="modalTableItemUnitPrice" style="padding: 12px; text-align: right;">-</td>
-                            <td id="modalTableItemSubtotal" style="padding: 12px; text-align: right; font-weight: 700;">
-                                -
-                            </td>
-                        </tr>
-                        <tr id="modalTableExtraRow" style="display: none;">
-                            <td style="padding: 10px 12px;">
-                                <strong id="modalTableExtraLabel">Jasa Tambahan</strong>
-                            </td>
-                            <td style="padding: 10px 12px; text-align: center;">1 Paket</td>
-                            <td id="modalTableExtraUnitPrice" style="padding: 10px 12px; text-align: right;">-</td>
-                            <td id="modalTableExtraSubtotal"
-                                style="padding: 10px 12px; text-align: right; font-weight: 700;">-</td>
-                        </tr>
-                        <tr id="modalTableDiscountRow" style="display: none;">
-                            <td colspan="3"
-                                style="padding: 10px 12px; text-align: right; color: #ef4444; font-weight: 600;">
-                                Hemat Diskon (<span id="modalTableDiscountDesc">-</span>):
-                            </td>
-                            <td id="modalTableDiscountAmount"
-                                style="padding: 10px 12px; text-align: right; color: #ef4444; font-weight: 700;">- Rp 0,00
-                            </td>
-                        </tr>
-                        <tr id="modalTableTaxRow" style="display: none;">
-                            <td colspan="3"
-                                style="padding: 10px 12px; text-align: right; color: #2563eb; font-weight: 600;">
-                                PPN (11%):
-                            </td>
-                            <td id="modalTableTaxAmount"
-                                style="padding: 10px 12px; text-align: right; color: #2563eb; font-weight: 700;">+ Rp 0,00
-                            </td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <th colspan="3"
-                                style="padding: 14px 12px; text-align: right; text-transform: uppercase;">
-                                TOTAL ESTIMASI HARGA:
-                            </th>
-                            <th id="modalGrandTotal"
-                                style="padding: 14px 12px; text-align: right; font-weight: 800; color: var(--primary); font-size: 1.25rem;">
-                                Rp 0
-                            </th>
-                        </tr>
-                    </tfoot>
-                </table>
+                <div class="modal-table-scroll">
+                    <table class="printable-table">
+                        <thead>
+                            <tr>
+                                <th style="padding: 10px 12px; text-align: left;">Item Deskripsi</th>
+                                <th style="padding: 10px 12px; text-align: center;">Jumlah / Satuan</th>
+                                <th style="padding: 10px 12px; text-align: right;">Harga Satuan</th>
+                                <th style="padding: 10px 12px; text-align: right;">Total Harga</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalQuoteTableBody">
+                            <tr>
+                                <td style="padding: 12px;">
+                                    <strong id="modalTableItemName">Produk Merchandise</strong>
+                                    <div id="modalTableItemSpecs"
+                                        style="font-size: 11.5px; color: var(--t-muted); margin-top: 2px;">-</div>
+                                </td>
+                                <td id="modalTableItemQty" style="padding: 12px; text-align: center;">-</td>
+                                <td id="modalTableItemUnitPrice" style="padding: 12px; text-align: right;">-</td>
+                                <td id="modalTableItemSubtotal"
+                                    style="padding: 12px; text-align: right; font-weight: 700;">
+                                    -
+                                </td>
+                            </tr>
+                            <tr id="modalTableExtraRow" style="display: none;">
+                                <td style="padding: 10px 12px;">
+                                    <strong id="modalTableExtraLabel">Jasa Tambahan</strong>
+                                </td>
+                                <td style="padding: 10px 12px; text-align: center;">1 Paket</td>
+                                <td id="modalTableExtraUnitPrice" style="padding: 10px 12px; text-align: right;">-</td>
+                                <td id="modalTableExtraSubtotal"
+                                    style="padding: 10px 12px; text-align: right; font-weight: 700;">-</td>
+                            </tr>
+                            <tr id="modalTableDiscountRow" style="display: none;">
+                                <td colspan="3"
+                                    style="padding: 10px 12px; text-align: right; color: #ef4444; font-weight: 600;">
+                                    Hemat Diskon (<span id="modalTableDiscountDesc">-</span>):
+                                </td>
+                                <td id="modalTableDiscountAmount"
+                                    style="padding: 10px 12px; text-align: right; color: #ef4444; font-weight: 700;">- Rp
+                                    0,00
+                                </td>
+                            </tr>
+                            <tr id="modalTableTaxRow" style="display: none;">
+                                <td colspan="3"
+                                    style="padding: 10px 12px; text-align: right; color: #2563eb; font-weight: 600;">
+                                    PPN (11%):
+                                </td>
+                                <td id="modalTableTaxAmount"
+                                    style="padding: 10px 12px; text-align: right; color: #2563eb; font-weight: 700;">+ Rp
+                                    0,00
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tbody id="modalMultiItemRowsBody" style="display: none;"></tbody>
+                        <tfoot>
+                            <tr id="modalFootSubtotalRow" style="display: none;">
+                                <th colspan="3"
+                                    style="padding: 10px 12px; text-align: right; font-weight: 600; color: var(--t-muted);">
+                                    Subtotal Penawaran:
+                                </th>
+                                <th id="modalFootSubtotalVal"
+                                    style="padding: 10px 12px; text-align: right; font-weight: 700; color: var(--t-base);">
+                                    Rp 0,00
+                                </th>
+                            </tr>
+                            <tr id="modalFootDiscountRow" style="display: none;">
+                                <th colspan="3"
+                                    style="padding: 10px 12px; text-align: right; color: #ef4444; font-weight: 600;">
+                                    Hemat Diskon (<span id="modalFootDiscountDesc">-</span>):
+                                </th>
+                                <th id="modalFootDiscountAmount"
+                                    style="padding: 10px 12px; text-align: right; color: #ef4444; font-weight: 700;">
+                                    - Rp 0,00
+                                </th>
+                            </tr>
+                            <tr id="modalFootTaxRow" style="display: none;">
+                                <th colspan="3"
+                                    style="padding: 10px 12px; text-align: right; color: #2563eb; font-weight: 600;">
+                                    PPN (11%):
+                                </th>
+                                <th id="modalFootTaxAmount"
+                                    style="padding: 10px 12px; text-align: right; color: #2563eb; font-weight: 700;">
+                                    + Rp 0,00
+                                </th>
+                            </tr>
+                            <tr>
+                                <th colspan="3"
+                                    style="padding: 14px 12px; text-align: right; text-transform: uppercase;">
+                                    TOTAL ESTIMASI HARGA:
+                                </th>
+                                <th id="modalGrandTotal"
+                                    style="padding: 14px 12px; text-align: right; font-weight: 800; color: var(--primary); font-size: 1.25rem;">
+                                    Rp 0
+                                </th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
 
                 <div
                     style="font-size: 11px; color: var(--t-muted); border-top: 1px dashed var(--border); padding-top: 10px; line-height: 1.5;">
@@ -1638,7 +1685,7 @@
             </div>
 
             {{-- BODY DENGAN RINGKASAN STRUKTUR RAPI --}}
-            <div style="padding: 22px 24px; background: var(--bg-card);">
+            <div style="padding: 22px 24px; background: var(--bg-card); overflow-y: auto; flex: 1; min-height: 0;">
                 <p style="margin: 0 0 16px; font-size: 13px; color: var(--t-muted); line-height: 1.5;">
                     Data penawaran merchandise akan dikirim dan dicatat sebagai draf transaksi resmi di sistem Cetakia.
                     Silakan periksa kembali rincian di bawah ini:
@@ -1659,10 +1706,10 @@
                             <strong id="confirmSalesName" style="color: var(--t-base); font-size: 13.5px;">-</strong>
                         </div>
                         <div
-                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
-                            <span style="color: var(--t-muted);">Produk &amp; Kuantiti:</span>
-                            <span id="confirmItemDesc"
-                                style="color: var(--t-base); font-weight: 600; text-align: right; max-width: 60%;">-</span>
+                            style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
+                            <span style="color: var(--t-muted); white-space: nowrap;">Item &amp; Kuantiti:</span>
+                            <div id="confirmItemDesc"
+                                style="color: var(--t-base); font-weight: 600; text-align: right; max-width: 68%;">-</div>
                         </div>
                         <div
                             style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
@@ -1671,9 +1718,15 @@
                                 style="background: var(--bg-card); color: var(--t-base); border: 1px solid var(--border); font-size: 11.5px;">Cash
                                 / Tunai</span>
                         </div>
+                        <div
+                            style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
+                            <span style="color: var(--t-muted);">Subtotal Item:</span>
+                            <strong id="confirmSubtotalVal" style="color: var(--t-base);">Rp 0,00</strong>
+                        </div>
                         <div id="confirmDiscountRow"
                             style="display: none; justify-content: space-between; align-items: center; border-bottom: 1px dashed var(--border); padding-bottom: 9px;">
-                            <span style="color: var(--t-muted);">Diskon:</span>
+                            <span style="color: var(--t-muted);">Diskon (<span
+                                    id="confirmDiscountLabel">-</span>):</span>
                             <span id="confirmDiscountText" style="font-weight: 600; color: #ef4444;">- Rp 0,00</span>
                         </div>
                         <div
@@ -1733,7 +1786,7 @@
                     Cetakia.</p>
             </div>
 
-            <div style="padding: 24px; text-align: left;">
+            <div style="padding: 24px; text-align: left; overflow-y: auto; flex: 1; min-height: 0;">
                 <div
                     style="background: var(--bg-muted); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 18px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
@@ -1754,6 +1807,11 @@
 
                 <div
                     style="font-size: 13px; display: flex; flex-direction: column; gap: 8px; color: var(--t-base); margin-bottom: 20px;">
+                    <div id="wrapLocalEstimationCode" style="display: none; justify-content: space-between;">
+                        <span style="color: var(--t-muted);">Kode Estimasi Lokal:</span>
+                        <strong id="cetakiaSuccessLocalCode"
+                            style="font-family: monospace; color: var(--primary);">-</strong>
+                    </div>
                     <div style="display: flex; justify-content: space-between;">
                         <span style="color: var(--t-muted);">Pelanggan:</span>
                         <strong id="cetakiaSuccessCustomer">-</strong>
@@ -1863,8 +1921,8 @@
         }
 
         /* =========================================================
-               LAYOUT, OVERFLOW & TOPBAR STACKING PROTECTION
-            ========================================================== */
+                           LAYOUT, OVERFLOW & TOPBAR STACKING PROTECTION
+                        ========================================================== */
         .main,
         .content,
         .merch-form-col,
@@ -1907,8 +1965,8 @@
         }
 
         /* ---------------------------------------------------------
-               FORM FIELDS, LABELS & SECONDARY BUTTONS (MATCHING CALENDAR)
-            --------------------------------------------------------- */
+                           FORM FIELDS, LABELS & SECONDARY BUTTONS (MATCHING CALENDAR)
+                        --------------------------------------------------------- */
         .merch-form-col .field {
             display: flex;
             flex-direction: column;
@@ -1973,8 +2031,8 @@
         }
 
         /* ---------------------------------------------------------
-               TAB NAVIGATION BUTTONS
-            --------------------------------------------------------- */
+                           TAB NAVIGATION BUTTONS
+                        --------------------------------------------------------- */
         .merch-tab-btn {
             display: inline-flex;
             align-items: center;
@@ -2019,8 +2077,8 @@
         }
 
         /* ---------------------------------------------------------
-               CHOICE CARDS & PILLS
-            --------------------------------------------------------- */
+                           CHOICE CARDS & PILLS
+                        --------------------------------------------------------- */
         .choice-cards-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -2091,6 +2149,74 @@
             color: var(--primary);
         }
 
+        /* Choice-style Addon Checkbox Cards (Match .choice-card) */
+        .choice-check-card {
+            display: block;
+            margin: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        .choice-check-card input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .choice-check-card-body {
+            position: relative;
+            border: 1.5px solid var(--border);
+            border-radius: 11px;
+            padding: 14px 44px 14px 16px;
+            background: var(--bg-card);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .choice-check-card-text {
+            flex: 1;
+            min-width: 0;
+        }
+        .choice-check-indicator {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 1.5px solid var(--border);
+            background: var(--bg-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: transparent;
+            transition: all 0.2s ease;
+        }
+        .choice-check-card:hover .choice-check-card-body {
+            border-color: var(--primary);
+            background: var(--bg-hover, rgba(59, 130, 246, 0.04));
+            transform: translateY(-1px);
+        }
+        .choice-check-card input[type="checkbox"]:checked + .choice-check-card-body {
+            border-color: var(--primary);
+            background: var(--primary-soft, rgba(59, 130, 246, 0.08));
+            box-shadow: 0 4px 12px var(--primary-ring, rgba(59, 130, 246, 0.18));
+        }
+        .choice-check-card input[type="checkbox"]:checked + .choice-check-card-body .choice-title {
+            color: var(--primary);
+        }
+        .choice-check-card input[type="checkbox"]:checked + .choice-check-card-body .choice-check-indicator {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #ffffff;
+        }
+        .choice-check-card input[type="checkbox"]:checked + .choice-check-card-body .choice-check-indicator::after {
+            content: '✓';
+        }
+
         .choice-sub {
             font-size: 11.5px;
             color: var(--t-muted);
@@ -2138,8 +2264,8 @@
         }
 
         /* ---------------------------------------------------------
-               STEPPER & QUICK QUANTITY BUTTONS
-            --------------------------------------------------------- */
+                           STEPPER & QUICK QUANTITY BUTTONS
+                        --------------------------------------------------------- */
         .qty-btn {
             width: 38px;
             height: 38px;
@@ -2208,8 +2334,8 @@
         }
 
         /* ---------------------------------------------------------
-               STICKY SUMMARY CARD (SAFE STACKING BELOW TOPBAR)
-            --------------------------------------------------------- */
+                           STICKY SUMMARY CARD (SAFE STACKING BELOW TOPBAR)
+                        --------------------------------------------------------- */
         .merch-sticky-card {
             position: static;
         }
@@ -2308,8 +2434,8 @@
         }
 
         /* ---------------------------------------------------------
-                       MATRIKS DAFTAR HARGA & PAGINATION
-                       --------------------------------------------------------- */
+                                   MATRIKS DAFTAR HARGA & PAGINATION
+                                   --------------------------------------------------------- */
         .badge-cat-indicator {
             display: inline-block;
             font-size: 11px;
@@ -2384,8 +2510,8 @@
         }
 
         /* ---------------------------------------------------------
-                       MODAL POPUP STYLES
-                       --------------------------------------------------------- */
+                                   MODAL POPUP STYLES
+                                   --------------------------------------------------------- */
         .modal-overlay {
             position: fixed !important;
             inset: 0 !important;
@@ -2395,7 +2521,8 @@
             background: rgba(11, 17, 32, 0.75) !important;
             backdrop-filter: blur(4px) !important;
             z-index: 99999 !important;
-            padding: 20px !important;
+            padding: 24px 16px !important;
+            overflow-y: auto;
             opacity: 0;
             visibility: hidden;
             transition: opacity 0.2s ease, visibility 0.2s ease !important;
@@ -2413,11 +2540,13 @@
             border: 1px solid var(--border);
             border-radius: 12px;
             width: 100%;
-            max-height: 90vh;
+            max-height: calc(100vh - 48px);
+            max-height: calc(100dvh - 48px);
             display: flex;
             flex-direction: column;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
             overflow: hidden;
+            margin: auto 0;
         }
 
         .modal-head-custom {
@@ -2532,8 +2661,8 @@
         }
 
         /* ---------------------------------------------------------
-                       PRINT STYLES
-                       --------------------------------------------------------- */
+                                   PRINT STYLES
+                                   --------------------------------------------------------- */
         @media print {
             body * {
                 visibility: hidden !important;
@@ -2596,8 +2725,8 @@
         }
 
         /* ---------------------------------------------------------
-               TOAST NOTIFICATION (COPY SUCCESS)
-               --------------------------------------------------------- */
+                           TOAST NOTIFICATION (COPY SUCCESS)
+                           --------------------------------------------------------- */
         .merch-toast-container {
             position: fixed;
             top: 24px;
@@ -2684,8 +2813,8 @@
         }
 
         /* =========================================================
-               SELECT2 STYLING HARMONIZATION (IDENTICAL TO CALENDAR ESTIMATOR)
-            ========================================================== */
+                           SELECT2 STYLING HARMONIZATION (IDENTICAL TO CALENDAR ESTIMATOR)
+                        ========================================================== */
         /* Scope 100% width ONLY to the field select2 container, NEVER globally */
         .field>.select2-container,
         .field .select2-container--default {
@@ -2978,6 +3107,448 @@
                 align-self: flex-start;
             }
         }
+
+        /* =========================================================
+                       MULTI-ITEM QUOTATION QUEUE & GLOBAL PRICING (DARK/LIGHT)
+                    ========================================================= */
+        .btn-add-queue {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--primary);
+            border: 1.5px dashed rgba(59, 130, 246, 0.45);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-add-queue:hover {
+            background: rgba(59, 130, 246, 0.2);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .quote-queue-card {
+            margin: 12px 0;
+            padding: 12px;
+            border-radius: 10px;
+            background: var(--bg-muted);
+            border: 1px solid var(--border);
+        }
+
+        .quote-queue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed var(--border);
+        }
+
+        .quote-queue-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--t-base);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quote-queue-count-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            background: rgba(59, 130, 246, 0.14);
+            color: var(--primary);
+        }
+
+        .btn-clear-queue {
+            background: transparent;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #ef4444;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-clear-queue:hover {
+            background: rgba(239, 68, 68, 0.12);
+        }
+
+        .quote-queue-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+            padding-right: 2px;
+            margin-bottom: 10px;
+        }
+
+        .quote-queue-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 9px 10px;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .quote-queue-item-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .quote-queue-item-name {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--t-base);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .quote-queue-item-idx {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 10.5px;
+            font-weight: 700;
+            background: rgba(59, 130, 246, 0.14);
+            color: var(--primary);
+        }
+
+        .quote-queue-item-spec {
+            font-size: 11px;
+            color: var(--t-muted);
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        .quote-queue-item-right {
+            text-align: right;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .quote-queue-item-price {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        .btn-remove-queue-item {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--t-muted);
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-remove-queue-item:hover {
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.45);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .global-pricing-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .global-discount-pills {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .global-discount-pill {
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .global-discount-pill input[type="radio"] {
+            display: none;
+        }
+
+        .global-discount-pill-body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px 6px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--t-muted);
+            font-size: 11px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+            text-align: center;
+        }
+
+        .global-discount-pill input[type="radio"]:checked+.global-discount-pill-body {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #ef4444;
+        }
+
+        .global-discount-value-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .global-discount-value-row[hidden] {
+            display: none !important;
+        }
+
+        .global-discount-input-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+            max-width: 170px;
+        }
+
+        .global-discount-input-group .input {
+            height: 30px;
+            padding: 4px 8px;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .global-discount-unit {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--t-muted);
+            min-width: 22px;
+        }
+
+        .quote-queue-totals {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 12px;
+        }
+
+        .quote-queue-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--t-muted);
+        }
+
+        .quote-queue-total-row strong {
+            color: var(--t-base);
+        }
+
+        .modal-table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal-table-scroll .printable-table {
+            min-width: 520px;
+        }
+
+        .confirm-items-scroll {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            max-height: 130px;
+            overflow-y: auto;
+            margin-top: 6px;
+        }
+
+        .confirm-item-chip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 9px;
+            border-radius: 7px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            font-size: 11.5px;
+        }
+
+        .confirm-item-chip-name {
+            color: var(--t-base);
+            font-weight: 600;
+            text-align: left;
+        }
+
+        .confirm-item-chip-val {
+            color: var(--primary);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 576px) {
+            .global-discount-pills {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* =========================================================
+           RESPONSIVE MATRIX TOOLBAR, SEARCH & STICKY THEAD TABLE
+        ========================================================= */
+        .matrix-toolbar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            width: auto;
+            max-width: 100%;
+        }
+
+        .matrix-search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex: 1 1 220px;
+            min-width: 180px;
+            height: 36px;
+        }
+
+        .matrix-search-icon {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--t-muted);
+            font-size: 12.5px;
+            line-height: 1;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .matrix-search-input {
+            width: 100% !important;
+            height: 36px !important;
+            padding: 6px 30px 6px 34px !important;
+            font-size: 12.5px !important;
+            border-radius: 8px !important;
+            margin: 0 !important;
+        }
+
+        .matrix-search-clear {
+            display: none;
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            font-size: 15px;
+            line-height: 1;
+            color: var(--t-muted);
+            cursor: pointer;
+            padding: 2px 5px;
+            z-index: 2;
+        }
+
+        .merch-matrix-table-wrap {
+            width: 100%;
+            max-width: 100%;
+            overflow: auto;
+            max-height: 60vh;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .merch-matrix-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: separate !important;
+            border-spacing: 0 !important;
+            text-align: left;
+            font-size: 13px;
+            margin: 0;
+        }
+
+        #merchMatrixTableHead th {
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 15 !important;
+            background-color: #1a2237 !important;
+            background-image: none !important;
+            color: var(--t-muted);
+            font-size: 11.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 12px 14px !important;
+            border-bottom: 2px solid var(--border) !important;
+            white-space: nowrap !important;
+            vertical-align: middle;
+        }
+
+        :root[data-theme="light"] #merchMatrixTableHead th {
+            background-color: #f1f5f9 !important;
+            color: #475569;
+        }
+
+        #merchMatrixTableBody td {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        #merchMatrixTableBody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        @media (max-width: 768px) {
+            .matrix-toolbar-wrap {
+                width: 100%;
+            }
+            .matrix-search-box {
+                flex: 1 1 100%;
+                min-width: 0;
+            }
+        }
     </style>
 
     {{-- =========================================================
@@ -2999,6 +3570,20 @@
             let activeTab = 'lanyard';
             let latestMerchCalculation = null;
             let pendingCetakiaPayload = null;
+            let quotationQueue = [];
+            let queueSeq = 0;
+
+            const MERCH_PCS_UNIT_ID = '019b8a5f-0400-77c0-aeac-3f9eeaed8889';
+            const MERCH_RIM_UNIT_ID = '019b8a5f-2942-7383-be6b-a7984193d8ab';
+
+            function escapeHtmlMerch(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
 
             function formatRupiah(num) {
                 const n = Number(num) || 0;
@@ -3006,6 +3591,229 @@
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2
                 });
+            }
+
+            function readActiveGlobalDiscount(subtotal) {
+                const discountType = document.querySelector('input[name="discount_type"]:checked')?.value || 'none';
+                const discountRaw = ($('#discount_value').val() || '').replace(/\./g, '').replace(',', '.');
+                const discountVal = parseFloat(discountRaw) || 0;
+                let discAmt = 0;
+                if (discountType === 'percentage') {
+                    discAmt = Math.min(subtotal, Math.round(subtotal * (discountVal / 100)));
+                } else if (discountType === 'nominal') {
+                    discAmt = Math.min(subtotal, discountVal);
+                }
+                return {
+                    rawType: discountType,
+                    type: discountType === 'percentage' ? 'percent' : 'nominal',
+                    value: discountVal,
+                    amount: discAmt,
+                    label: discountType === 'percentage' ? `${discountVal}%` : 'Nominal'
+                };
+            }
+
+            function formatQueueUnitQtySummary(items) {
+                let totalPcs = 0;
+                let totalRim = 0;
+                items.forEach(it => {
+                    if (it.unitCode === 'rim') totalRim += Number(it.qty) || 0;
+                    else totalPcs += Number(it.qty) || 0;
+                });
+                const parts = [];
+                if (totalPcs > 0) parts.push(`${totalPcs.toLocaleString('id-ID')} pcs`);
+                if (totalRim > 0) parts.push(`${totalRim.toLocaleString('id-ID')} Rim`);
+                return parts.length > 0 ? parts.join(' + ') : '0 Item';
+            }
+
+            function buildMerchQueueItemFromCalc(r) {
+                if (!r) return null;
+                const isNota = (r.category === 'nota');
+                const qty = Math.max(1, Number(r.qty) || 1);
+                const lineAmount = Math.round((Number(r.subtotal) || 0) * 100) / 100;
+                const effectiveUnitPrice = qty > 0 ? Math.round((lineAmount / qty) * 100) / 100 : lineAmount;
+                const unitName = isNota ? 'Rim' : 'Pcs';
+                const unitCode = isNota ? 'rim' : 'pcs';
+                const unitId = isNota ? MERCH_RIM_UNIT_ID : MERCH_PCS_UNIT_ID;
+                const unitSuffix = isNota ? ' Rim' : ' pcs';
+                const itemName = (r.materialName || r.productName || 'Merchandise').trim();
+                const cleanDesc = (r.itemDesc || '')
+                    .replace(/[:：]/g, ' ')
+                    .replace(/×/g, 'x')
+                    .replace(/\s*·\s*/g, '_')
+                    .replace(/\s*_\s*/g, '_')
+                    .replace(/_+/g, '_')
+                    .trim();
+
+                return {
+                    queueId: ++queueSeq,
+                    category: r.category || 'lanyard',
+                    categoryLabel: r.categoryLabel || 'MERCHANDISE',
+                    productName: r.productName || itemName,
+                    materialName: r.materialName || itemName,
+                    itemName,
+                    rawSpecs: r.itemDesc || '-',
+                    itemDesc: cleanDesc,
+                    qty,
+                    unitName,
+                    unitCode,
+                    unitId,
+                    unitSuffix,
+                    baseUnitPrice: Number(r.unitPrice) || effectiveUnitPrice,
+                    effectiveUnitPrice,
+                    lineAmount,
+                    technicalDetails: {
+                        category: r.category || 'lanyard',
+                        category_label: r.categoryLabel || 'MERCHANDISE',
+                        product_name: r.productName || itemName,
+                        material_name: r.materialName || itemName,
+                        specs: r.itemDesc || '-',
+                        qty,
+                        unit: unitName
+                    }
+                };
+            }
+
+            function computeMerchQueueSummary() {
+                const count = quotationQueue.length;
+                const subTotal = Math.round(quotationQueue.reduce((sum, it) => sum + (Number(it.lineAmount) || 0),
+                    0) * 100) / 100;
+                const disc = readActiveGlobalDiscount(subTotal);
+                const dpp = Math.max(0, Math.round((subTotal - disc.amount) * 100) / 100);
+                const isTax = $('#tax_enabled_check').is(':checked');
+                const taxAmount = isTax ? Math.round(dpp * 0.11) : 0;
+                const grandTotal = dpp + taxAmount;
+                const qtySummary = formatQueueUnitQtySummary(quotationQueue);
+
+                return {
+                    count,
+                    items: quotationQueue,
+                    subTotal,
+                    discountType: disc.type,
+                    rawDiscountType: disc.rawType,
+                    discountValue: disc.value,
+                    discountAmount: disc.amount,
+                    discountLabel: disc.label,
+                    dpp,
+                    isTax,
+                    taxAmount,
+                    grandTotal,
+                    qtySummary
+                };
+            }
+
+            function toCetakiaMerchItemObject(qItem) {
+                return {
+                    type: 'product',
+                    item: qItem.itemName,
+                    category: qItem.categoryLabel,
+                    material_name: qItem.materialName,
+                    description: qItem.itemDesc,
+                    qty: qItem.qty,
+                    price: qItem.effectiveUnitPrice,
+                    unit_id: qItem.unitId,
+                    unit_name: qItem.unitName,
+                    unit_code: qItem.unitCode,
+                    amount: qItem.lineAmount,
+                    technical_details: qItem.technicalDetails
+                };
+            }
+
+            function renderMerchQueuePanel() {
+                const listWrap = document.getElementById('quotationQueueListWrap');
+                const listEl = document.getElementById('quotationQueueList');
+                const multiTotals = document.getElementById('quotationQueueTotals');
+                const singleTotals = document.getElementById('singleQuoteTotals');
+                const isMulti = quotationQueue.length > 0;
+
+                if (!isMulti) {
+                    if (listWrap) listWrap.style.display = 'none';
+                    if (listEl) listEl.innerHTML = '';
+                    if (multiTotals) multiTotals.style.display = 'none';
+                    if (singleTotals) singleTotals.style.display = 'flex';
+                } else {
+                    if (listWrap) listWrap.style.display = 'block';
+                    if (multiTotals) multiTotals.style.display = 'flex';
+                    if (singleTotals) singleTotals.style.display = 'none';
+
+                    const badge = document.getElementById('quotationQueueCountBadge');
+                    if (badge) badge.textContent = `${quotationQueue.length} Item`;
+
+                    if (listEl) {
+                        listEl.innerHTML = quotationQueue.map((it, idx) => `
+                            <div class="quote-queue-item" data-queue-id="${it.queueId}">
+                                <div class="quote-queue-item-info">
+                                    <div class="quote-queue-item-name">
+                                        <span class="quote-queue-item-idx">#${idx + 1}</span>
+                                        <span>${escapeHtmlMerch(it.productName)}</span>
+                                    </div>
+                                    <div class="quote-queue-item-spec">
+                                        ${escapeHtmlMerch(it.categoryLabel)} &middot; ${it.qty.toLocaleString('id-ID')}${it.unitSuffix} &middot; ${escapeHtmlMerch(it.rawSpecs)}
+                                    </div>
+                                </div>
+                                <div class="quote-queue-item-right">
+                                    <span class="quote-queue-item-price">${formatRupiah(it.lineAmount)}</span>
+                                    <button type="button" class="btn-remove-queue-item" data-queue-id="${it.queueId}" title="Hapus item dari daftar">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+
+                    const s = computeMerchQueueSummary();
+                    const setTxt = (id, txt) => {
+                        const el = document.getElementById(id);
+                        if (el) el.textContent = txt;
+                    };
+                    setTxt('queueTotalSummaryText', `${s.count} Item · ${s.qtySummary}`);
+                    setTxt('queueSubtotalVal', formatRupiah(s.subTotal));
+                    const qDiscRow = document.getElementById('queueDiscountRow');
+                    if (qDiscRow) {
+                        if (s.discountAmount > 0) {
+                            qDiscRow.style.display = 'flex';
+                            setTxt('queueDiscountLabel', s.discountLabel || '-');
+                            setTxt('queueDiscountVal', `- ${formatRupiah(s.discountAmount)}`);
+                        } else {
+                            qDiscRow.style.display = 'none';
+                        }
+                    }
+                    const qTaxRow = document.getElementById('queueTaxRow');
+                    if (qTaxRow) {
+                        if (s.isTax) {
+                            qTaxRow.style.display = 'flex';
+                            setTxt('queueTaxVal', `+ ${formatRupiah(s.taxAmount)}`);
+                        } else {
+                            qTaxRow.style.display = 'none';
+                        }
+                    }
+                }
+
+                const countSuffix = isMulti ? ` (${quotationQueue.length} Item)` : '';
+                const setBtnTxt = (id, txt) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = txt;
+                };
+                setBtnTxt('btnDetailEstimasiLabel', `Detail Estimasi${countSuffix}`);
+                setBtnTxt('btnCopyWaLabel', `Salin Penawaran WhatsApp${countSuffix}`);
+                setBtnTxt('btnSendCetakiaLabel', `Kirim Penawaran ke Cetakia${countSuffix}`);
+            }
+
+            function addCurrentMerchItemToQueue() {
+                if (!latestMerchCalculation) {
+                    showNotificationToast('Belum Ada Estimasi',
+                        'Silakan lengkapi spesifikasi produk terlebih dahulu.', 'warning');
+                    return;
+                }
+                const item = buildMerchQueueItemFromCalc(latestMerchCalculation);
+                if (!item) return;
+
+                quotationQueue.push(item);
+                calculateTaxAndTotal();
+                showNotificationToast(
+                    'Item Ditambahkan',
+                    `${item.productName} (${item.qty.toLocaleString('id-ID')}${item.unitSuffix}) masuk ke Daftar Item Penawaran.`,
+                    'success'
+                );
             }
 
             // State Lanyard
@@ -3079,7 +3887,7 @@
                     $(this).addClass('active');
                     const days = parseInt($(this).data('days')) || 30;
                     const baseDateVal = $('#quotation_date').val() || new Date().toISOString().split('T')[
-                    0];
+                        0];
                     const baseDate = new Date(baseDateVal);
                     baseDate.setDate(baseDate.getDate() + days);
                     const yyyy = baseDate.getFullYear();
@@ -3940,56 +4748,79 @@
             }
 
             function calculateTaxAndTotal() {
-                if (!latestMerchCalculation) return;
                 const isTax = $('#tax_enabled_check').is(':checked');
-                const subtotal = Number(latestMerchCalculation.subtotal) || 0;
-                const qty = Number(latestMerchCalculation.qty) || 1;
 
-                // Hitung Diskon
-                const discountType = document.querySelector('input[name="discount_type"]:checked')?.value || 'none';
-                const discountRaw = ($('#discount_value').val() || '').replace(/\./g, '').replace(',', '.');
-                const discountVal = parseFloat(discountRaw) || 0;
-                let discAmt = 0;
-                if (discountType === 'percentage') {
-                    discAmt = Math.min(subtotal, Math.round(subtotal * (discountVal / 100)));
-                } else if (discountType === 'nominal') {
-                    discAmt = Math.min(subtotal, discountVal);
-                }
+                if (latestMerchCalculation) {
+                    const subtotal = Number(latestMerchCalculation.subtotal) || 0;
+                    const qty = Number(latestMerchCalculation.qty) || 1;
+                    const disc = readActiveGlobalDiscount(subtotal);
+                    const dpp = Math.max(0, subtotal - disc.amount);
+                    const taxAmt = isTax ? Math.round(dpp * 0.11) : 0;
+                    const singleGrand = dpp + taxAmt;
+                    const singleUnitEff = qty > 0 ? (singleGrand / qty) : 0;
 
-                const dpp = Math.max(0, subtotal - discAmt);
-                const taxAmt = isTax ? Math.round(dpp * 0.11) : 0;
-                const grandTotal = dpp + taxAmt;
-                const unitPrice = qty > 0 ? (grandTotal / qty) : 0;
+                    // Item Aktif selalu tampilkan harga dasar sebelum Diskon & PPN Global
+                    const activeSubEl = document.getElementById('summaryMerchActiveSubtotal');
+                    if (activeSubEl) activeSubEl.textContent = formatRupiah(subtotal);
 
-                const grandTotalEl = document.getElementById('summaryMerchGrandTotal');
-                const perUnitEl = document.getElementById('summaryMerchPerUnit');
-                if (grandTotalEl) grandTotalEl.textContent = formatRupiah(grandTotal);
+                    const sSubEl = document.getElementById('singleSubtotalVal');
+                    const sDiscRow = document.getElementById('singleDiscountRow');
+                    const sDiscLbl = document.getElementById('singleDiscountLabel');
+                    const sDiscVal = document.getElementById('singleDiscountVal');
+                    const sTaxRow = document.getElementById('singleTaxRow');
+                    const sTaxVal = document.getElementById('singleTaxVal');
 
-                if (perUnitEl) {
-                    if (latestMerchCalculation.category === 'nota') {
-                        const totalBooks = notaBooksPerRim * notaRimQty;
-                        const perBook = totalBooks > 0 ? Math.round(grandTotal / totalBooks) : 0;
-                        perUnitEl.textContent = `(~ ${formatRupiah(perBook)} / buku)`;
-                    } else {
-                        perUnitEl.textContent = `(${formatRupiah(unitPrice)} / pcs)`;
+                    if (sSubEl) sSubEl.textContent = formatRupiah(subtotal);
+                    if (sDiscRow) {
+                        if (disc.amount > 0) {
+                            sDiscRow.style.display = 'flex';
+                            if (sDiscLbl) sDiscLbl.textContent = disc.label;
+                            if (sDiscVal) sDiscVal.textContent = '- ' + formatRupiah(disc.amount);
+                        } else {
+                            sDiscRow.style.display = 'none';
+                        }
+                    }
+                    if (sTaxRow) {
+                        if (isTax) {
+                            sTaxRow.style.display = 'flex';
+                            if (sTaxVal) sTaxVal.textContent = '+ ' + formatRupiah(taxAmt);
+                        } else {
+                            sTaxRow.style.display = 'none';
+                        }
+                    }
+
+                    if (quotationQueue.length === 0) {
+                        const grandTotalEl = document.getElementById('summaryMerchGrandTotal');
+                        const perUnitEl = document.getElementById('summaryMerchPerUnit');
+                        if (grandTotalEl) grandTotalEl.textContent = formatRupiah(singleGrand);
+                        if (perUnitEl) {
+                            if (latestMerchCalculation.category === 'nota') {
+                                const totalBooks = notaBooksPerRim * notaRimQty;
+                                const perBook = totalBooks > 0 ? Math.round(singleGrand / totalBooks) : 0;
+                                perUnitEl.textContent = `(~ ${formatRupiah(perBook)} / buku)`;
+                            } else {
+                                perUnitEl.textContent = `(${formatRupiah(singleUnitEff)} / pcs)`;
+                            }
+                        }
                     }
                 }
 
-                // Tampilkan / Sembunyikan Live Discount Wrap
-                const discWrap = document.getElementById('liveDiscountWrap');
-                if (discWrap) {
-                    if (discAmt > 0) {
-                        discWrap.style.display = 'block';
-                        const subtotalEl = document.getElementById('liveSubtotalPrice');
-                        if (subtotalEl) subtotalEl.textContent = formatRupiah(subtotal);
-                        const discAmtEl = document.getElementById('liveDiscountAmount');
-                        if (discAmtEl) discAmtEl.textContent = '- ' + formatRupiah(discAmt);
-                        const discDescEl = document.getElementById('liveDiscountDesc');
-                        if (discDescEl) discDescEl.textContent = (discountType === 'percentage' ?
-                            `${discountVal}%` : 'Nominal');
-                    } else {
-                        discWrap.style.display = 'none';
-                    }
+                // Multi-Item Grand Total & Global DPP/PPN Box
+                let taxBoxDpp = 0;
+                let taxBoxAmount = 0;
+                if (quotationQueue.length > 0) {
+                    const s = computeMerchQueueSummary();
+                    taxBoxDpp = s.dpp;
+                    taxBoxAmount = s.taxAmount;
+                    const grandTotalEl = document.getElementById('summaryMerchGrandTotal');
+                    const perUnitEl = document.getElementById('summaryMerchPerUnit');
+                    if (grandTotalEl) grandTotalEl.textContent = formatRupiah(s.grandTotal);
+                    if (perUnitEl) perUnitEl.textContent = `(${s.count} Item · ${s.qtySummary})`;
+                } else if (latestMerchCalculation) {
+                    const subtotal = Number(latestMerchCalculation.subtotal) || 0;
+                    const disc = readActiveGlobalDiscount(subtotal);
+                    taxBoxDpp = Math.max(0, subtotal - disc.amount);
+                    taxBoxAmount = isTax ? Math.round(taxBoxDpp * 0.11) : 0;
                 }
 
                 const taxWrap = document.getElementById('liveTaxDetailsRow');
@@ -3998,9 +4829,11 @@
                 const taxAmtEl = document.getElementById('liveTaxAmount');
 
                 if (taxWrap) taxWrap.style.display = isTax ? 'block' : 'none';
-                if (baseAmtEl) baseAmtEl.textContent = formatRupiah(dpp);
+                if (baseAmtEl) baseAmtEl.textContent = formatRupiah(taxBoxDpp);
                 if (ppnRow) ppnRow.style.display = isTax ? 'flex' : 'none';
-                if (taxAmtEl) taxAmtEl.textContent = '+ ' + formatRupiah(taxAmt);
+                if (taxAmtEl) taxAmtEl.textContent = '+ ' + formatRupiah(taxBoxAmount);
+
+                renderMerchQueuePanel();
             }
 
             // 7. Render Matriks Tabel Harga (Di Bawah Estimator) dengan Pagination
@@ -4446,7 +5279,7 @@
                                 radType.checked = true;
                                 document.querySelectorAll(
                                         '#cardNametagBiasa, #cardNametagResin, #cardNametagResinEmas'
-                                        )
+                                    )
                                     .forEach(c => c.classList.remove('active'));
                                 radType.closest('.choice-card')?.classList.add('active');
                             }
@@ -4557,7 +5390,7 @@
                                 radPly.checked = true;
                                 document.querySelectorAll(
                                         '#pillNotaPly1, #pillNotaPly2, #pillNotaPly3, #pillNotaPly4'
-                                        )
+                                    )
                                     .forEach(p => p.classList.remove('active'));
                                 radPly.closest('.choice-pill')?.classList.add('active');
                             }
@@ -4723,20 +5556,14 @@
             const modalDetail = document.getElementById('modalMerchandiseDetail');
 
             function openDetailEstimasiModal() {
+                if (!latestMerchCalculation && quotationQueue.length === 0) return;
                 const custName = getSelectedCustomerName('Umum / Pelanggan Langsung');
                 const custPhone = document.getElementById('merch_customer_phone')?.value.trim() || '-';
                 const locSelect = document.getElementById('merch_location_id');
                 const locName = locSelect ? locSelect.options[locSelect.selectedIndex].text : 'Cipta Grafika';
                 const notes = document.getElementById('merch_custom_notes')?.value.trim() || '';
 
-                const prodTitle = document.getElementById('summaryMerchProductTitle')?.textContent.trim() || '';
-                const specs = document.getElementById('summaryMerchSpecs')?.textContent.trim() || '';
-                const qtyText = document.getElementById('summaryMerchQty')?.textContent.trim() || '';
-                const unitPrice = document.getElementById('summaryMerchUnitPrice')?.textContent.trim() || '';
-                const grandTotal = document.getElementById('summaryMerchGrandTotal')?.textContent.trim() || '';
-                const catBadge = document.getElementById('summaryMerchCategoryBadge')?.textContent.trim() || '';
-
-                // Isi data modal
+                // Isi info pelanggan
                 document.getElementById('modalCustomerName').textContent = custName;
                 document.getElementById('modalCustomerPhone').textContent = custPhone;
                 document.getElementById('modalCustomerLocation').textContent = locName;
@@ -4749,63 +5576,113 @@
                     notesWrap.style.display = 'none';
                 }
 
-                document.getElementById('modalCategoryName').textContent = catBadge;
-                document.getElementById('modalProductTitle').textContent = prodTitle;
-                document.getElementById('modalQtyDisplay').textContent = qtyText;
-                document.getElementById('modalSpecsDetail').textContent = specs;
+                const singleBody = document.getElementById('modalQuoteTableBody');
+                const multiBody = document.getElementById('modalMultiItemRowsBody');
+                const footSubRow = document.getElementById('modalFootSubtotalRow');
+                const footSubVal = document.getElementById('modalFootSubtotalVal');
+                const footDiscRow = document.getElementById('modalFootDiscountRow');
+                const footDiscDesc = document.getElementById('modalFootDiscountDesc');
+                const footDiscAmt = document.getElementById('modalFootDiscountAmount');
+                const footTaxRow = document.getElementById('modalFootTaxRow');
+                const footTaxAmt = document.getElementById('modalFootTaxAmount');
 
-                document.getElementById('modalTableItemName').textContent = prodTitle;
-                document.getElementById('modalTableItemSpecs').textContent = specs;
-                document.getElementById('modalTableItemQty').textContent = qtyText;
-                document.getElementById('modalTableItemUnitPrice').textContent = unitPrice;
+                if (quotationQueue.length > 0) {
+                    const s = computeMerchQueueSummary();
+                    document.getElementById('modalCategoryName').textContent = s.count === 1 ? s.items[0]
+                        .categoryLabel : `Gabungan (${s.count} Item)`;
+                    document.getElementById('modalProductTitle').textContent = s.count === 1 ? s.items[0]
+                        .productName : `Paket Merchandise (${s.count} Item)`;
+                    document.getElementById('modalQtyDisplay').textContent = s.qtySummary;
+                    document.getElementById('modalSpecsDetail').textContent = s.count === 1 ? s.items[0].rawSpecs :
+                        'Sesuai rincian per item pada tabel di bawah';
 
-                // Hitung subtotal & biaya ekstra
-                const rowExtra = document.getElementById('rowSummaryExtraFee');
-                const extraRow = document.getElementById('modalTableExtraRow');
-                if (rowExtra && rowExtra.style.display !== 'none') {
-                    const extraLbl = document.getElementById('summaryMerchExtraLabel')?.textContent.trim() ||
-                        'Jasa Tambahan';
-                    const extraVal = document.getElementById('summaryMerchExtraFee')?.textContent.trim() || 'Rp 0';
-                    extraRow.style.display = 'table-row';
-                    document.getElementById('modalTableExtraLabel').textContent = extraLbl;
-                    document.getElementById('modalTableExtraUnitPrice').textContent = extraVal;
-                    document.getElementById('modalTableExtraSubtotal').textContent = extraVal;
+                    if (singleBody) singleBody.style.display = 'none';
+                    if (multiBody) {
+                        multiBody.style.display = 'table-row-group';
+                        multiBody.innerHTML = s.items.map((it, idx) => `
+                            <tr>
+                                <td style="padding: 10px 12px;">
+                                    <strong>${idx + 1}. ${escapeHtmlMerch(it.productName)}</strong>
+                                    <div style="font-size: 11px; color: var(--t-muted); margin-top: 2px;">
+                                        ${escapeHtmlMerch(it.categoryLabel)} &middot; ${escapeHtmlMerch(it.rawSpecs)}
+                                    </div>
+                                </td>
+                                <td style="padding: 10px 12px; text-align: center;">${it.qty.toLocaleString('id-ID')}${it.unitSuffix}</td>
+                                <td style="padding: 10px 12px; text-align: right;">${formatRupiah(it.effectiveUnitPrice)} / ${escapeHtmlMerch(it.unitCode)}</td>
+                                <td style="padding: 10px 12px; text-align: right; font-weight: 700;">${formatRupiah(it.lineAmount)}</td>
+                            </tr>
+                        `).join('');
+                    }
+
+                    if (footSubRow) footSubRow.style.display = (s.discountAmount > 0 || s.isTax) ? 'table-row' :
+                        'none';
+                    if (footSubVal) footSubVal.textContent = formatRupiah(s.subTotal);
+                    if (footDiscRow) footDiscRow.style.display = s.discountAmount > 0 ? 'table-row' : 'none';
+                    if (footDiscDesc) footDiscDesc.textContent = s.discountLabel || '-';
+                    if (footDiscAmt) footDiscAmt.textContent = '- ' + formatRupiah(s.discountAmount);
+                    if (footTaxRow) footTaxRow.style.display = s.isTax ? 'table-row' : 'none';
+                    if (footTaxAmt) footTaxAmt.textContent = '+ ' + formatRupiah(s.taxAmount);
+                    document.getElementById('modalGrandTotal').textContent = formatRupiah(s.grandTotal);
                 } else {
-                    extraRow.style.display = 'none';
+                    if (singleBody) singleBody.style.display = 'table-row-group';
+                    if (multiBody) multiBody.style.display = 'none';
+                    if (footSubRow) footSubRow.style.display = 'none';
+                    if (footDiscRow) footDiscRow.style.display = 'none';
+                    if (footTaxRow) footTaxRow.style.display = 'none';
+
+                    const prodTitle = document.getElementById('summaryMerchProductTitle')?.textContent.trim() || '';
+                    const specs = document.getElementById('summaryMerchSpecs')?.textContent.trim() || '';
+                    const qtyText = document.getElementById('summaryMerchQty')?.textContent.trim() || '';
+                    const unitPrice = document.getElementById('summaryMerchUnitPrice')?.textContent.trim() || '';
+                    const catBadge = document.getElementById('summaryMerchCategoryBadge')?.textContent.trim() || '';
+
+                    document.getElementById('modalCategoryName').textContent = catBadge;
+                    document.getElementById('modalProductTitle').textContent = prodTitle;
+                    document.getElementById('modalQtyDisplay').textContent = qtyText;
+                    document.getElementById('modalSpecsDetail').textContent = specs;
+
+                    document.getElementById('modalTableItemName').textContent = prodTitle;
+                    document.getElementById('modalTableItemSpecs').textContent = specs;
+                    document.getElementById('modalTableItemQty').textContent = qtyText;
+                    document.getElementById('modalTableItemUnitPrice').textContent = unitPrice;
+
+                    const rowExtra = document.getElementById('rowSummaryExtraFee');
+                    const extraRow = document.getElementById('modalTableExtraRow');
+                    if (rowExtra && rowExtra.style.display !== 'none') {
+                        const extraLbl = document.getElementById('summaryMerchExtraLabel')?.textContent.trim() ||
+                            'Jasa Tambahan';
+                        const extraVal = document.getElementById('summaryMerchExtraFee')?.textContent.trim() ||
+                            'Rp 0';
+                        extraRow.style.display = 'table-row';
+                        document.getElementById('modalTableExtraLabel').textContent = extraLbl;
+                        document.getElementById('modalTableExtraUnitPrice').textContent = extraVal;
+                        document.getElementById('modalTableExtraSubtotal').textContent = extraVal;
+                    } else {
+                        extraRow.style.display = 'none';
+                    }
+
+                    const isTax = $('#tax_enabled_check').is(':checked');
+                    const subtotalVal = Number(latestMerchCalculation ? latestMerchCalculation.subtotal : 0);
+                    const disc = readActiveGlobalDiscount(subtotalVal);
+                    const dppVal = Math.max(0, subtotalVal - disc.amount);
+                    const taxAmtVal = isTax ? Math.round(dppVal * 0.11) : 0;
+                    const grandTotalVal = dppVal + taxAmtVal;
+
+                    const modalDiscRow = document.getElementById('modalTableDiscountRow');
+                    const modalDiscAmt = document.getElementById('modalTableDiscountAmount');
+                    const modalDiscDesc = document.getElementById('modalTableDiscountDesc');
+                    if (modalDiscRow) modalDiscRow.style.display = disc.amount > 0 ? 'table-row' : 'none';
+                    if (modalDiscAmt) modalDiscAmt.textContent = '- ' + formatRupiah(disc.amount);
+                    if (modalDiscDesc) modalDiscDesc.textContent = disc.label;
+
+                    const modalTaxRow = document.getElementById('modalTableTaxRow');
+                    const modalTaxAmount = document.getElementById('modalTableTaxAmount');
+                    if (modalTaxRow) modalTaxRow.style.display = isTax ? 'table-row' : 'none';
+                    if (modalTaxAmount) modalTaxAmount.textContent = '+ ' + formatRupiah(taxAmtVal);
+
+                    document.getElementById('modalTableItemSubtotal').textContent = formatRupiah(subtotalVal);
+                    document.getElementById('modalGrandTotal').textContent = formatRupiah(grandTotalVal);
                 }
-
-                const isTax = $('#tax_enabled_check').is(':checked');
-                const subtotalVal = Number(latestMerchCalculation ? latestMerchCalculation.subtotal : 0);
-
-                const discountType = document.querySelector('input[name="discount_type"]:checked')?.value || 'none';
-                const discountRaw = ($('#discount_value').val() || '').replace(/\./g, '').replace(',', '.');
-                const discountVal = parseFloat(discountRaw) || 0;
-                let discAmt = 0;
-                if (discountType === 'percentage') {
-                    discAmt = Math.min(subtotalVal, Math.round(subtotalVal * (discountVal / 100)));
-                } else if (discountType === 'nominal') {
-                    discAmt = Math.min(subtotalVal, discountVal);
-                }
-
-                const dppVal = Math.max(0, subtotalVal - discAmt);
-                const taxAmtVal = isTax ? Math.round(dppVal * 0.11) : 0;
-                const grandTotalVal = dppVal + taxAmtVal;
-
-                const modalDiscRow = document.getElementById('modalTableDiscountRow');
-                const modalDiscAmt = document.getElementById('modalTableDiscountAmount');
-                const modalDiscDesc = document.getElementById('modalTableDiscountDesc');
-                if (modalDiscRow) modalDiscRow.style.display = discAmt > 0 ? 'table-row' : 'none';
-                if (modalDiscAmt) modalDiscAmt.textContent = '- ' + formatRupiah(discAmt);
-                if (modalDiscDesc) modalDiscDesc.textContent = (discountType === 'percentage' ? `${discountVal}%` :
-                    'Nominal');
-
-                const modalTaxRow = document.getElementById('modalTableTaxRow');
-                const modalTaxAmount = document.getElementById('modalTableTaxAmount');
-                if (modalTaxRow) modalTaxRow.style.display = isTax ? 'table-row' : 'none';
-                if (modalTaxAmount) modalTaxAmount.textContent = '+ ' + formatRupiah(taxAmtVal);
-
-                document.getElementById('modalTableItemSubtotal').textContent = formatRupiah(subtotalVal);
-                document.getElementById('modalGrandTotal').textContent = formatRupiah(grandTotalVal);
 
                 // Tampilkan Modal
                 modalDetail.classList.add('is-open');
@@ -4898,30 +5775,64 @@
 
             // 9. Tombol Salin Format WhatsApp
             function copyFormattedWhatsApp(e) {
+                if (!latestMerchCalculation && quotationQueue.length === 0) return;
                 const btn = e ? e.currentTarget : null;
                 const custName = getSelectedCustomerName('Pelanggan');
                 const notes = document.getElementById('merch_custom_notes')?.value.trim() || '';
-                const grandTotal = document.getElementById('summaryMerchGrandTotal')?.textContent || '';
-                const perUnit = document.getElementById('summaryMerchPerUnit')?.textContent || '';
-                const prodTitle = document.getElementById('summaryMerchProductTitle')?.textContent || '';
-                const specs = document.getElementById('summaryMerchSpecs')?.textContent || '';
-                const qty = document.getElementById('summaryMerchQty')?.textContent || '';
+                let textLines = '';
 
-                const isTax = $('#tax_enabled_check').is(':checked');
-                const textLines = [
-                    `*SURAT PENAWARAN HARGA (SPH) - CIPTA GRAFIKA*`,
-                    `Kepada Yth: *${custName}*`,
-                    `Tanggal: ${new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}`,
-                    `---------------------------------------------`,
-                    `*Produk:* ${prodTitle}`,
-                    `*Spesifikasi:* ${specs}`,
-                    `*Kuantitas:* ${qty}`,
-                    `*Total Estimasi:* *${grandTotal}* ${perUnit}${isTax ? ' _(Termasuk PPN 11%)_' : ''}`,
-                    notes ? `*Catatan Khusus:* ${notes}` : '',
-                    `---------------------------------------------`,
-                    `_Harga resmi terstandar dan berlaku selama penawaran masih aktif._`,
-                    `Terima kasih telah mempercayakan kebutuhan percetakan & merchandise kepada Cipta Grafika!`
-                ].filter(Boolean).join('\n');
+                if (quotationQueue.length > 0) {
+                    const s = computeMerchQueueSummary();
+                    const itemBlocks = s.items.map((it, idx) => [
+                        `*${idx + 1}. ${it.productName}* (${it.categoryLabel})`,
+                        `   Spesifikasi: ${it.rawSpecs}`,
+                        `   Qty: ${it.qty.toLocaleString('id-ID')}${it.unitSuffix} · ${formatRupiah(it.effectiveUnitPrice)}/${it.unitCode} = *${formatRupiah(it.lineAmount)}*`
+                    ].join('\n')).join('\n\n');
+
+                    textLines = [
+                        `*SURAT PENAWARAN HARGA (SPH) - CIPTA GRAFIKA*`,
+                        `Kepada Yth: *${custName}*`,
+                        `Tanggal: ${new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}`,
+                        `---------------------------------------------`,
+                        `*Rincian Item (${s.count} Item Merchandise · ${s.qtySummary}):*`,
+                        itemBlocks,
+                        `---------------------------------------------`,
+                        (s.discountAmount > 0 || s.isTax) ? `*Subtotal:* ${formatRupiah(s.subTotal)}` : '',
+                        s.discountAmount > 0 ?
+                        `*Diskon Global (${s.discountLabel}):* -${formatRupiah(s.discountAmount)}` : '',
+                        s.isTax ? `*PPN 11%:* +${formatRupiah(s.taxAmount)}` : '',
+                        `*Total Penawaran:* *${formatRupiah(s.grandTotal)}*${s.isTax ? ' _(Termasuk PPN 11%)_' : ''}`,
+                        notes ? `*Catatan Khusus:* ${notes}` : '',
+                        `---------------------------------------------`,
+                        `_Harga resmi terstandar dan berlaku selama penawaran masih aktif._`,
+                        `Terima kasih telah mempercayakan kebutuhan percetakan & merchandise kepada Cipta Grafika!`
+                    ].filter(Boolean).join('\n');
+                } else {
+                    const grandTotal = document.getElementById('summaryMerchGrandTotal')?.textContent || '';
+                    const perUnit = document.getElementById('summaryMerchPerUnit')?.textContent || '';
+                    const prodTitle = document.getElementById('summaryMerchProductTitle')?.textContent || '';
+                    const specs = document.getElementById('summaryMerchSpecs')?.textContent || '';
+                    const qty = document.getElementById('summaryMerchQty')?.textContent || '';
+                    const isTax = $('#tax_enabled_check').is(':checked');
+                    const subtotal = Number(latestMerchCalculation?.subtotal || 0);
+                    const disc = readActiveGlobalDiscount(subtotal);
+
+                    textLines = [
+                        `*SURAT PENAWARAN HARGA (SPH) - CIPTA GRAFIKA*`,
+                        `Kepada Yth: *${custName}*`,
+                        `Tanggal: ${new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}`,
+                        `---------------------------------------------`,
+                        `*Produk:* ${prodTitle}`,
+                        `*Spesifikasi:* ${specs}`,
+                        `*Kuantitas:* ${qty}`,
+                        disc.amount > 0 ? `*Diskon (${disc.label}):* -${formatRupiah(disc.amount)}` : '',
+                        `*Total Estimasi:* *${grandTotal}* ${perUnit}${isTax ? ' _(Termasuk PPN 11%)_' : ''}`,
+                        notes ? `*Catatan Khusus:* ${notes}` : '',
+                        `---------------------------------------------`,
+                        `_Harga resmi terstandar dan berlaku selama penawaran masih aktif._`,
+                        `Terima kasih telah mempercayakan kebutuhan percetakan & merchandise kepada Cipta Grafika!`
+                    ].filter(Boolean).join('\n');
+                }
 
                 const onSuccess = () => {
                     // Tactile button feedback
@@ -4954,6 +5865,23 @@
 
             document.getElementById('btnCopyWaQuotation')?.addEventListener('click', copyFormattedWhatsApp);
             document.getElementById('btnModalCopyWa')?.addEventListener('click', copyFormattedWhatsApp);
+
+            // Listener Antrean Multi-Item Penawaran
+            document.getElementById('btnAddToQuotationQueue')?.addEventListener('click',
+                addCurrentMerchItemToQueue);
+            document.getElementById('btnClearQuotationQueue')?.addEventListener('click', function() {
+                quotationQueue = [];
+                calculateTaxAndTotal();
+                showNotificationToast('Daftar Dikosongkan',
+                    'Semua item merchandise dalam daftar penawaran telah dihapus.', 'info');
+            });
+            document.getElementById('quotationQueueList')?.addEventListener('click', function(e) {
+                const removeBtn = e.target.closest('.btn-remove-queue-item');
+                if (!removeBtn) return;
+                const qId = parseInt(removeBtn.getAttribute('data-queue-id'), 10);
+                quotationQueue = quotationQueue.filter(item => item.queueId !== qId);
+                calculateTaxAndTotal();
+            });
 
             // 10. Tombol Cetak SPH
             document.getElementById('btnModalPrint')?.addEventListener('click', function() {
@@ -4988,6 +5916,9 @@
                     if (discountSuffix) discountSuffix.textContent = '%';
                     const discWrap = document.getElementById('liveDiscountWrap');
                     if (discWrap) discWrap.style.display = 'none';
+
+                    quotationQueue = [];
+                    calculateTaxAndTotal();
 
                     $('#bill_to').val('');
                     $('#ship_to').val('');
@@ -5150,7 +6081,7 @@
             $('#btnSendToCetakia').on('click', function(e) {
                 e.preventDefault();
 
-                if (!latestMerchCalculation) {
+                if (!latestMerchCalculation && quotationQueue.length === 0) {
                     showNotificationToast('Perhitungan Belum Siap',
                         'Silakan tentukan spesifikasi merchandise terlebih dahulu hingga hasil hitungan muncul.',
                         'warning');
@@ -5182,108 +6113,146 @@
                     return;
                 }
 
-                const isTax = $('#tax_enabled_check').is(':checked');
-                const subtotal = Number(latestMerchCalculation.subtotal) || 0;
-                const qty = Number(latestMerchCalculation.qty) || 1;
-
-                const discountType = document.querySelector('input[name="discount_type"]:checked')?.value ||
-                    'none';
-                const discountRaw = ($('#discount_value').val() || '').replace(/\./g, '').replace(',', '.');
-                const discountVal = parseFloat(discountRaw) || 0;
-                let discAmt = 0;
-                if (discountType === 'percentage') {
-                    discAmt = Math.min(subtotal, Math.round(subtotal * (discountVal / 100)));
-                } else if (discountType === 'nominal') {
-                    discAmt = Math.min(subtotal, discountVal);
-                }
-
-                const dpp = Math.max(0, subtotal - discAmt);
-                const taxAmt = isTax ? Math.round(dpp * 0.11) : 0;
-                const grandTotal = dpp + taxAmt;
-
                 const custName = $('#merch_customer_id option:selected').data('name') || $(
                     '#merch_customer_id option:selected').text().trim() || 'Pelanggan Terpilih';
                 const salesName = $('#cetakia_user_id option:selected').text().trim() || '-';
                 const termsVal = parseInt($('#cetakia_terms').val() || '0');
                 const termsText = $('#cetakia_terms option:selected').text().trim() || 'Cash / Tunai';
 
-                const r = latestMerchCalculation;
-                const itemName = (r.materialName || r.productName).trim();
-                const itemDesc = (r.itemDesc || '')
-                    .replace(/[:：]/g, ' ')
-                    .replace(/×/g, 'x')
-                    .replace(/\s*·\s*/g, '_')
-                    .replace(/\s*_\s*/g, '_')
-                    .replace(/_+/g, '_')
-                    .trim();
+                if (quotationQueue.length > 0) {
+                    const s = computeMerchQueueSummary();
+                    const itemsPayload = s.items.map(toCetakiaMerchItemObject);
 
-                const isNota = (r.category === 'nota');
-                const targetUnitName = isNota ? 'Rim' : 'Pcs';
-                const targetUnitCode = isNota ? 'rim' : 'pcs';
-                const targetUnitId = isNota ? '019b8a5f-2942-7383-be6b-a7984193d8ab' :
-                    '019b8a5f-0400-77c0-aeac-3f9eeaed8889';
-                const unitSuffix = isNota ? ' Rim' : ' pcs';
-
-                // Update info di Modal Konfirmasi
-                $('#confirmCustomerName').text(custName);
-                $('#confirmSalesName').text(salesName);
-                $('#confirmItemDesc').text(itemName + ' (' + qty.toLocaleString('id-ID') + unitSuffix +
-                ')');
-                $('#confirmTermsText').text(termsText);
-                if (discAmt > 0) {
-                    $('#confirmDiscountRow').show();
-                    $('#confirmDiscountText').text('- ' + formatRupiah(discAmt) + ' (' + (discountType ===
-                        'percentage' ? discountVal + '%' : 'Nominal') + ')');
-                } else {
-                    $('#confirmDiscountRow').hide();
-                }
-                $('#confirmTaxText').text(isTax ? 'PPN 11% (+ ' + formatRupiah(taxAmt) + ')' :
-                    'Non-PPN (0%)');
-                $('#confirmGrandTotal').text(formatRupiah(grandTotal));
-
-                // Simpan payload siap kirim
-                pendingCetakiaPayload = {
-                    customer_id: customerId,
-                    user_id: userId,
-                    quotation_date: $('#quotation_date').val() || new Date().toISOString().split('T')[
-                        0],
-                    quotation_expired: $('#quotation_expired').val() || new Date(Date.now() + 30 *
-                        86400000).toISOString().split('T')[0],
-                    bill_to: billTo,
-                    ship_to: shipTo,
-                    notes: ($('#merch_custom_notes').val() || '').trim(),
-                    terms: termsVal,
-                    sub_total: subtotal,
-                    discount_enabled: discAmt > 0,
-                    discount_type: discountType === 'percentage' ? 'percent' : 'nominal',
-                    discount: discountVal,
-                    discount_amount: discAmt,
-                    tax_enabled: isTax,
-                    tax: isTax ? 11 : 0,
-                    tax_amount: taxAmt,
-                    pph_enabled: false,
-                    pph: 0,
-                    pph_amount: 0,
-                    grand_total: grandTotal,
-                    items: [{
-                        type: 'product',
-                        item: itemName,
-                        category: r.categoryLabel,
-                        material_name: r.materialName || '',
-                        description: itemDesc,
-                        qty: qty,
-                        price: Number(r.unitPrice),
-                        unit_id: targetUnitId,
-                        unit_name: targetUnitName,
-                        unit_code: targetUnitCode,
-                        amount: subtotal
-                    }],
-                    _display: {
-                        customerName: custName,
-                        salesName: salesName,
-                        grandTotal: grandTotal
+                    $('#confirmCustomerName').text(custName);
+                    $('#confirmSalesName').text(salesName);
+                    const confirmListHtml = `
+                        <div><strong>${s.count} Item Merchandise</strong> (${escapeHtmlMerch(s.qtySummary)})</div>
+                        <div class="confirm-items-scroll">
+                            ${s.items.map((it, idx) => `
+                                            <div class="confirm-item-chip">
+                                                <span class="confirm-item-chip-name">${idx + 1}. ${escapeHtmlMerch(it.productName)} (${it.qty.toLocaleString('id-ID')}${it.unitSuffix})</span>
+                                                <span class="confirm-item-chip-val">${formatRupiah(it.lineAmount)}</span>
+                                            </div>
+                                        `).join('')}
+                        </div>
+                    `;
+                    $('#confirmItemDesc').html(confirmListHtml);
+                    $('#confirmTermsText').text(termsText);
+                    $('#confirmSubtotalVal').text(formatRupiah(s.subTotal));
+                    if (s.discountAmount > 0) {
+                        $('#confirmDiscountRow').css('display', 'flex');
+                        $('#confirmDiscountLabel').text(s.discountLabel || '-');
+                        $('#confirmDiscountText').text('- ' + formatRupiah(s.discountAmount));
+                    } else {
+                        $('#confirmDiscountRow').hide();
                     }
-                };
+                    $('#confirmTaxText').text(s.isTax ? ('+ ' + formatRupiah(s.taxAmount)) :
+                        'Non-PPN (0%)');
+                    $('#confirmGrandTotal').text(formatRupiah(s.grandTotal));
+
+                    pendingCetakiaPayload = {
+                        customer_id: customerId,
+                        customer_name: custName,
+                        customer_phone: ($('#merch_customer_phone').val() || '').trim(),
+                        sales_name: salesName,
+                        estimation_type: 'merchandise',
+                        location_id: $('#merch_location_id').val() || null,
+                        price_type: 'general',
+                        user_id: userId,
+                        quotation_date: $('#quotation_date').val() || new Date().toISOString().split(
+                            'T')[0],
+                        quotation_expired: $('#quotation_expired').val() || new Date(Date.now() + 30 *
+                            86400000).toISOString().split('T')[0],
+                        bill_to: billTo,
+                        ship_to: shipTo,
+                        notes: ($('#merch_custom_notes').val() || '').trim(),
+                        terms: termsVal,
+                        sub_total: s.subTotal,
+                        discount_enabled: s.discountAmount > 0,
+                        discount_type: s.discountType,
+                        discount: s.discountValue,
+                        discount_amount: s.discountAmount,
+                        tax_enabled: s.isTax,
+                        tax: s.isTax ? 11 : 0,
+                        tax_amount: s.taxAmount,
+                        pph_enabled: false,
+                        pph: 0,
+                        pph_amount: 0,
+                        grand_total: s.grandTotal,
+                        items: itemsPayload,
+                        _display: {
+                            customerName: custName,
+                            salesName: salesName,
+                            grandTotal: s.grandTotal
+                        }
+                    };
+                } else {
+                    const isTax = $('#tax_enabled_check').is(':checked');
+                    const subtotal = Number(latestMerchCalculation.subtotal) || 0;
+                    const qty = Number(latestMerchCalculation.qty) || 1;
+                    const disc = readActiveGlobalDiscount(subtotal);
+                    const dpp = Math.max(0, subtotal - disc.amount);
+                    const taxAmt = isTax ? Math.round(dpp * 0.11) : 0;
+                    const grandTotal = dpp + taxAmt;
+
+                    const singleItem = buildMerchQueueItemFromCalc(latestMerchCalculation);
+                    const singleCetakiaItem = toCetakiaMerchItemObject(singleItem);
+
+                    // Update info di Modal Konfirmasi
+                    $('#confirmCustomerName').text(custName);
+                    $('#confirmSalesName').text(salesName);
+                    $('#confirmItemDesc').text(singleItem.productName + ' (' + qty.toLocaleString('id-ID') +
+                        singleItem.unitSuffix + ')');
+                    $('#confirmTermsText').text(termsText);
+                    $('#confirmSubtotalVal').text(formatRupiah(subtotal));
+                    if (disc.amount > 0) {
+                        $('#confirmDiscountRow').css('display', 'flex');
+                        $('#confirmDiscountLabel').text(disc.label || '-');
+                        $('#confirmDiscountText').text('- ' + formatRupiah(disc.amount));
+                    } else {
+                        $('#confirmDiscountRow').hide();
+                    }
+                    $('#confirmTaxText').text(isTax ? ('+ ' + formatRupiah(taxAmt)) : 'Non-PPN (0%)');
+                    $('#confirmGrandTotal').text(formatRupiah(grandTotal));
+
+                    // Simpan payload siap kirim
+                    pendingCetakiaPayload = {
+                        customer_id: customerId,
+                        customer_name: custName,
+                        customer_phone: ($('#merch_customer_phone').val() || '').trim(),
+                        sales_name: salesName,
+                        estimation_type: 'merchandise',
+                        location_id: $('#merch_location_id').val() || null,
+                        price_type: 'general',
+                        user_id: userId,
+                        quotation_date: $('#quotation_date').val() || new Date().toISOString().split(
+                            'T')[0],
+                        quotation_expired: $('#quotation_expired').val() || new Date(Date.now() + 30 *
+                            86400000).toISOString().split('T')[0],
+                        bill_to: billTo,
+                        ship_to: shipTo,
+                        notes: ($('#merch_custom_notes').val() || '').trim(),
+                        terms: termsVal,
+                        sub_total: subtotal,
+                        discount_enabled: disc.amount > 0,
+                        discount_type: disc.type,
+                        discount: disc.value,
+                        discount_amount: disc.amount,
+                        tax_enabled: isTax,
+                        tax: isTax ? 11 : 0,
+                        tax_amount: taxAmt,
+                        pph_enabled: false,
+                        pph: 0,
+                        pph_amount: 0,
+                        grand_total: grandTotal,
+                        items: [singleCetakiaItem],
+                        _display: {
+                            customerName: custName,
+                            salesName: salesName,
+                            grandTotal: grandTotal
+                        }
+                    };
+                }
 
                 $('#modalCetakiaConfirm').addClass('is-open');
             });
@@ -5321,14 +6290,26 @@
                             const qCode = (res.data.quotation && res.data.quotation
                                 .quotation_code) ? res.data.quotation.quotation_code : (res
                                 .data.quotation_code || res.data.code || '-');
+                            const localCode = res.data.local_estimation_code || '';
                             $('#cetakiaSuccessCode').text(qCode);
                             $('#cetakiaSuccessCustomer').text(disp.customerName || '-');
                             $('#cetakiaSuccessSales').text(disp.salesName || '-');
                             $('#cetakiaSuccessGrandTotal').text(formatRupiah(disp.grandTotal ||
                                 0));
+                            if (localCode) {
+                                $('#cetakiaSuccessLocalCode').text(localCode);
+                                $('#wrapLocalEstimationCode').css('display', 'flex');
+                            } else {
+                                $('#wrapLocalEstimationCode').hide();
+                            }
                             $('#modalCetakiaSuccess').addClass('is-open');
-                            showNotificationToast('Quotation Berhasil!', 'Penawaran ' + qCode +
-                                ' telah resmi tercatat di Cetakia (Dev Mode).', 'success');
+                            const notifMsg = localCode ?
+                                ('Penawaran ' + qCode + ' (' + localCode +
+                                    ') telah resmi tercatat di Cetakia & tersimpan di Riwayat Estimasi.'
+                                ) :
+                                ('Penawaran ' + qCode +
+                                    ' telah resmi tercatat di Cetakia (Dev Mode).');
+                            showNotificationToast('Quotation Berhasil!', notifMsg, 'success');
                         } else {
                             showNotificationToast('Pemberitahuan Cetakia', res.message ||
                                 'Gagal membuat penawaran di Cetakia.', 'error');
