@@ -427,6 +427,253 @@
             border-color: var(--border);
             color: var(--t-muted);
         }
+
+        .estimator-menu-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .estimator-card {
+            min-height: 300px;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--accent);
+            border-radius: 12px;
+            background: var(--bg-card);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .estimator-card:hover {
+            transform: none;
+            border-color: var(--border);
+            border-left-color: var(--accent);
+            box-shadow: 0 5px 16px rgba(15, 23, 42, 0.09);
+        }
+
+        .estimator-card.theme-digital { --accent: #2563eb; }
+        .estimator-card.theme-largeformat { --accent: #0e7490; }
+        .estimator-card.theme-offset { --accent: #047857; }
+        .estimator-card.theme-calendar,
+        .estimator-card.theme-default { --accent: #475569; }
+        .estimator-card.theme-merchandise { --accent: #4d7c0f; }
+
+        [data-theme="dark"] .estimator-card.theme-digital { --accent: #60a5fa; }
+        [data-theme="dark"] .estimator-card.theme-largeformat { --accent: #22d3ee; }
+        [data-theme="dark"] .estimator-card.theme-offset { --accent: #34d399; }
+        [data-theme="dark"] .estimator-card.theme-calendar,
+        [data-theme="dark"] .estimator-card.theme-default { --accent: #94a3b8; }
+        [data-theme="dark"] .estimator-card.theme-merchandise { --accent: #a3e635; }
+
+        [data-theme="dark"] .estimator-card {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+            border-color: rgba(148, 163, 184, 0.34);
+            border-left-color: rgba(148, 163, 184, 0.34);
+        }
+
+        [data-theme="dark"] .estimator-card:hover {
+            box-shadow: 0 5px 16px rgba(0, 0, 0, 0.28);
+            border-color: rgba(148, 163, 184, 0.48);
+            border-left-color: rgba(148, 163, 184, 0.48);
+        }
+
+        [data-theme="dark"] .estimator-card::before {
+            position: absolute;
+            top: -30px;
+            left: -30px;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            background: var(--accent);
+            opacity: 0.08;
+            filter: blur(28px);
+            content: '';
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+
+        [data-theme="dark"] .estimator-card:hover::before {
+            opacity: 0.13;
+        }
+
+        .estimator-card__visual {
+            display: none;
+        }
+
+        .estimator-card__content {
+            padding: 18px 20px;
+        }
+
+        [data-theme="dark"] .estimator-card__content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .estimator-card__meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .estimator-card__eyebrow {
+            margin: 0;
+            color: var(--accent);
+            font-family: inherit;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+        }
+
+        .estimator-status-badge {
+            position: static;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--t-muted);
+            font-size: 11px;
+            font-weight: 500;
+            backdrop-filter: none;
+        }
+
+        .estimator-status-badge .dot {
+            width: 6px;
+            height: 6px;
+            background: #16a34a;
+            box-shadow: none;
+        }
+
+        .estimator-status-badge.is-inactive {
+            background: transparent;
+            color: var(--t-muted);
+        }
+
+        .estimator-status-badge.is-inactive .dot {
+            background: #94a3b8;
+            box-shadow: none;
+        }
+
+        .estimator-card__title,
+        .estimator-card:hover .estimator-card__title {
+            margin-bottom: 8px;
+            color: var(--t-base);
+            font-size: 19px;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        .estimator-card__description {
+            margin-bottom: 18px;
+            line-height: 1.55;
+        }
+
+        .estimator-chips {
+            gap: 7px 14px;
+            margin-bottom: 14px;
+        }
+
+        .estimator-chip {
+            gap: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--t-muted);
+            font-size: 11.5px;
+            font-weight: 500;
+            white-space: normal;
+        }
+
+        .estimator-chip i {
+            display: none;
+        }
+
+        .estimator-chip::before {
+            width: 4px;
+            height: 4px;
+            flex: 0 0 4px;
+            margin-right: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            content: '';
+        }
+
+        .estimator-chip span {
+            overflow: visible;
+            text-overflow: clip;
+            white-space: normal;
+        }
+
+        .estimator-card__action {
+            align-self: flex-start;
+            justify-content: flex-start;
+            gap: 9px;
+            width: auto;
+            margin-top: 2px;
+            padding: 7px 11px;
+            border: 1px solid var(--accent);
+            border-radius: 7px;
+            background: rgba(127, 127, 127, 0.07);
+            color: var(--accent) !important;
+            font-size: 12px;
+            transition: gap 0.18s ease, background-color 0.18s ease;
+        }
+
+        .estimator-card__action:hover {
+            gap: 13px;
+            transform: none;
+            border-color: var(--accent);
+            background: rgba(127, 127, 127, 0.14);
+            box-shadow: none;
+            color: var(--accent) !important;
+        }
+
+        [data-theme="dark"] .estimator-card__action {
+            border-color: var(--accent);
+            background: var(--btn-bg, rgba(148, 163, 184, 0.12));
+        }
+
+        [data-theme="dark"] .estimator-card__action:hover {
+            border-color: var(--accent);
+            background: var(--btn-bg, rgba(148, 163, 184, 0.12));
+            box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.08);
+            color: var(--accent) !important;
+        }
+
+        .estimator-card__action .action-arrow {
+            transition: none;
+        }
+
+        .estimator-card__action:hover .action-arrow {
+            transform: none;
+        }
+
+        .estimator-card__action.is-disabled {
+            padding: 7px 10px;
+            border-radius: 7px;
+            border-color: var(--border);
+            background: var(--bg-muted);
+            color: var(--t-muted) !important;
+        }
+
+        @media (max-width: 991px) {
+            .estimator-menu-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .estimator-menu-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .estimator-card,
+            .estimator-card__action {
+                transition: none;
+            }
+        }
     </style>
 
     <div class="shell">
@@ -446,7 +693,7 @@
                     </div>
                 </section>
 
-                {{-- ESTIMATOR MENU GRID (4 COLUMNS ON DESKTOP) --}}
+                {{-- ESTIMATOR MENU GRID --}}
                 <section class="estimator-menu-grid" aria-label="Menu Estimasi Percetakan">
 
                     {{-- 1. ENGINES LOOP (Digital Print A3+, Large Format, etc.) --}}
@@ -544,7 +791,13 @@
                             {{-- CONTENT AREA --}}
                             <div class="estimator-card__content">
 
-                                <span class="estimator-card__eyebrow">{{ $eyebrow }}</span>
+                                <div class="estimator-card__meta">
+                                    <span class="estimator-card__eyebrow">{{ $eyebrow }}</span>
+                                    <span class="estimator-status-badge {{ $isActive ? '' : 'is-inactive' }}">
+                                        <span class="dot"></span>
+                                        <span>{{ $isActive ? 'Aktif' : 'Nonaktif' }}</span>
+                                    </span>
+                                </div>
 
                                 <h2 class="estimator-card__title">{{ $engine->name }}</h2>
 
@@ -609,7 +862,13 @@
 
                         <div class="estimator-card__content">
 
-                            <span class="estimator-card__eyebrow">OFFSET &amp; DIGITAL</span>
+                            <div class="estimator-card__meta">
+                                <span class="estimator-card__eyebrow">OFFSET &amp; DIGITAL</span>
+                                <span class="estimator-status-badge">
+                                    <span class="dot"></span>
+                                    <span>Aktif</span>
+                                </span>
+                            </div>
 
                             <h2 class="estimator-card__title">Cetak Brosur &amp; Flyer</h2>
 
@@ -674,7 +933,13 @@
 
                         <div class="estimator-card__content">
 
-                            <span class="estimator-card__eyebrow">KALENDER &amp; BINDING</span>
+                            <div class="estimator-card__meta">
+                                <span class="estimator-card__eyebrow">KALENDER &amp; BINDING</span>
+                                <span class="estimator-status-badge">
+                                    <span class="dot"></span>
+                                    <span>Aktif</span>
+                                </span>
+                            </div>
 
                             <h2 class="estimator-card__title">Cetak Kalender</h2>
 
@@ -739,7 +1004,13 @@
 
                         <div class="estimator-card__content">
 
-                            <span class="estimator-card__eyebrow">MERCHANDISE, IDENTITAS &amp; FORM</span>
+                            <div class="estimator-card__meta">
+                                <span class="estimator-card__eyebrow">MERCHANDISE, IDENTITAS &amp; FORM</span>
+                                <span class="estimator-status-badge">
+                                    <span class="dot"></span>
+                                    <span>Aktif</span>
+                                </span>
+                            </div>
 
                             <h2 class="estimator-card__title">Merchandise, Identitas &amp; Form Administrasi</h2>
 
