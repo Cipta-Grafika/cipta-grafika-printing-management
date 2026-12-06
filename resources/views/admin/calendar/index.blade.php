@@ -72,10 +72,13 @@
             width: 44px;
             height: 44px;
             border-radius: 10px;
+            background: var(--bg-muted);
+            color: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 20px;
+            flex-shrink: 0;
         }
 
         .modal-cal {
@@ -217,7 +220,7 @@
                 {{-- METRIC SUMMARY CARDS --}}
                 <div class="cal-metrics-grid" style="margin-top: 16px;">
                     <div class="cal-metric-box">
-                        <div class="cal-metric-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb;">
+                        <div class="cal-metric-icon">
                             <i class="bi bi-calendar3"></i>
                         </div>
                         <div>
@@ -227,7 +230,7 @@
                         </div>
                     </div>
                     <div class="cal-metric-box">
-                        <div class="cal-metric-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                        <div class="cal-metric-icon">
                             <i class="bi bi-file-earmark-text"></i>
                         </div>
                         <div>
@@ -237,7 +240,7 @@
                         </div>
                     </div>
                     <div class="cal-metric-box">
-                        <div class="cal-metric-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                        <div class="cal-metric-icon">
                             <i class="bi bi-gear-wide-connected"></i>
                         </div>
                         <div>
@@ -248,7 +251,7 @@
                         </div>
                     </div>
                     <div class="cal-metric-box">
-                        <div class="cal-metric-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+                        <div class="cal-metric-icon">
                             <i class="bi bi-percent"></i>
                         </div>
                         <div>

@@ -66,6 +66,8 @@
             width: 44px;
             height: 44px;
             border-radius: 10px;
+            background: var(--bg-muted);
+            color: var(--primary);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -373,7 +375,7 @@
                 ========================================================= --}}
                 <div class="cal-metrics-grid">
                     <div class="cal-metric-box">
-                        <div class="cal-metric-icon" style="background: rgba(194, 168, 87, 0.15); color: #c2a857;">
+                        <div class="cal-metric-icon">
                             <i class="bi bi-award"></i>
                         </div>
                         <div>
@@ -384,7 +386,7 @@
                     </div>
 
                     <div class="cal-metric-box">
-                        <div class="cal-metric-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb;">
+                        <div class="cal-metric-icon">
                             <i class="bi bi-person-badge"></i>
                         </div>
                         <div>
@@ -395,7 +397,7 @@
                     </div>
 
                     <div class="cal-metric-box">
-                        <div class="cal-metric-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                        <div class="cal-metric-icon">
                             <i class="bi bi-trophy"></i>
                         </div>
                         <div>
@@ -406,7 +408,7 @@
                     </div>
 
                     <div class="cal-metric-box">
-                        <div class="cal-metric-icon" style="background: rgba(139, 92, 246, 0.12); color: #8b5cf6;">
+                        <div class="cal-metric-icon">
                             <i class="bi bi-journal-text"></i>
                         </div>
                         <div>
@@ -417,7 +419,7 @@
                     </div>
 
                     <div class="cal-metric-box">
-                        <div class="cal-metric-icon" style="background: rgba(245, 158, 11, 0.12); color: #f59e0b;">
+                        <div class="cal-metric-icon">
                             <i class="bi bi-cup-hot"></i>
                         </div>
                         <div>
@@ -428,7 +430,7 @@
                     </div>
 
                     <div class="cal-metric-box">
-                        <div class="cal-metric-icon" style="background: rgba(14, 165, 233, 0.12); color: #0ea5e9;">
+                        <div class="cal-metric-icon">
                             <i class="bi bi-credit-card-2-front"></i>
                         </div>
                         <div>
@@ -439,7 +441,7 @@
                     </div>
 
                     <div class="cal-metric-box">
-                        <div class="cal-metric-icon" style="background: rgba(236, 72, 153, 0.12); color: #ec4899;">
+                        <div class="cal-metric-icon">
                             <i class="bi bi-shield-shaded"></i>
                         </div>
                         <div>
