@@ -20,6 +20,7 @@ use App\Http\Controllers\admin\GallerySampleCT;
 use App\Http\Controllers\admin\LaminationCT;
 use App\Http\Controllers\admin\LaminationPricingRuleCT;
 use App\Http\Controllers\admin\MerchandiseEstimationCT;
+use App\Http\Controllers\admin\MultiProductEstimationCT;
 use App\Http\Controllers\admin\MerchandiseMasterCT;
 use App\Http\Controllers\admin\NotaMasterCT;
 use App\Http\Controllers\admin\LocationCT;
@@ -244,6 +245,11 @@ Route::middleware('auth')->group(function () {
     // Merchandise Custom Estimation
     Route::get('/admin/estimations/create-merchandise', [MerchandiseEstimationCT::class, 'create'])->name('admin_create_merchandise_estimation');
     Route::post('/admin/estimations/calculate-merchandise', [MerchandiseEstimationCT::class, 'calculate'])->name('admin_calculate_merchandise_estimate');
+
+    // Multi Product Estimation
+    Route::get('/admin/estimations/create-multi-product', [MultiProductEstimationCT::class, 'create'])->name('admin_create_multi_product_estimation');
+    Route::post('/admin/estimations/calculate-multi-product', [MultiProductEstimationCT::class, 'calculate'])->name('admin_calculate_multi_product_estimate');
+
     Route::get('/admin/estimation/create-lf/get-material-sizes', [EstimationCT::class, 'getMaterialSizes'])->name('admin_get_material_sizes');
     Route::get('/admin/estimation/create-lf/get-laminations', [EstimationCT::class, 'getLaminations'])->name('admin_get_laminations');
     Route::get('/admin/estimation/create-lf/get-lamination-sizes', [EstimationCT::class, 'getLaminationSizes'])->name('admin_get_laminations_sizes');
@@ -500,11 +506,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/admin/merchandise-master/delete-akrilikuv/{id}', [MerchandiseMasterCT::class, 'destroyAkrilikUv'])->name('admin_destroy_merchandise_akrilikuv');
 
     // Alias redirect untuk lanyard master & nota master
-    Route::get('/admin/lanyard-master', function() {
+    Route::get('/admin/lanyard-master', function () {
         return redirect()->route('admin_merchandise_master', ['tab' => 'lanyard']);
     })->name('admin_lanyard_master');
 
-    Route::get('/admin/nota-master', function() {
+    Route::get('/admin/nota-master', function () {
         return redirect()->route('admin_merchandise_master', ['tab' => 'nota']);
     })->name('admin_nota_master');
 

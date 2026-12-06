@@ -1655,6 +1655,10 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        .card {
+            padding: 0 !important;
+        }
     </style>
 
     <div class="shell">

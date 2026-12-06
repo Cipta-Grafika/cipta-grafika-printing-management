@@ -3,11 +3,11 @@
 @section('contents')
     <style>
         /* =========================================================
-           ESTIMATOR MENU GRID & THEMED CARDS (3 COLUMNS)
-           ========================================================= */
+                                                                                       ESTIMATOR MENU GRID & THEMED CARDS (3 COLUMNS)
+                                                                                       ========================================================= */
         /* Desktop: 3 columns (>= 992px)
-           Tablet: 2 columns (640px - 991px)
-           Mobile: 1 column (< 640px) */
+                                                                                       Tablet: 2 columns (640px - 991px)
+                                                                                       Mobile: 1 column (< 640px) */
         .estimator-menu-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -41,8 +41,8 @@
             overflow: hidden;
             box-shadow: 0 4px 18px var(--card-shadow);
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                        border-color 0.28s ease,
-                        box-shadow 0.28s ease;
+                border-color 0.28s ease,
+                box-shadow 0.28s ease;
             box-sizing: border-box;
         }
 
@@ -53,8 +53,8 @@
         }
 
         /* ---------------------------------------------------------
-           THEME ACCENTS PER PRODUCT TYPE (CRISP VISIBLE BORDERS)
-           --------------------------------------------------------- */
+                                                                                       THEME ACCENTS PER PRODUCT TYPE (CRISP VISIBLE BORDERS)
+                                                                                       --------------------------------------------------------- */
         /* Theme: Digital Print A3+ (Blue / Indigo) */
         .estimator-card.theme-digital {
             --accent: #3b82f6;
@@ -69,6 +69,7 @@
             --btn-border: rgba(59, 130, 246, 0.35);
             --btn-color: #60a5fa;
         }
+
         [data-theme="light"] .estimator-card.theme-digital {
             --card-border: rgba(59, 130, 246, 0.4);
             --card-shadow: rgba(59, 130, 246, 0.1);
@@ -94,6 +95,7 @@
             --btn-border: rgba(6, 182, 212, 0.35);
             --btn-color: #22d3ee;
         }
+
         [data-theme="light"] .estimator-card.theme-largeformat {
             --card-border: rgba(6, 182, 212, 0.4);
             --card-shadow: rgba(6, 182, 212, 0.1);
@@ -119,6 +121,7 @@
             --btn-border: rgba(16, 185, 129, 0.35);
             --btn-color: #34d399;
         }
+
         [data-theme="light"] .estimator-card.theme-offset {
             --card-border: rgba(16, 185, 129, 0.4);
             --card-shadow: rgba(16, 185, 129, 0.1);
@@ -144,6 +147,7 @@
             --btn-border: rgba(148, 163, 184, 0.35);
             --btn-color: #e2e8f0;
         }
+
         [data-theme="light"] .estimator-card.theme-calendar {
             --card-border: rgba(71, 85, 105, 0.4);
             --card-shadow: rgba(71, 85, 105, 0.1);
@@ -169,6 +173,7 @@
             --btn-border: rgba(132, 204, 22, 0.35);
             --btn-color: #a3e635;
         }
+
         [data-theme="light"] .estimator-card.theme-merchandise {
             --card-border: rgba(101, 163, 13, 0.4);
             --card-shadow: rgba(101, 163, 13, 0.1);
@@ -178,6 +183,32 @@
             --btn-bg: #f7fee7;
             --btn-border: rgba(101, 163, 13, 0.38);
             --btn-color: #4d7c0f;
+        }
+
+        /* Theme: All in One */
+        .estimator-card.theme-all-in-one {
+            --accent: #FF7F50;
+            --accent-glow: rgba(255, 127, 80, 0.28);
+            --visual-bg: linear-gradient(135deg, rgba(255, 127, 80, 0.18) 0%, rgba(255, 127, 80, 0.04) 100%);
+            --card-border: rgba(255, 127, 80, 0.35);
+            --card-shadow: rgba(0, 0, 0, 0.3);
+            --chip-bg: rgba(255, 127, 80, 0.1);
+            --chip-border: rgba(255, 127, 80, 0.3);
+            --chip-color: #bef264;
+            --btn-bg: rgba(255, 127, 80, 0.12);
+            --btn-border: rgba(255, 127, 80, 0.35);
+            --btn-color: #a3e635;
+        }
+
+        [data-theme="light"] .estimator-card.theme-all-in-one {
+            --card-border: rgba(255, 127, 80, 0.4);
+            --card-shadow: rgba(255, 127, 80, 0.1);
+            --chip-bg: rgba(255, 127, 80, 0.08);
+            --chip-border: rgba(255, 127, 80, 0.28);
+            --chip-color: #ff7f50;
+            --btn-bg: #fff0e6;
+            --btn-border: rgba(255, 127, 80, 0.38);
+            --btn-color: #ff7f50;
         }
 
         /* Default Fallback */
@@ -196,8 +227,8 @@
         }
 
         /* ---------------------------------------------------------
-           CARD VISUAL HEADER
-           --------------------------------------------------------- */
+                                                                                       CARD VISUAL HEADER
+                                                                                       --------------------------------------------------------- */
         .estimator-card__visual {
             position: relative;
             height: 90px;
@@ -225,8 +256,8 @@
             color: var(--accent);
             box-shadow: 0 4px 14px var(--accent-glow);
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-                        box-shadow 0.28s ease,
-                        color 0.28s ease;
+                box-shadow 0.28s ease,
+                color 0.28s ease;
         }
 
         .estimator-card__icon-wrap svg {
@@ -302,8 +333,8 @@
         }
 
         /* ---------------------------------------------------------
-           CARD CONTENT
-           --------------------------------------------------------- */
+                                                                                       CARD CONTENT
+                                                                                       --------------------------------------------------------- */
         .estimator-card__content {
             flex: 1;
             display: flex;
@@ -450,19 +481,47 @@
             box-shadow: 0 5px 16px rgba(15, 23, 42, 0.09);
         }
 
-        .estimator-card.theme-digital { --accent: #2563eb; }
-        .estimator-card.theme-largeformat { --accent: #0e7490; }
-        .estimator-card.theme-offset { --accent: #047857; }
-        .estimator-card.theme-calendar,
-        .estimator-card.theme-default { --accent: #475569; }
-        .estimator-card.theme-merchandise { --accent: #4d7c0f; }
+        .estimator-card.theme-digital {
+            --accent: #2563eb;
+        }
 
-        [data-theme="dark"] .estimator-card.theme-digital { --accent: #60a5fa; }
-        [data-theme="dark"] .estimator-card.theme-largeformat { --accent: #22d3ee; }
-        [data-theme="dark"] .estimator-card.theme-offset { --accent: #34d399; }
+        .estimator-card.theme-largeformat {
+            --accent: #0e7490;
+        }
+
+        .estimator-card.theme-offset {
+            --accent: #047857;
+        }
+
+        .estimator-card.theme-calendar,
+        .estimator-card.theme-default {
+            --accent: #475569;
+        }
+
+        .estimator-card.theme-merchandise {
+            --accent: #4d7c0f;
+        }
+
+        [data-theme="dark"] .estimator-card.theme-digital {
+            --accent: #60a5fa;
+        }
+
+        [data-theme="dark"] .estimator-card.theme-largeformat {
+            --accent: #22d3ee;
+        }
+
+        [data-theme="dark"] .estimator-card.theme-offset {
+            --accent: #34d399;
+        }
+
         [data-theme="dark"] .estimator-card.theme-calendar,
-        [data-theme="dark"] .estimator-card.theme-default { --accent: #94a3b8; }
-        [data-theme="dark"] .estimator-card.theme-merchandise { --accent: #a3e635; }
+        [data-theme="dark"] .estimator-card.theme-default {
+            --accent: #94a3b8;
+        }
+
+        [data-theme="dark"] .estimator-card.theme-merchandise {
+            --accent: #a3e635;
+        }
 
         [data-theme="dark"] .estimator-card {
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
@@ -669,6 +728,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+
             .estimator-card,
             .estimator-card__action {
                 transition: none;
@@ -686,9 +746,10 @@
                 <section class="hero">
                     <div class="hero-text">
                         <span class="eyebrow" id="heroDate">Thursday · April 23 · 2026</span>
-                        <h1 class="hero-title">Selamat datang, <span class="accent">{{ Auth::user()->name }}</span></h1>
+                        <h1 class="hero-title">Kalkulasi Harga <span class="accent">Produksi & Cetak</span></h1>
                         <p class="hero-sub">
-                            Buat dan kelola estimasi harga berdasarkan produk, material, proses produksi, serta komponen biaya yang tersedia.
+                            Hitung rincian biaya dan harga jual secara akurat berdasarkan spesifikasi material, rute mesin,
+                            serta parameter margin sistem.
                         </p>
                     </div>
                 </section>
@@ -710,10 +771,15 @@
                                     ['icon' => 'bi-layers', 'label' => 'Art Paper / Ivory / Vinyl'],
                                     ['icon' => 'bi-lightning-charge-fill', 'label' => 'Lembaran & Cetak Kilat'],
                                 ];
-                                $desc = 'Cetak cepat lembaran A3+ untuk brosur, flyer, kartu nama, & poster dengan simulasi material dan laminasi presisi.';
+                                $desc =
+                                    'Cetak cepat lembaran A3+ untuk brosur, flyer, kartu nama, & poster dengan simulasi material dan laminasi presisi.';
                                 $watermarkIcon = 'bi-file-earmark-richtext';
                                 $routeUrl = route('admin_create_a3plus_estimation');
-                            } elseif (str_contains($lowerName, 'large') || str_contains($lowerName, 'format') || str_contains($lowerName, 'banner')) {
+                            } elseif (
+                                str_contains($lowerName, 'large') ||
+                                str_contains($lowerName, 'format') ||
+                                str_contains($lowerName, 'banner')
+                            ) {
                                 $themeClass = 'theme-largeformat';
                                 $eyebrow = 'WIDE FORMAT';
                                 $chips = [
@@ -721,7 +787,8 @@
                                     ['icon' => 'bi-image', 'label' => 'Flexi 280-440g / Albatros'],
                                     ['icon' => 'bi-tools', 'label' => 'Mata Ayam & Selongsong'],
                                 ];
-                                $desc = 'Estimasi biaya cetak spanduk, banner, sticker ritrama, dan display promosi berbasis hitungan per meter persegi.';
+                                $desc =
+                                    'Estimasi biaya cetak spanduk, banner, sticker ritrama, dan display promosi berbasis hitungan per meter persegi.';
                                 $watermarkIcon = 'bi-badge-ad';
                                 $routeUrl = route('admin_create_lf_estimation');
                             } else {
@@ -732,7 +799,10 @@
                                     ['icon' => 'bi-calculator', 'label' => 'Kalkulasi Otomatis'],
                                     ['icon' => 'bi-check2-circle', 'label' => 'Siap Produksi'],
                                 ];
-                                $desc = 'Buat estimasi biaya untuk kebutuhan cetak menggunakan mesin ' . $engine->name . ' dengan konfigurasi produksi yang tersedia.';
+                                $desc =
+                                    'Buat estimasi biaya untuk kebutuhan cetak menggunakan mesin ' .
+                                    $engine->name .
+                                    ' dengan konfigurasi produksi yang tersedia.';
                                 $watermarkIcon = 'bi-printer';
                                 $routeUrl = '#';
                             }
@@ -768,7 +838,8 @@
                                         {{-- Default Printer SVG Icon --}}
                                         <svg viewBox="0 0 24 24" fill="none">
                                             <path d="M6 9V4h12v5" />
-                                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                                            <path
+                                                d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
                                             <path d="M6 14h12v7H6z" />
                                             <path d="M17 12h2" />
                                         </svg>
@@ -873,7 +944,8 @@
                             <h2 class="estimator-card__title">Cetak Brosur &amp; Flyer</h2>
 
                             <p class="estimator-card__description">
-                                Komparasi rute cerdas Digital A3+ (100–500 lbr) vs Mesin Offset (1–10+ rim) dengan simulasi matriks harga otomatis.
+                                Komparasi rute cerdas Digital A3+ (100–500 lbr) vs Mesin Offset (1–10+ rim) dengan simulasi
+                                matriks harga otomatis.
                             </p>
 
                             {{-- FEATURE CHIPS --}}
@@ -944,7 +1016,8 @@
                             <h2 class="estimator-card__title">Cetak Kalender</h2>
 
                             <p class="estimator-card__description">
-                                Kalkulasi lengkap Kalender Dinding &amp; Meja dengan komparasi Digital vs Offset dan price list multi-tier siap salin WA.
+                                Kalkulasi lengkap Kalender Dinding &amp; Meja dengan komparasi Digital vs Offset dan price
+                                list multi-tier siap salin WA.
                             </p>
 
                             {{-- FEATURE CHIPS --}}
@@ -1015,7 +1088,8 @@
                             <h2 class="estimator-card__title">Merchandise, Identitas &amp; Form Administrasi</h2>
 
                             <p class="estimator-card__description">
-                                Kalkulasi instan Merchandise &amp; Souvenir (Mug, Plakat, Akrilik UV), Identitas Korporat (Lanyard, ID Card PVC, Name Tag), serta Form Administrasi (Buku Nota NCR &amp; HVS).
+                                Kalkulasi instan Merchandise &amp; Souvenir (Mug, Plakat, Akrilik UV), Identitas Korporat
+                                (Lanyard, ID Card PVC, Name Tag), serta Form Administrasi (Buku Nota NCR &amp; HVS).
                             </p>
 
                             {{-- FEATURE CHIPS --}}
@@ -1046,6 +1120,78 @@
 
                     </article>
 
+                    {{-- 5. ESTIMASI SEMUA PRODUK --}}
+                    <article class="estimator-card theme-all-in-one">
+
+                        <div class="estimator-card__visual">
+
+                            <div class="estimator-card__icon-wrap">
+                                {{-- Gift / Ribbon / Badge SVG Icon --}}
+                                <svg viewBox="0 0 24 24" fill="none">
+                                    <polyline points="20 12 20 22 4 22 4 12" />
+                                    <rect width="20" height="5" x="2" y="7" />
+                                    <line x1="12" x2="12" y1="22" y2="7" />
+                                    <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+                                    <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+                                </svg>
+                            </div>
+
+                            <div class="estimator-card__watermark">
+                                <i class="bi bi-gift"></i>
+                            </div>
+
+                            <div class="estimator-status-badge">
+                                <span class="dot"></span>
+                                <span>Aktif</span>
+                            </div>
+
+                        </div>
+
+                        <div class="estimator-card__content">
+
+                            <div class="estimator-card__meta">
+                                <span class="estimator-card__eyebrow">MULTI-PRODUK</span>
+                                <span class="estimator-status-badge">
+                                    <span class="dot"></span>
+                                    <span>Aktif</span>
+                                </span>
+                            </div>
+
+                            <h2 class="estimator-card__title">Kalkulasi Multi-Produk atau Estimasi Paket & Bundling</h2>
+
+                            <p class="estimator-card__description">
+                                Kalkulasi terpadu untuk pesanan gabungan lintas kategori (Digital A3+, Large Format, Offset,
+                                Kalender, & Merchandise) dalam satu simulasi penawaran otomatis.
+                            </p>
+
+                            {{-- FEATURE CHIPS --}}
+                            <div class="estimator-chips">
+                                <span class="estimator-chip" title="Lanyard, ID Card & Name Tag">
+                                    <i class="bi bi-person-badge"></i>
+                                    <span>Gabungan 5 Lini Produk</span>
+                                </span>
+                                <span class="estimator-chip" title="Mug, Plakat & Akrilik UV">
+                                    <i class="bi bi-trophy"></i>
+                                    <span>Rekap Harga Terpusat</span>
+                                </span>
+                                <span class="estimator-chip" title="Buku Nota NCR & HVS">
+                                    <i class="bi bi-journal-text"></i>
+                                    <span>Satu Penawaran / Nota</span>
+                                </span>
+                            </div>
+
+                            {{-- ACTION BUTTON --}}
+                            <a href="{{ route('admin_create_multi_product_estimation') }}"
+                                class="estimator-card__action">
+                                <span>Buat Estimasi</span>
+                                <span class="action-arrow">
+                                    <i class="bi bi-arrow-right"></i>
+                                </span>
+                            </a>
+
+                        </div>
+
+                    </article>
                 </section>
 
             </main>

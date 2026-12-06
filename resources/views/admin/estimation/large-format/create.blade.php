@@ -2603,6 +2603,38 @@
                 width: 100%;
             }
         }
+
+        .card {
+            padding: 0 !important;
+        }
+
+        .mp-summary-eyebrow {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: var(--primary);
+        }
+
+        .mp-summary-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--t-base);
+            margin: 4px 0 0;
+        }
+
+        .mp-status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--bg-muted);
+            border: 1px solid var(--border);
+            color: var(--t-muted);
+            font-size: 11px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
     </style>
 
     <div class="shell">
@@ -3177,20 +3209,19 @@
 
                             {{-- CARD HEAD DENGAN GRADASI BIRU IDENTIK DENGAN DIGITAL PRINT A3+ --}}
                             <div class="card-head"
-                                style="background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: #fff; padding: 18px 20px; border-radius: 13px 13px 0 0; margin-bottom: 0;">
+                                style="padding: 18px 20px; border-radius: 13px 13px 0 0; margin-bottom: 0;">
                                 <div
                                     style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
                                     <div>
-                                        <span class="eyebrow"
-                                            style="color: #93c5fd; font-size: 11px; letter-spacing: 0.8px;">
+                                        <span class="eyebrow mp-summary-eyebrow"
+                                            style="font-size: 11px; letter-spacing: 0.8px;">
                                             HASIL KALKULASI REAL-TIME
                                         </span>
-                                        <h2 style="font-size: 1.15rem; font-weight: 700; color: #ffffff; margin: 4px 0 0;">
+                                        <h2 class="mp-summary-title" style="font-size: 1.15rem; font-weight: 700; margin: 4px 0 0;">
                                             Ringkasan Estimasi Large Format
                                         </h2>
                                     </div>
-                                    <span id="livePriceTypeBadge" class="badge"
-                                        style="background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 4px 10px; border-radius: 20px; font-size: 11.5px;">
+                                    <span id="livePriceTypeBadge" class="mp-status-badge">
                                         Harga Umum
                                     </span>
                                 </div>

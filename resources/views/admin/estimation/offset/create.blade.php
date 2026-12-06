@@ -247,10 +247,10 @@
                                             <input type="radio" name="production_method" value="offset" checked
                                                 style="display: none;">
                                             <div style="display: flex; align-items: center; gap: 12px;">
-                                                <div class="method-icon-wrap"
+                                                {{-- <div class="method-icon-wrap"
                                                     style="width: 44px; height: 44px; border-radius: 10px; background: rgba(30, 58, 138, 0.15); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;">
                                                     🏭
-                                                </div>
+                                                </div> --}}
                                                 <div>
                                                     <div style="font-weight: 700; font-size: 14px; color: var(--t-base);">
                                                         Cetak Mesin Offset</div>
@@ -266,10 +266,10 @@
                                             <input type="radio" name="production_method" value="digital"
                                                 style="display: none;">
                                             <div style="display: flex; align-items: center; gap: 12px;">
-                                                <div class="method-icon-wrap"
+                                                {{-- <div class="method-icon-wrap"
                                                     style="width: 44px; height: 44px; border-radius: 10px; background: rgba(16, 185, 129, 0.15); color: #10b981; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;">
                                                     🖨️
-                                                </div>
+                                                </div> --}}
                                                 <div>
                                                     <div style="font-weight: 700; font-size: 14px; color: var(--t-base);">
                                                         Digital Print A3+</div>
@@ -548,20 +548,19 @@
 
                             {{-- CARD HEAD --}}
                             <div class="card-head"
-                                style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%); color: #fff; padding: 18px 20px; border-radius: 13px 13px 0 0; margin-bottom: 0;">
+                                style="padding: 18px 20px; border-radius: 13px 13px 0 0; margin-bottom: 0;">
                                 <div
                                     style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
                                     <div>
-                                        <span class="eyebrow"
-                                            style="color: #93c5fd; font-size: 11px; letter-spacing: 0.8px;">
+                                        <span class="eyebrow mp-summary-eyebrow"
+                                            style="font-size: 11px; letter-spacing: 0.8px;">
                                             HASIL KALKULASI ESTIMASI
                                         </span>
-                                        <h2 style="font-size: 1.15rem; font-weight: 700; color: #ffffff; margin: 4px 0 0;">
+                                        <h2 class="mp-summary-title" style="font-size: 1.15rem; font-weight: 700; color: #ffffff; margin: 4px 0 0;">
                                             Ringkasan Harga &amp; HPP
                                         </h2>
                                     </div>
-                                    <span id="priceTypeBadge" class="badge"
-                                        style="background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.25); padding: 4px 10px; border-radius: 20px; font-size: 11.5px;">
+                                    <span id="priceTypeBadge" class="badge mp-status-badge">
                                         Harga Umum
                                     </span>
                                 </div>
@@ -4713,6 +4712,38 @@
             .printable-table thead tr {
                 background: #f3f4f6 !important;
             }
+        }
+
+        .card {
+            padding: 0 !important;
+        }
+
+        .mp-summary-eyebrow {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: var(--primary);
+        }
+
+        .mp-summary-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--t-base);
+            margin: 4px 0 0;
+        }
+
+        .mp-status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--bg-muted);
+            border: 1px solid var(--border);
+            color: var(--t-muted);
+            font-size: 11px;
+            font-weight: 600;
+            flex-shrink: 0;
         }
     </style>
 @endsection
