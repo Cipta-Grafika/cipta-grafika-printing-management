@@ -296,9 +296,86 @@
                     <div x-data='{
                         title: @json($product['title'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS),
                         images: @json($product['images'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS),
-                        activeImage: null
+                        activeImage: null,
+                        zoomOpen: false,
+                        zoomScale: 1,
+                        get activeIndex() {
+                            const idx = this.images.indexOf(this.activeImage);
+                            return idx >= 0 ? idx : 0;
+                        },
+                        openZoom() {
+                            if (!this.activeImage) return;
+                            this.zoomScale = 1;
+                            this.zoomOpen = true;
+                            document.body.style.overflow = "hidden";
+                        },
+                        closeZoom() {
+                            this.zoomOpen = false;
+                            this.zoomScale = 1;
+                            document.body.style.overflow = "";
+                        },
+                        zoomIn() {
+                            this.zoomScale = Math.min(3, +(this.zoomScale + 0.5).toFixed(1));
+                        },
+                        zoomOut() {
+                            this.zoomScale = Math.max(1, +(this.zoomScale - 0.5).toFixed(1));
+                        },
+                        toggleZoom() {
+                            this.zoomScale = this.zoomScale > 1 ? 1 : 2;
+                        },
+                        prevImage() {
+                            if (this.images.length <= 1) return;
+                            const nextIdx = (this.activeIndex - 1 + this.images.length) % this.images.length;
+                            this.activeImage = this.images[nextIdx];
+                            this.zoomScale = 1;
+                        },
+                        nextImage() {
+                            if (this.images.length <= 1) return;
+                            const nextIdx = (this.activeIndex + 1) % this.images.length;
+                            this.activeImage = this.images[nextIdx];
+                            this.zoomScale = 1;
+                        },
+                        getDownloadFilename() {
+                            if (!this.activeImage) return "sample-produk.jpg";
+                            const cleanTitle = String(this.title || "produk")
+                                .toLowerCase()
+                                .replace(/[^a-z0-9]+/g, "-")
+                                .replace(/(^-|-$)/g, "");
+                            const cleanUrl = this.activeImage.split("?")[0].split("#")[0];
+                            const extMatch = cleanUrl.match(/\.([a-z0-9]{2,5})$/i);
+                            const ext = extMatch ? extMatch[1].toLowerCase() : "jpg";
+                            return `${cleanTitle}-sample-${this.activeIndex + 1}.${ext}`;
+                        },
+                        async downloadActiveImage() {
+                            if (!this.activeImage) return;
+                            const filename = this.getDownloadFilename();
+                            try {
+                                const res = await fetch(this.activeImage);
+                                if (!res.ok) throw new Error("Fetch failed");
+                                const blob = await res.blob();
+                                const blobUrl = URL.createObjectURL(blob);
+                                const a = document.createElement("a");
+                                a.href = blobUrl;
+                                a.download = filename;
+                                document.body.appendChild(a);
+                                a.click();
+                                a.remove();
+                                setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+                            } catch (e) {
+                                const a = document.createElement("a");
+                                a.href = this.activeImage;
+                                a.download = filename;
+                                a.target = "_blank";
+                                document.body.appendChild(a);
+                                a.click();
+                                a.remove();
+                            }
+                        }
                     }'
                         x-init="activeImage = images[0] ?? null"
+                        @keydown.escape.window="if (zoomOpen) closeZoom()"
+                        @keydown.arrow-left.window="if (zoomOpen) prevImage()"
+                        @keydown.arrow-right.window="if (zoomOpen) nextImage()"
                         class="flex flex-col gap-4
                            w-full
                            min-w-0"
@@ -309,7 +386,7 @@
                                                                                                                                                                                     MAIN IMAGE
                                                                                                                                                                                 ========================== -->
                         <div
-                            class="pf
+                            class="pf relative group
                                w-full
                                h-64
                                sm:h-72
@@ -327,11 +404,57 @@
                                dark:border-zinc-800">
 
                             <img x-show="activeImage" :src="activeImage" :alt="title" loading="lazy"
+                                @click="openZoom()"
+                                title="Klik untuk perbesar gambar"
                                 class="w-full
                                    h-full
                                    object-cover
+                                   cursor-zoom-in
                                    transition-all
-                                   duration-300">
+                                   duration-300
+                                   group-hover:scale-[1.02]">
+
+                            <!-- FLOATING ACTION BUTTONS: ZOOM & DOWNLOAD -->
+                            <div x-show="activeImage"
+                                class="absolute bottom-3 right-3 z-10 flex items-center gap-2">
+                                <button type="button" @click.stop="openZoom()"
+                                    title="Perbesar Gambar"
+                                    aria-label="Perbesar Gambar"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold
+                                           bg-white/65 hover:bg-white/90 text-zinc-900
+                                           dark:bg-[#16294d]/75 dark:hover:bg-[#16294d]/95 dark:text-white
+                                           border border-white/60 dark:border-[#2e4c84]/80
+                                           shadow-sm backdrop-blur-md
+                                           hover:border-accent hover:text-accent
+                                           dark:hover:border-accent dark:hover:text-accent
+                                           transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <circle cx="11" cy="11" r="7"></circle>
+                                        <path d="M21 21l-4.35-4.35"></path>
+                                        <path d="M11 8v6M8 11h6"></path>
+                                    </svg>
+                                    <span>Zoom</span>
+                                </button>
+
+                                <button type="button" @click.stop="downloadActiveImage()"
+                                    title="Unduh Gambar"
+                                    aria-label="Unduh Gambar"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold
+                                           bg-white/65 hover:bg-white/90 text-zinc-900
+                                           dark:bg-[#16294d]/75 dark:hover:bg-[#16294d]/95 dark:text-white
+                                           border border-white/60 dark:border-[#2e4c84]/80
+                                           shadow-sm backdrop-blur-md
+                                           hover:border-accent hover:text-accent
+                                           dark:hover:border-accent dark:hover:text-accent
+                                           transition cursor-pointer">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="7 10 12 15 17 10"></polyline>
+                                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                                    </svg>
+                                    <span>Unduh</span>
+                                </button>
+                            </div>
 
                             <div x-show="!activeImage"
                                 class="w-full
@@ -427,16 +550,115 @@
 
 
                         <!-- INFO -->
-                        <p x-show="images.length > 1"
+                        <p x-show="activeImage"
                             class="text-xs
                                sm:text-sm
  
                                text-zinc-400
                                dark:text-zinc-500">
 
-                            Klik gambar untuk melihat contoh lainnya
+                            <span x-show="images.length > 1">Klik thumbnail untuk ganti contoh &middot; </span>Klik gambar untuk memperbesar atau unduh
 
                         </p>
+
+
+                        <!-- =========================
+                             LIGHTBOX / ZOOM MODAL
+                        ========================== -->
+                        <div x-show="zoomOpen"
+                            x-transition.opacity
+                            style="display: none;"
+                            class="fixed inset-0 z-[999] bg-zinc-100/90 dark:bg-[#0b162c]/90 backdrop-blur-md flex flex-col select-none"
+                            @click.self="closeZoom()">
+
+                            <!-- TOP TOOLBAR -->
+                            <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-zinc-200/80 dark:border-[#2e4c84]/70 bg-white/85 dark:bg-[#16294d]/85 backdrop-blur-md text-zinc-900 dark:text-white shrink-0">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-semibold truncate" x-text="title"></div>
+                                    <div class="text-xs text-zinc-500 dark:text-[#9fb0d0]" x-show="images.length > 0"
+                                        x-text="'Sample ' + (activeIndex + 1) + ' dari ' + images.length + ' · Zoom ' + Math.round(zoomScale * 100) + '%'">
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                                    <button type="button" @click="zoomOut()" :disabled="zoomScale <= 1"
+                                        title="Perkecil"
+                                        class="px-2.5 py-1.5 rounded-lg bg-zinc-100/90 hover:bg-zinc-200 dark:bg-[#1d3563] dark:hover:bg-[#27487f] text-zinc-800 dark:text-white border border-zinc-200 dark:border-[#2e4c84] disabled:opacity-40 text-xs font-semibold transition cursor-pointer">
+                                        &minus;
+                                    </button>
+                                    <button type="button" @click="zoomScale = 1"
+                                        title="Reset Zoom 100%"
+                                        class="px-2.5 py-1.5 rounded-lg bg-zinc-100/90 hover:bg-zinc-200 dark:bg-[#1d3563] dark:hover:bg-[#27487f] text-zinc-800 dark:text-white border border-zinc-200 dark:border-[#2e4c84] text-xs font-semibold transition cursor-pointer"
+                                        x-text="Math.round(zoomScale * 100) + '%'">
+                                    </button>
+                                    <button type="button" @click="zoomIn()" :disabled="zoomScale >= 3"
+                                        title="Perbesar"
+                                        class="px-2.5 py-1.5 rounded-lg bg-zinc-100/90 hover:bg-zinc-200 dark:bg-[#1d3563] dark:hover:bg-[#27487f] text-zinc-800 dark:text-white border border-zinc-200 dark:border-[#2e4c84] disabled:opacity-40 text-xs font-semibold transition cursor-pointer">
+                                        +
+                                    </button>
+
+                                    <button type="button" @click="downloadActiveImage()"
+                                        title="Unduh Gambar"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent hover:opacity-90 text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                            <polyline points="7 10 12 15 17 10"></polyline>
+                                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                                        </svg>
+                                        <span class="hidden sm:inline">Unduh</span>
+                                    </button>
+
+                                    <button type="button" @click="closeZoom()"
+                                        title="Tutup (Esc)"
+                                        aria-label="Tutup"
+                                        class="p-1.5 rounded-lg bg-zinc-100/90 hover:bg-red-500 hover:text-white dark:bg-[#1d3563] dark:hover:bg-red-500/80 text-zinc-700 dark:text-white border border-zinc-200 dark:border-[#2e4c84] transition cursor-pointer">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- VIEWPORT -->
+                            <div class="relative flex-1 overflow-auto flex items-center justify-center p-4"
+                                @click.self="closeZoom()">
+
+                                <button type="button" x-show="images.length > 1" @click.stop="prevImage()"
+                                    title="Sebelumnya"
+                                    class="fixed left-3 sm:left-5 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full bg-white/80 hover:bg-white dark:bg-[#16294d]/85 dark:hover:bg-[#1d3563] text-zinc-800 dark:text-white border border-white/60 dark:border-[#2e4c84] backdrop-blur-md shadow-md transition cursor-pointer">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <polyline points="15 18 9 12 15 6"></polyline>
+                                    </svg>
+                                </button>
+
+                                <img :src="activeImage" :alt="title"
+                                    @click.stop="toggleZoom()"
+                                    :style="`transform: scale(${zoomScale}); transform-origin: center center;`"
+                                    :class="zoomScale > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'"
+                                    class="max-h-[78vh] max-w-[92vw] object-contain rounded-lg shadow-2xl transition-transform duration-200">
+
+                                <button type="button" x-show="images.length > 1" @click.stop="nextImage()"
+                                    title="Berikutnya"
+                                    class="fixed right-3 sm:right-5 top-1/2 -translate-y-1/2 z-20 p-2.5 rounded-full bg-white/80 hover:bg-white dark:bg-[#16294d]/85 dark:hover:bg-[#1d3563] text-zinc-800 dark:text-white border border-white/60 dark:border-[#2e4c84] backdrop-blur-md shadow-md transition cursor-pointer">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- BOTTOM THUMBNAILS -->
+                            <div x-show="images.length > 1"
+                                class="flex items-center justify-center gap-2 px-4 py-3 border-t border-zinc-200/80 dark:border-[#2e4c84]/70 bg-white/85 dark:bg-[#16294d]/85 backdrop-blur-md overflow-x-auto shrink-0">
+                                <template x-for="(image, index) in images" :key="'zoom-' + index">
+                                    <button type="button" @click="activeImage = image; zoomScale = 1;"
+                                        class="w-14 h-10 rounded-md overflow-hidden border-2 shrink-0 transition cursor-pointer"
+                                        :class="activeImage === image ? 'border-accent dark:border-white opacity-100' : 'border-transparent opacity-60 hover:opacity-100'">
+                                        <img :src="image" :alt="title + ' ' + (index + 1)" class="w-full h-full object-cover">
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
 
 
                     </div>
