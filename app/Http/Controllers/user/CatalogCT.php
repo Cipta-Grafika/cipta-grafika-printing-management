@@ -1221,6 +1221,12 @@ class CatalogCT extends Controller
                 'subtotal' => (float) ($data['subtotal'] ?? 0),
                 'grand_total' => $grandTotal,
                 'qty' => $productQuantity,
+                'is_display' => (bool) ($data['is_display'] ?? false),
+                'material_width' => (float) ($data['material_width'] ?? 0),
+                'production_length' => (float) ($data['production_length'] ?? 0),
+                'total_rows' => (int) ($data['total_rows'] ?? 0),
+                'size_items' => $data['size_items'] ?? [],
+                'layout_preview' => $data['layout_preview'] ?? [],
             ],
         ]);
     }

@@ -1833,6 +1833,32 @@
 
                                 <!-- TOTAL -->
 
+                                <div id="userLfLayoutPreviewBox" class="space-y-2 mb-4" hidden>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                                            Preview Layout Roll
+                                        </span>
+                                        <span id="userLfLayoutPreviewMeta" class="text-[11px] font-semibold text-accent">
+                                            - cm roll
+                                        </span>
+                                    </div>
+                                    <button type="button" id="btnUserLfLayoutPreview"
+                                        class="group w-full rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-2.5 text-left transition hover:border-accent dark:hover:border-accent disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer">
+                                        <canvas id="userLfLayoutPreviewThumbnail" width="900" height="240"
+                                            class="w-full h-auto rounded-lg block" aria-hidden="true"></canvas>
+                                        <div class="mt-2 flex items-center justify-between gap-2 text-xs">
+                                            <span id="userLfLayoutPreviewTriggerLabel"
+                                                class="text-zinc-600 dark:text-[#9fb0d0] truncate">
+                                                Lengkapi ukuran untuk melihat susunan roll
+                                            </span>
+                                            <span class="inline-flex items-center gap-1 font-semibold text-accent shrink-0">
+                                                <i class="bi bi-arrows-angle-expand"></i>
+                                                <span>Perbesar</span>
+                                            </span>
+                                        </div>
+                                    </button>
+                                </div>
+
                                 <div>
 
                                     <p class="text-xs
@@ -1968,6 +1994,103 @@
                             produksi.
 
                         </p>
+
+                        <!-- MODAL: PREVIEW LAYOUT ROLL LARGE FORMAT (USER) -->
+                        <div id="modalUserLfLayoutPreview" aria-hidden="true" style="display: none;"
+                            class="fixed inset-0 z-[999] bg-black/60 dark:bg-[#0b162c]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+                            <div role="dialog" aria-modal="true" aria-labelledby="userLfLayoutPreviewTitle"
+                                class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-zinc-200 dark:border-[#2e4c84] bg-white dark:bg-[#16294d] text-zinc-900 dark:text-white shadow-2xl overflow-hidden">
+
+                                <!-- Modal Header -->
+                                <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-zinc-200 dark:border-[#2e4c84]">
+                                    <div class="min-w-0">
+                                        <span class="block text-[11px] font-bold tracking-wider uppercase text-accent">
+                                            Visualisasi Produksi
+                                        </span>
+                                        <h3 id="userLfLayoutPreviewTitle" class="text-base sm:text-lg font-bold text-zinc-900 dark:text-white mt-0.5">
+                                            Preview Layout Roll
+                                        </h3>
+                                        <p id="userLfLayoutPreviewSummary" class="text-xs text-zinc-500 dark:text-[#9fb0d0] mt-0.5">
+                                            Susunan cetak mengikuti lebar bahan roll dan panjang produksi.
+                                        </p>
+                                    </div>
+                                    <button type="button" data-close-user-lf-preview aria-label="Tutup Preview"
+                                        class="p-2 rounded-lg border border-zinc-200 dark:border-[#2e4c84] bg-zinc-100 dark:bg-[#1d3563] text-zinc-700 dark:text-white hover:bg-red-500 hover:text-white hover:border-red-500 transition cursor-pointer shrink-0">
+                                        <i class="bi bi-x-lg text-sm"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Modal Body -->
+                                <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                                    <!-- Mode Switch & Stats -->
+                                    <div class="flex flex-wrap items-center justify-between gap-3">
+                                        <div class="inline-flex rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-1 gap-1">
+                                            <button type="button" data-user-lf-preview-mode="slider" aria-pressed="true"
+                                                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                                                Slider Per Baris
+                                            </button>
+                                            <button type="button" data-user-lf-preview-mode="vertical" aria-pressed="false"
+                                                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                                                Semua Baris
+                                            </button>
+                                        </div>
+
+                                        <div class="flex flex-wrap items-center gap-2 text-xs">
+                                            <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-[#0f1d38] border border-zinc-200 dark:border-[#2e4c84] text-zinc-700 dark:text-[#9fb0d0] font-semibold">
+                                                Roll: <strong id="userLfPreviewRollWidth" class="text-zinc-900 dark:text-white">-</strong>
+                                            </span>
+                                            <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-[#0f1d38] border border-zinc-200 dark:border-[#2e4c84] text-zinc-700 dark:text-[#9fb0d0] font-semibold">
+                                                Baris: <strong id="userLfPreviewRowCount" class="text-zinc-900 dark:text-white">-</strong>
+                                            </span>
+                                            <span class="px-2.5 py-1 rounded-full bg-accent/15 text-accent font-semibold">
+                                                Panjang: <strong id="userLfPreviewProdLength">-</strong>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Slider View -->
+                                    <div id="userLfLayoutPreviewSlider" class="space-y-3">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <button type="button" id="btnUserLfPreviewPrev"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2e4c84] bg-white dark:bg-[#1d3563] text-xs font-semibold text-zinc-700 dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:border-accent transition cursor-pointer">
+                                                <i class="bi bi-chevron-left"></i>
+                                                <span>Baris sebelumnya</span>
+                                            </button>
+                                            <span id="userLfLayoutPreviewRowLabel" class="text-xs font-semibold text-zinc-600 dark:text-[#9fb0d0]">
+                                                Baris 1 dari 1
+                                            </span>
+                                            <button type="button" id="btnUserLfPreviewNext"
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2e4c84] bg-white dark:bg-[#1d3563] text-xs font-semibold text-zinc-700 dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:border-accent transition cursor-pointer">
+                                                <span>Baris berikutnya</span>
+                                                <i class="bi bi-chevron-right"></i>
+                                            </button>
+                                        </div>
+
+                                        <div class="user-lf-preview-stage rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-3">
+                                            <canvas id="userLfLayoutPreviewLarge" width="1000" height="280"
+                                                class="w-full h-auto rounded-lg block" aria-label="Visualisasi satu baris layout roll"></canvas>
+                                        </div>
+                                    </div>
+
+                                    <!-- Vertical View -->
+                                    <div id="userLfLayoutPreviewVertical" style="display: none;" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1"></div>
+
+                                    <!-- Legend -->
+                                    <div id="userLfLayoutPreviewLegend" class="flex flex-wrap items-center gap-2 text-xs"></div>
+                                </div>
+
+                                <!-- Modal Footer -->
+                                <div class="flex items-center justify-between gap-3 px-5 py-3 border-t border-zinc-200 dark:border-[#2e4c84] bg-zinc-50 dark:bg-[#0f1d38]/70">
+                                    <p class="text-[11px] text-zinc-500 dark:text-[#9fb0d0]">
+                                        Setiap kotak menunjukkan ukuran dan posisi produk pada lebar roll.
+                                    </p>
+                                    <button type="button" data-close-user-lf-preview
+                                        class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-[#2e4c84] bg-white dark:bg-[#1d3563] text-xs font-semibold text-zinc-700 dark:text-white hover:border-accent transition cursor-pointer">
+                                        Tutup
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
 
 
                     </div>
@@ -2488,6 +2611,317 @@
                     .toggleClass('text-zinc-400', !isError);
             }
 
+            /* =========================================================
+               PREVIEW LAYOUT ROLL LARGE FORMAT (USER - DARK & LIGHT)
+               ========================================================= */
+            let activeUserLfLayoutData = null;
+            let activeUserLfLayoutRow = 0;
+            let userLfPreviewMode = 'slider';
+            const userLfPreviewColors = ['#2563eb', '#f97316', '#10b981', '#a855f7', '#e11d48', '#0891b2'];
+
+            function formatLfDim(val) {
+                const n = Number(val) || 0;
+                return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
+            }
+
+            function drawUserLfLayoutRow(canvas, row, resultData) {
+                if (!canvas || !row || !resultData) return;
+
+                const isStagePreview = Boolean(canvas.closest && canvas.closest('.user-lf-preview-stage'));
+                const bounds = canvas.getBoundingClientRect();
+                const cssWidth = Math.max(200, bounds.width || canvas.width || 440);
+                const padding = 12;
+                const plotTop = 22;
+                const plotBottom = isStagePreview ? 16 : 8;
+                const rollWidth = Number(resultData.material_width) || 1;
+                const rowLength = Number(row.length) || 1;
+
+                const availableWidth = cssWidth - (padding * 2);
+                let cssHeight = Math.max(84, bounds.height || canvas.height || 130);
+                if (isStagePreview) {
+                    const idealPlotHeight = availableWidth * (rollWidth / rowLength);
+                    const clampedPlotHeight = Math.max(110, Math.min(300, Math.round(idealPlotHeight)));
+                    cssHeight = clampedPlotHeight + plotTop + plotBottom;
+                    canvas.style.height = `${cssHeight}px`;
+                }
+
+                const ratio = window.devicePixelRatio || 1;
+                canvas.width = Math.round(cssWidth * ratio);
+                canvas.height = Math.round(cssHeight * ratio);
+
+                const ctx = canvas.getContext('2d');
+                ctx.scale(ratio, ratio);
+                ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+                const availableHeight = cssHeight - plotTop - plotBottom;
+                const scale = Math.min(availableWidth / rowLength, availableHeight / rollWidth);
+                const plotWidth = rowLength * scale;
+                const plotHeight = rollWidth * scale;
+                const plotLeft = padding + ((availableWidth - plotWidth) / 2);
+
+                const isDark = document.documentElement.classList.contains('dark');
+                const sheetFill = isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(15, 23, 42, 0.02)';
+                const borderColor = isDark ? '#4b6ba8' : '#94a3b8';
+                const mutedTextColor = isDark ? '#9fb0d0' : '#64748b';
+                const textColor = isDark ? '#e2e8f0' : '#0f172a';
+
+                ctx.fillStyle = mutedTextColor;
+                ctx.font = '700 9px sans-serif';
+                ctx.textBaseline = 'alphabetic';
+                ctx.textAlign = 'left';
+                ctx.fillText(`BARIS · ${formatLfDim(rowLength)} cm`, plotLeft, 14);
+                ctx.textAlign = 'right';
+                ctx.fillText(`ROLL · ${formatLfDim(rollWidth)} cm`, plotLeft + plotWidth, 14);
+
+                ctx.fillStyle = sheetFill;
+                ctx.fillRect(plotLeft, plotTop, plotWidth, plotHeight);
+
+                function drawRoundedRect(x, y, width, height, radius) {
+                    const r = Math.min(radius, width / 2, height / 2);
+                    ctx.beginPath();
+                    ctx.moveTo(x + r, y);
+                    ctx.lineTo(x + width - r, y);
+                    ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+                    ctx.lineTo(x + width, y + height - r);
+                    ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+                    ctx.lineTo(x + r, y + height);
+                    ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+                    ctx.lineTo(x, y + r);
+                    ctx.quadraticCurveTo(x, y, x + r, y);
+                    ctx.closePath();
+                }
+
+                (row.items || []).forEach(function(layoutItem) {
+                    const itemInfo = (resultData.size_items || [])[layoutItem.index] || {};
+                    const strokeColor = isDark ? '#c2a857' : userLfPreviewColors[layoutItem.index % userLfPreviewColors.length];
+                    const fillColor = isDark ? 'rgba(194, 168, 87, 0.22)' : 'rgba(37, 99, 235, 0.14)';
+                    const pillBg = isDark ? 'rgba(11, 22, 44, 0.78)' : 'rgba(15, 23, 42, 0.78)';
+
+                    for (let pieceIndex = 0; pieceIndex < Number(layoutItem.qty || 0); pieceIndex++) {
+                        // Orientasi horizontal: sumbu X = panjang baris (roll feed), sumbu Y = lebar roll
+                        const x = plotLeft;
+                        const y = plotTop + (Number(layoutItem.x) + (pieceIndex * Number(layoutItem.width))) * scale;
+                        const w = Number(layoutItem.length) * scale;
+                        const h = Number(layoutItem.width) * scale;
+
+                        drawRoundedRect(x + 1, y + 1, Math.max(0, w - 2), Math.max(0, h - 2), 5);
+                        ctx.fillStyle = fillColor;
+                        ctx.fill();
+                        ctx.strokeStyle = strokeColor;
+                        ctx.lineWidth = 1.5;
+                        ctx.stroke();
+
+                        if (w > 54 && h > 26) {
+                            const label = `${formatLfDim(itemInfo.length || layoutItem.length)} × ${formatLfDim(itemInfo.width || layoutItem.width)} cm`;
+                            ctx.font = '700 10px sans-serif';
+                            const labelW = Math.min(w - 10, ctx.measureText(label).width + 14);
+                            const labelH = 19;
+                            const labelX = x + (w - labelW) / 2;
+                            const labelY = y + (h - labelH) / 2;
+                            drawRoundedRect(labelX, labelY, labelW, labelH, 6);
+                            ctx.fillStyle = pillBg;
+                            ctx.fill();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(label, x + w / 2, labelY + labelH / 2, Math.max(20, w - 12));
+                        }
+                    }
+                });
+
+                ctx.strokeStyle = borderColor;
+                ctx.lineWidth = 1.3;
+                ctx.strokeRect(plotLeft, plotTop, plotWidth, plotHeight);
+
+                if (isStagePreview) {
+                    ctx.fillStyle = textColor;
+                    ctx.font = '700 8px sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'alphabetic';
+                    ctx.fillText('SUSUNAN PRODUK', plotLeft, cssHeight - 3);
+                }
+            }
+
+            function renderUserLfLayoutPreviewRow() {
+                if (!activeUserLfLayoutData) return;
+                const rows = activeUserLfLayoutData.layout_preview || [];
+                const row = rows[activeUserLfLayoutRow];
+                if (!row) return;
+
+                const largeCanvas = document.getElementById('userLfLayoutPreviewLarge');
+                drawUserLfLayoutRow(largeCanvas, row, activeUserLfLayoutData);
+
+                const rowLabel = document.getElementById('userLfLayoutPreviewRowLabel');
+                const prevBtn = document.getElementById('btnUserLfPreviewPrev');
+                const nextBtn = document.getElementById('btnUserLfPreviewNext');
+                if (rowLabel) rowLabel.textContent = `Baris ${activeUserLfLayoutRow + 1} dari ${rows.length}`;
+                if (prevBtn) prevBtn.disabled = activeUserLfLayoutRow <= 0;
+                if (nextBtn) nextBtn.disabled = activeUserLfLayoutRow >= rows.length - 1;
+            }
+
+            function renderUserLfLayoutPreviewVertical() {
+                const container = document.getElementById('userLfLayoutPreviewVertical');
+                if (!activeUserLfLayoutData || !container) return;
+
+                container.innerHTML = '';
+                const rows = activeUserLfLayoutData.layout_preview || [];
+                const maxRows = Math.min(rows.length, 20);
+                for (let i = 0; i < maxRows; i++) {
+                    const row = rows[i];
+                    const section = document.createElement('div');
+                    section.className = 'user-lf-preview-stage rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-3 space-y-2';
+                    const title = document.createElement('div');
+                    title.className = 'flex items-center justify-between text-xs font-semibold text-zinc-700 dark:text-[#9fb0d0]';
+                    title.innerHTML = `<span>Baris ${i + 1}</span><span>${formatLfDim(row.length)} cm</span>`;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 1000;
+                    canvas.height = 240;
+                    canvas.className = 'w-full h-auto rounded-lg block';
+                    section.appendChild(title);
+                    section.appendChild(canvas);
+                    container.appendChild(section);
+                    drawUserLfLayoutRow(canvas, row, activeUserLfLayoutData);
+                }
+                if (rows.length > maxRows) {
+                    const note = document.createElement('p');
+                    note.className = 'text-xs text-center text-zinc-500 dark:text-[#9fb0d0] py-2';
+                    note.textContent = `Menampilkan ${maxRows} baris pertama dari total ${rows.length} baris.`;
+                    container.appendChild(note);
+                }
+            }
+
+            function setUserLfPreviewMode(mode) {
+                userLfPreviewMode = mode === 'vertical' ? 'vertical' : 'slider';
+                const sliderEl = document.getElementById('userLfLayoutPreviewSlider');
+                const verticalEl = document.getElementById('userLfLayoutPreviewVertical');
+                if (sliderEl) sliderEl.style.display = userLfPreviewMode === 'slider' ? 'block' : 'none';
+                if (verticalEl) verticalEl.style.display = userLfPreviewMode === 'vertical' ? 'block' : 'none';
+
+                document.querySelectorAll('[data-user-lf-preview-mode]').forEach(function(btn) {
+                    const active = btn.getAttribute('data-user-lf-preview-mode') === userLfPreviewMode;
+                    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    if (active) {
+                        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-accent/15 text-accent border border-accent/40';
+                    } else {
+                        btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-600 dark:text-[#9fb0d0] border border-transparent hover:text-zinc-900 dark:hover:text-white';
+                    }
+                });
+
+                if (userLfPreviewMode === 'vertical') {
+                    renderUserLfLayoutPreviewVertical();
+                } else {
+                    renderUserLfLayoutPreviewRow();
+                }
+            }
+
+            function updateUserLfLayoutPreview(resultData) {
+                const box = document.getElementById('userLfLayoutPreviewBox');
+                const thumb = document.getElementById('userLfLayoutPreviewThumbnail');
+                const meta = document.getElementById('userLfLayoutPreviewMeta');
+                const label = document.getElementById('userLfLayoutPreviewTriggerLabel');
+                if (!box || !thumb) return;
+
+                const rows = resultData && Array.isArray(resultData.layout_preview) ? resultData.layout_preview : [];
+                if (!resultData || resultData.is_display || rows.length === 0) {
+                    activeUserLfLayoutData = null;
+                    box.hidden = true;
+                    return;
+                }
+
+                activeUserLfLayoutData = resultData;
+                activeUserLfLayoutRow = 0;
+                box.hidden = false;
+
+                const rollWidth = Number(resultData.material_width) || 0;
+                const totalRows = Number(resultData.total_rows || rows.length) || rows.length;
+                const prodLenMeters = ((Number(resultData.production_length) || 0) / 100);
+                if (meta) meta.textContent = `${formatLfDim(rollWidth)} cm roll`;
+                if (label) label.textContent = `${totalRows} baris · ${formatLfDim(prodLenMeters)} m panjang`;
+
+                drawUserLfLayoutRow(thumb, rows[0], resultData);
+
+                const modalRoll = document.getElementById('userLfPreviewRollWidth');
+                const modalRows = document.getElementById('userLfPreviewRowCount');
+                const modalLen = document.getElementById('userLfPreviewProdLength');
+                if (modalRoll) modalRoll.textContent = `${formatLfDim(rollWidth)} cm`;
+                if (modalRows) modalRows.textContent = `${totalRows} baris`;
+                if (modalLen) modalLen.textContent = `${formatLfDim(prodLenMeters)} m`;
+
+                const legendEl = document.getElementById('userLfLayoutPreviewLegend');
+                if (legendEl) {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    legendEl.innerHTML = (resultData.size_items || []).map(function(item, idx) {
+                        const dotColor = isDark ? '#c2a857' : userLfPreviewColors[idx % userLfPreviewColors.length];
+                        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-zinc-200 dark:border-[#2e4c84] text-zinc-700 dark:text-[#9fb0d0] font-medium">
+                            <span style="width:8px;height:8px;border-radius:9999px;background:${dotColor};display:inline-block;"></span>
+                            ${formatLfDim(item.length)} × ${formatLfDim(item.width)} cm · ${item.qty} pcs
+                        </span>`;
+                    }).join('');
+                }
+
+                const modal = document.getElementById('modalUserLfLayoutPreview');
+                if (modal && modal.style.display === 'flex') {
+                    setUserLfPreviewMode(userLfPreviewMode);
+                }
+            }
+
+            (function initUserLfLayoutModal() {
+                const modal = document.getElementById('modalUserLfLayoutPreview');
+                const openBtn = document.getElementById('btnUserLfLayoutPreview');
+                if (!modal || !openBtn) return;
+
+                function closeModal() {
+                    modal.style.display = 'none';
+                    modal.setAttribute('aria-hidden', 'true');
+                    document.body.style.overflow = '';
+                }
+
+                openBtn.addEventListener('click', function() {
+                    if (!activeUserLfLayoutData) return;
+                    activeUserLfLayoutRow = 0;
+                    modal.style.display = 'flex';
+                    modal.setAttribute('aria-hidden', 'false');
+                    document.body.style.overflow = 'hidden';
+                    setUserLfPreviewMode(userLfPreviewMode);
+                });
+
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) closeModal();
+                });
+                document.querySelectorAll('[data-close-user-lf-preview]').forEach(function(btn) {
+                    btn.addEventListener('click', closeModal);
+                });
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+                });
+
+                document.getElementById('btnUserLfPreviewPrev')?.addEventListener('click', function() {
+                    if (activeUserLfLayoutRow > 0) {
+                        activeUserLfLayoutRow--;
+                        renderUserLfLayoutPreviewRow();
+                    }
+                });
+                document.getElementById('btnUserLfPreviewNext')?.addEventListener('click', function() {
+                    const total = (activeUserLfLayoutData?.layout_preview || []).length;
+                    if (activeUserLfLayoutRow < total - 1) {
+                        activeUserLfLayoutRow++;
+                        renderUserLfLayoutPreviewRow();
+                    }
+                });
+                document.querySelectorAll('[data-user-lf-preview-mode]').forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        setUserLfPreviewMode(this.getAttribute('data-user-lf-preview-mode'));
+                    });
+                });
+
+                const themeObserver = new MutationObserver(function() {
+                    if (activeUserLfLayoutData) {
+                        updateUserLfLayoutPreview(activeUserLfLayoutData);
+                    }
+                });
+                themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+            })();
+
             function resetEstimationPreview(message, isError) {
                 if (estimationPreviewRequest) {
                     estimationPreviewRequest.abort();
@@ -2497,6 +2931,7 @@
                 $('#estimateBreakdown').prop('hidden', true);
                 $('#estimateGrandTotal').text('—');
                 $('#estimateComponentItems').empty();
+                updateUserLfLayoutPreview(null);
                 setContinueOrderAvailable(false);
                 setEstimationStatus(message, isError);
             }
@@ -2763,6 +3198,7 @@
                 $('#estimateGrandTotal').text(
                     formatCurrencyResult(data.grand_total)
                 );
+                updateUserLfLayoutPreview(data);
                 const productTitle = @json($product['title'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS);
                 const categoryName = categorySelect.attr('data-category-name') || '';
                 const priceTypeLabel = $('#price_type option:selected').text().trim();
