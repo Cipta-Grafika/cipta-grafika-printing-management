@@ -144,6 +144,7 @@
 
                 autoSelectMaterialForType(selectedCalendarType);
                 filterProductsByCategory(selectedCalendarType);
+                updateUserCalendarLayoutPreview();
                 calculateCalendar();
             });
         });
@@ -177,6 +178,8 @@
                 leafButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
                 this.setAttribute('aria-checked', 'true');
                 selectedLeafCount = parseInt(this.getAttribute('data-leaf'));
+                userCalPreviewPage = 0;
+                updateUserCalendarLayoutPreview();
                 calculateCalendar();
             });
         });
@@ -197,6 +200,7 @@
                 finishingButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
                 this.setAttribute('aria-checked', 'true');
                 selectedFinishing = this.getAttribute('data-finishing');
+                updateUserCalendarLayoutPreview();
                 calculateCalendar();
             });
         });
@@ -207,6 +211,7 @@
                 supportButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
                 this.setAttribute('aria-checked', 'true');
                 selectedSupportType = this.getAttribute('data-support');
+                updateUserCalendarLayoutPreview();
                 calculateCalendar();
             });
         });
@@ -436,6 +441,8 @@
                     }
                 }
 
+                updateUserCalendarLayoutPreview(d);
+
             } catch (err) {
                 console.error('AJAX Error:', err);
                 if (continueBtn) {
@@ -446,6 +453,363 @@
                 if (loadingIndicator) loadingIndicator.style.display = 'none';
             }
         }
+
+        /* =====================================================================
+           PREVIEW VISUALISASI STRUKTUR HALAMAN KALENDER (USER - DARK & LIGHT)
+           ===================================================================== */
+        const CAL_MONTHS = [
+            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+        ];
+        const CAL_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        let userCalPreviewPage = 0;
+        let lastCalCalcData = null;
+
+        function getCalendarSheetsStructure(leafCount) {
+            const n = parseInt(leafCount, 10) || 7;
+            const sheets = [];
+
+            if (n === 13 || n === 7) {
+                sheets.push({
+                    isCover: true,
+                    shortLabel: 'Cover',
+                    title: 'Cover Depan',
+                    months: []
+                });
+                const perSheet = n === 13 ? 1 : 2;
+                for (let m = 0; m < 12; m += perSheet) {
+                    const slice = CAL_MONTHS.slice(m, m + perSheet);
+                    const shortSlice = CAL_MONTHS_SHORT.slice(m, m + perSheet);
+                    sheets.push({
+                        isCover: false,
+                        shortLabel: shortSlice.length === 1 ? shortSlice[0] : `${shortSlice[0]}–${shortSlice[shortSlice.length - 1]}`,
+                        title: slice.length === 1 ? slice[0] : `${slice[0]} – ${slice[slice.length - 1]}`,
+                        months: slice
+                    });
+                }
+                return sheets;
+            }
+
+            const perSheetMap = { 12: 1, 6: 2, 4: 3, 3: 4, 2: 6, 1: 12 };
+            const perSheet = perSheetMap[n] || 2;
+            for (let m = 0; m < 12; m += perSheet) {
+                const slice = CAL_MONTHS.slice(m, m + perSheet);
+                const shortSlice = CAL_MONTHS_SHORT.slice(m, m + perSheet);
+                sheets.push({
+                    isCover: false,
+                    shortLabel: n === 1 ? '12 Bulan' : (shortSlice.length === 1 ? shortSlice[0] : `${shortSlice[0]}–${shortSlice[shortSlice.length - 1]}`),
+                    title: n === 1 ? 'Poster 12 Bulan (Januari – Desember)' : (slice.length === 1 ? slice[0] : `${slice[0]} – ${slice[slice.length - 1]}`),
+                    months: slice
+                });
+            }
+            return sheets;
+        }
+
+        function getCalendarSummarySubtitle(leafCount) {
+            const map = {
+                13: '13 Lembar · 1 Cover + 12 Lembar Isi (1 Bulan/lembar)',
+                12: '12 Lembar · Tanpa Cover (1 Bulan/lembar)',
+                7: '7 Lembar · 1 Cover + 6 Lembar Isi (2 Bulan/lembar)',
+                6: '6 Lembar · Tanpa Cover (2 Bulan/lembar)',
+                4: '4 Lembar · Tanpa Cover (3 Bulan/lembar)',
+                3: '3 Lembar · Tanpa Cover (4 Bulan/lembar)',
+                2: '2 Lembar · Tanpa Cover (6 Bulan/lembar)',
+                1: '1 Lembar Poster · 12 Bulan Sekaligus (1 Muka)'
+            };
+            return map[leafCount] || `${leafCount} Lembar`;
+        }
+
+        function resolveEffectiveCalFinishing() {
+            if (selectedCalendarType === 'meja') {
+                return {
+                    key: 'spiral_meja',
+                    label: selectedSupportType === 'printing_fc'
+                        ? 'Spiral Wire-O + Dudukan Print Full Color'
+                        : 'Spiral Wire-O + Dudukan Hardcover Linen'
+                };
+            }
+            if (selectedFinishing === 'spiral_hanger') {
+                return { key: 'spiral_hanger', label: 'Spiral Wire + Hanger' };
+            }
+            if (selectedFinishing === 'mata_itik') {
+                return { key: 'mata_itik', label: 'Mata Itik / Eyelet' };
+            }
+            if (selectedFinishing === 'jepit_kaleng') {
+                return { key: 'jepit_kaleng', label: 'Jepit Kaleng / Seng' };
+            }
+            const detailName = String(lastCalCalcData?.finishing_detail?.name || '').toLowerCase();
+            if (detailName.includes('spiral')) {
+                return { key: 'spiral_hanger', label: 'Spiral Wire + Hanger (Auto)' };
+            }
+            if (detailName.includes('mata')) {
+                return { key: 'mata_itik', label: 'Mata Itik (Auto)' };
+            }
+            const matLower = String(selectedMaterialName || '').toLowerCase();
+            if (matLower.includes('carton') || matLower.includes('260') || matLower.includes('310')) {
+                return { key: 'spiral_hanger', label: 'Spiral Wire + Hanger (Auto)' };
+            }
+            return { key: 'jepit_kaleng', label: 'Jepit Kaleng / Seng (Auto)' };
+        }
+
+        function renderTopBindingHtml(finKey) {
+            if (finKey === 'spiral_meja' || finKey === 'spiral_hanger') {
+                const coils = Array.from({ length: 12 }, () =>
+                    '<span class="w-2 h-3.5 rounded-full border-2 border-zinc-400 dark:border-[#9fb0d0] bg-transparent inline-block"></span>'
+                ).join('');
+                const hanger = finKey === 'spiral_hanger'
+                    ? '<div class="w-8 h-3.5 border-2 border-b-0 border-zinc-400 dark:border-[#9fb0d0] rounded-t-full mx-auto -mb-1"></div>'
+                    : '';
+                return `<div class="flex flex-col items-center -mb-1.5 relative z-10">${hanger}<div class="flex items-center justify-center gap-2 sm:gap-3 px-4">${coils}</div></div>`;
+            }
+            if (finKey === 'mata_itik') {
+                return `<div class="flex items-center justify-center gap-12 sm:gap-20 pt-2 pb-1">
+                    <span class="w-3.5 h-3.5 rounded-full border-[3px] border-zinc-400 dark:border-[#9fb0d0] inline-block"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border-[3px] border-zinc-400 dark:border-[#9fb0d0] inline-block"></span>
+                </div>`;
+            }
+            // jepit_kaleng
+            return `<div class="relative z-10 mx-2 -mb-1 flex flex-col items-center">
+                <div class="w-4 h-2.5 border-2 border-b-0 border-zinc-400 dark:border-[#9fb0d0] rounded-t-full"></div>
+                <div class="w-full h-3 rounded-t-md border border-zinc-400 dark:border-[#9fb0d0] bg-zinc-200/70 dark:bg-[#2e4c84]/80 flex items-center justify-center">
+                    <span class="text-[8px] font-bold tracking-widest uppercase text-zinc-600 dark:text-zinc-200">KLEM SENG</span>
+                </div>
+            </div>`;
+        }
+
+        function buildMiniMonthCardHtml(monthName, compact) {
+            const days = compact ? ['M', 'S', 'S', 'R', 'K', 'J', 'S'] : ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            const headRow = days.map((d, idx) =>
+                `<span class="${idx === 0 ? 'text-red-500 dark:text-red-400' : 'text-zinc-500 dark:text-[#9fb0d0]'} font-bold">${d}</span>`
+            ).join('');
+            const cells = Array.from({ length: compact ? 21 : 28 }, (_, i) => {
+                const dayNum = i + 1;
+                const isSunday = i % 7 === 0;
+                return `<span class="${isSunday ? 'text-red-500 dark:text-red-400 font-semibold' : 'text-zinc-600 dark:text-zinc-300'}">${dayNum}</span>`;
+            }).join('');
+
+            return `<div class="rounded-lg border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-1.5 sm:p-2">
+                <div class="text-[10px] sm:text-[11px] font-bold text-accent uppercase tracking-wide border-b border-zinc-200 dark:border-[#2e4c84] pb-1 mb-1 text-center truncate">
+                    ${monthName}
+                </div>
+                <div class="grid grid-cols-7 gap-0.5 text-center text-[7px] sm:text-[8px] mb-0.5">${headRow}</div>
+                <div class="grid grid-cols-7 gap-0.5 text-center text-[7px] sm:text-[8px] leading-tight opacity-85">${cells}</div>
+            </div>`;
+        }
+
+        function renderCalendarMockup() {
+            const canvas = document.getElementById('userCalMockupCanvas');
+            if (!canvas) return;
+
+            const sheets = getCalendarSheetsStructure(selectedLeafCount);
+            userCalPreviewPage = Math.max(0, Math.min(sheets.length - 1, userCalPreviewPage));
+            const sheet = sheets[userCalPreviewPage];
+            const fin = resolveEffectiveCalFinishing();
+            const isDesk = selectedCalendarType === 'meja';
+
+            const pageLabel = document.getElementById('userCalPreviewPageLabel');
+            const roleLabel = document.getElementById('userCalPreviewSheetRole');
+            const prevBtn = document.getElementById('btnUserCalPreviewPrev');
+            const nextBtn = document.getElementById('btnUserCalPreviewNext');
+            const subtitleEl = document.getElementById('userCalendarPreviewModalSubtitle');
+
+            if (pageLabel) pageLabel.textContent = `Lembar ${userCalPreviewPage + 1} dari ${sheets.length}`;
+            if (roleLabel) roleLabel.textContent = sheet.title;
+            if (prevBtn) prevBtn.disabled = userCalPreviewPage <= 0;
+            if (nextBtn) nextBtn.disabled = userCalPreviewPage >= sheets.length - 1;
+            if (subtitleEl) {
+                subtitleEl.textContent = `${isDesk ? 'Kalender Meja' : 'Kalender Dinding'} · ${selectedProductName} · ${fin.label}`;
+            }
+
+            let innerBodyHtml = '';
+            if (sheet.isCover) {
+                innerBodyHtml = `
+                    <div class="p-5 sm:p-7 flex flex-col items-center justify-center text-center min-h-[250px] sm:min-h-[290px] space-y-4">
+                        <span class="px-3 py-1 rounded-full border border-accent/40 bg-accent/15 text-accent text-[10px] font-bold tracking-wider uppercase">
+                            Lembar 1 · Cover Depan
+                        </span>
+                        <div class="w-24 h-24 rounded-2xl border-2 border-dashed border-zinc-300 dark:border-[#4b6ba8] flex flex-col items-center justify-center text-zinc-400 dark:text-[#9fb0d0]">
+                            <i class="bi bi-image text-2xl mb-1"></i>
+                            <span class="text-[10px] font-semibold">Logo / Visual</span>
+                        </div>
+                        <div>
+                            <div class="text-base sm:text-lg font-extrabold text-zinc-900 dark:text-white tracking-wide">
+                                KALENDER {{ date('Y') + 1 }}
+                            </div>
+                            <p class="text-xs text-zinc-500 dark:text-[#9fb0d0] mt-1 max-w-xs">
+                                Halaman sampul custom branding perusahaan, foto produk, atau pesan korporat.
+                            </p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const mCount = sheet.months.length;
+                let gridClass = 'grid-cols-1';
+                if (mCount === 2) gridClass = 'grid-cols-2';
+                else if (mCount === 3) gridClass = 'grid-cols-3';
+                else if (mCount === 4) gridClass = 'grid-cols-2';
+                else if (mCount === 6) gridClass = 'grid-cols-2 sm:grid-cols-3';
+                else if (mCount === 12) gridClass = 'grid-cols-3 sm:grid-cols-4';
+
+                const isCompact = mCount >= 4;
+                const monthsHtml = sheet.months.map(m => buildMiniMonthCardHtml(m, isCompact)).join('');
+
+                innerBodyHtml = `
+                    <div class="p-3 sm:p-4 space-y-3">
+                        <div class="rounded-xl border border-dashed border-zinc-300 dark:border-[#4b6ba8] bg-zinc-50/50 dark:bg-white/[0.02] px-3 py-4 text-center">
+                            <div class="text-[11px] font-bold text-zinc-700 dark:text-white flex items-center justify-center gap-1.5">
+                                <i class="bi bi-card-image text-accent"></i>
+                                <span>Area Gambar / Branding Perusahaan</span>
+                            </div>
+                            <p class="text-[10px] text-zinc-400 dark:text-[#9fb0d0] mt-0.5">
+                                Desain foto custom, logo &amp; kontak perusahaan Anda
+                            </p>
+                        </div>
+                        <div class="grid ${gridClass} gap-2">
+                            ${monthsHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            const deskStandHtml = isDesk ? `
+                <div class="mx-auto w-[92%]">
+                    <div class="h-7 rounded-b-xl border border-t-0 ${selectedSupportType === 'hardcover_polos'
+                        ? 'border-zinc-700 bg-zinc-900 text-zinc-200 dark:border-[#4b6ba8] dark:bg-[#0b162c]'
+                        : 'border-accent/50 bg-accent/15 text-zinc-800 dark:text-white'} flex items-center justify-center px-3">
+                        <span class="text-[10px] font-bold tracking-wide truncate">
+                            ${selectedSupportType === 'hardcover_polos'
+                                ? 'Dudukan Hardcover · Linen Hitam Polos'
+                                : 'Dudukan Karton Boot · Printing Full Color'}
+                        </span>
+                    </div>
+                </div>
+            ` : '';
+
+            canvas.innerHTML = `
+                <div class="w-full">
+                    ${renderTopBindingHtml(fin.key)}
+                    <div class="rounded-xl border-2 border-zinc-300 dark:border-[#4b6ba8] bg-white/60 dark:bg-[#0f1d38]/60 overflow-hidden shadow-sm">
+                        ${innerBodyHtml}
+                    </div>
+                    ${deskStandHtml}
+                </div>
+            `;
+
+            // Quick jump pills
+            const quickNav = document.getElementById('userCalSheetQuickNav');
+            if (quickNav) {
+                quickNav.innerHTML = sheets.map((s, idx) => {
+                    const active = idx === userCalPreviewPage;
+                    const cls = active
+                        ? 'px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-accent/50 bg-accent/15 text-accent cursor-pointer transition'
+                        : 'px-2.5 py-1 rounded-lg text-[11px] font-medium border border-zinc-200 dark:border-[#2e4c84] text-zinc-600 dark:text-[#9fb0d0] hover:border-accent cursor-pointer transition';
+                    return `<button type="button" class="${cls}" data-cal-jump="${idx}">${idx + 1}. ${s.shortLabel}</button>`;
+                }).join('');
+
+                quickNav.querySelectorAll('[data-cal-jump]').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        userCalPreviewPage = parseInt(this.getAttribute('data-cal-jump'), 10) || 0;
+                        renderCalendarMockup();
+                    });
+                });
+            }
+        }
+
+        function updateUserCalendarLayoutPreview(calcData) {
+            if (calcData) lastCalCalcData = calcData;
+            const sheets = getCalendarSheetsStructure(selectedLeafCount);
+            const hasCover = sheets[0]?.isCover;
+            const fin = resolveEffectiveCalFinishing();
+
+            const metaEl = document.getElementById('userCalendarLayoutPreviewMeta');
+            const titleEl = document.getElementById('userCalendarLayoutPreviewTitle');
+            const descEl = document.getElementById('userCalendarLayoutPreviewTriggerLabel');
+            const finEl = document.getElementById('userCalendarFinishingMiniLabel');
+            const miniThumb = document.getElementById('userCalendarMiniThumb');
+
+            if (metaEl) metaEl.textContent = `${selectedLeafCount} Lembar`;
+            if (titleEl) {
+                if (selectedLeafCount === 1) {
+                    titleEl.textContent = '1 Lembar Poster (12 Bulan)';
+                } else if (hasCover) {
+                    titleEl.textContent = `1 Cover + ${sheets.length - 1} Lembar Isi`;
+                } else {
+                    titleEl.textContent = `${sheets.length} Lembar Isi (Tanpa Cover)`;
+                }
+            }
+            if (descEl) descEl.textContent = getCalendarSummarySubtitle(selectedLeafCount);
+            if (finEl) {
+                finEl.textContent = `${selectedCalendarType === 'meja' ? 'Kalender Meja' : 'Kalender Dinding'} · ${fin.label}`;
+            }
+
+            if (miniThumb) {
+                const isDesk = selectedCalendarType === 'meja';
+                miniThumb.innerHTML = `
+                    <div class="h-2 border-b border-zinc-300 dark:border-[#4b6ba8] bg-accent/25 flex items-center justify-center gap-0.5">
+                        <span class="w-1 h-1 rounded-full bg-accent"></span>
+                        <span class="w-1 h-1 rounded-full bg-accent"></span>
+                        <span class="w-1 h-1 rounded-full bg-accent"></span>
+                    </div>
+                    <div class="flex-1 p-1 flex flex-col gap-1">
+                        <div class="h-3 rounded-sm border border-dashed border-zinc-300 dark:border-[#4b6ba8]"></div>
+                        <div class="flex-1 grid grid-cols-2 gap-0.5">
+                            <div class="rounded-[2px] bg-accent/20 border border-accent/40"></div>
+                            <div class="rounded-[2px] bg-accent/20 border border-accent/40"></div>
+                        </div>
+                    </div>
+                    ${isDesk ? '<div class="h-1.5 bg-zinc-700 dark:bg-accent/50"></div>' : ''}
+                `;
+            }
+
+            const modal = document.getElementById('modalUserCalendarLayoutPreview');
+            if (modal && modal.style.display === 'flex') {
+                renderCalendarMockup();
+            }
+        }
+
+        (function initUserCalendarLayoutModal() {
+            const modal = document.getElementById('modalUserCalendarLayoutPreview');
+            const openBtn = document.getElementById('btnUserCalendarLayoutPreview');
+            if (!modal || !openBtn) return;
+
+            function closeModal() {
+                modal.style.display = 'none';
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
+
+            openBtn.addEventListener('click', function() {
+                userCalPreviewPage = 0;
+                renderCalendarMockup();
+                modal.style.display = 'flex';
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            });
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) closeModal();
+            });
+            document.querySelectorAll('[data-close-user-cal-preview]').forEach(btn => {
+                btn.addEventListener('click', closeModal);
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+            });
+
+            document.getElementById('btnUserCalPreviewPrev')?.addEventListener('click', function() {
+                if (userCalPreviewPage > 0) {
+                    userCalPreviewPage--;
+                    renderCalendarMockup();
+                }
+            });
+            document.getElementById('btnUserCalPreviewNext')?.addEventListener('click', function() {
+                const total = getCalendarSheetsStructure(selectedLeafCount).length;
+                if (userCalPreviewPage < total - 1) {
+                    userCalPreviewPage++;
+                    renderCalendarMockup();
+                }
+            });
+        })();
 
         // WhatsApp Order Button Event (Responsive & Interactive)
         if (continueBtn) {
@@ -466,5 +830,6 @@
             selectedMaterialId = parseInt(activeMat.getAttribute('data-material-id'));
             selectedMaterialName = activeMat.getAttribute('data-material-name');
         }
+        updateUserCalendarLayoutPreview();
         calculateCalendar();
     });

@@ -475,6 +475,42 @@
             <!-- Divider -->
             <div class="border-t border-zinc-200 dark:border-zinc-700 my-4"></div>
 
+            <!-- Preview Struktur Halaman Kalender Trigger -->
+            <div id="userCalendarLayoutPreviewBox" class="space-y-2 mb-4">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                        Preview Struktur Halaman
+                    </span>
+                    <span id="userCalendarLayoutPreviewMeta" class="text-[11px] font-semibold text-accent">
+                        7 Lembar
+                    </span>
+                </div>
+                <button type="button" id="btnUserCalendarLayoutPreview"
+                    class="group w-full rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-3 text-left transition hover:border-accent dark:hover:border-accent cursor-pointer">
+                    <div id="userCalendarPreviewMiniStage"
+                        class="w-full rounded-lg border border-dashed border-zinc-300 dark:border-[#2e4c84] p-2.5 flex items-center gap-3">
+                        <div id="userCalendarMiniThumb" class="w-14 h-16 shrink-0 rounded border border-zinc-300 dark:border-[#4b6ba8] flex flex-col overflow-hidden"></div>
+                        <div class="min-w-0 flex-1">
+                            <div id="userCalendarLayoutPreviewTitle" class="text-xs font-semibold text-zinc-900 dark:text-white truncate">
+                                1 Cover + 6 Lembar Isi
+                            </div>
+                            <div id="userCalendarLayoutPreviewTriggerLabel" class="text-[11px] text-zinc-500 dark:text-[#9fb0d0] mt-0.5 line-clamp-2">
+                                7 Lembar · 2 Bulan/lembar (Jan–Des)
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-2 flex items-center justify-between gap-2 text-xs">
+                        <span id="userCalendarFinishingMiniLabel" class="text-zinc-500 dark:text-[#9fb0d0] truncate">
+                            Kalender Dinding · Jepit Kaleng
+                        </span>
+                        <span class="inline-flex items-center gap-1 font-semibold text-accent shrink-0">
+                            <i class="bi bi-arrows-angle-expand"></i>
+                            <span>Lihat Mockup</span>
+                        </span>
+                    </div>
+                </button>
+            </div>
+
             <!-- Total Estimasi -->
             <div>
                 <p class="text-xs text-zinc-400">
@@ -521,6 +557,85 @@
     <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-2">
         * Estimasi harga sudah mencakup bahan kertas kalender, ongkos cetak (plat/klik), jilid finishing (klem seng / spiral), dan quality control rapi.
     </p>
+
+    <!-- MODAL: PREVIEW STRUKTUR ISI HALAMAN KALENDER (USER) -->
+    <div id="modalUserCalendarLayoutPreview" aria-hidden="true" style="display: none;"
+        class="fixed inset-0 z-[999] bg-black/60 dark:bg-[#0b162c]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div role="dialog" aria-modal="true" aria-labelledby="userCalendarPreviewModalTitle"
+            class="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl border border-zinc-200 dark:border-[#2e4c84] bg-white dark:bg-[#16294d] text-zinc-900 dark:text-white shadow-2xl overflow-hidden">
+
+            <!-- Modal Header -->
+            <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-zinc-200 dark:border-[#2e4c84]">
+                <div class="min-w-0">
+                    <span class="block text-[11px] font-bold tracking-wider uppercase text-accent">
+                        Mockup Struktur Halaman Kalender
+                    </span>
+                    <h3 id="userCalendarPreviewModalTitle" class="text-base sm:text-lg font-bold text-zinc-900 dark:text-white mt-0.5">
+                        Preview Susunan Lembar Kalender
+                    </h3>
+                    <p id="userCalendarPreviewModalSubtitle" class="text-xs text-zinc-500 dark:text-[#9fb0d0] mt-0.5">
+                        -
+                    </p>
+                </div>
+                <button type="button" data-close-user-cal-preview aria-label="Tutup Preview"
+                    class="p-2 rounded-lg border border-zinc-200 dark:border-[#2e4c84] bg-zinc-100 dark:bg-[#1d3563] text-zinc-700 dark:text-white hover:bg-red-500 hover:text-white hover:border-red-500 transition cursor-pointer shrink-0">
+                    <i class="bi bi-x-lg text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <!-- Navigasi Lembar -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" id="btnUserCalPreviewPrev"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2e4c84] bg-white dark:bg-[#1d3563] text-xs font-semibold text-zinc-700 dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:border-accent transition cursor-pointer">
+                        <i class="bi bi-chevron-left"></i>
+                        <span>Lembar Sebelumnya</span>
+                    </button>
+
+                    <div class="text-center">
+                        <span id="userCalPreviewPageLabel" class="text-xs sm:text-sm font-bold text-zinc-900 dark:text-white">
+                            Lembar 1 dari 7
+                        </span>
+                        <span id="userCalPreviewSheetRole" class="block text-[11px] text-accent font-semibold">
+                            Cover Depan
+                        </span>
+                    </div>
+
+                    <button type="button" id="btnUserCalPreviewNext"
+                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2e4c84] bg-white dark:bg-[#1d3563] text-xs font-semibold text-zinc-700 dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:border-accent transition cursor-pointer">
+                        <span>Lembar Berikutnya</span>
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                </div>
+
+                <!-- Mockup Stage (Transparent + Bordered) -->
+                <div id="userCalMockupStage"
+                    class="rounded-2xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-4 sm:p-6 flex flex-col items-center justify-center">
+                    <div id="userCalMockupCanvas" class="w-full max-w-md mx-auto"></div>
+                </div>
+
+                <!-- Quick Jump Pills per Lembar -->
+                <div class="space-y-1.5">
+                    <span class="block text-[11px] font-semibold text-zinc-500 dark:text-[#9fb0d0]">
+                        Pilih cepat lembar:
+                    </span>
+                    <div id="userCalSheetQuickNav" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="flex items-center justify-between gap-3 px-5 py-3 border-t border-zinc-200 dark:border-[#2e4c84] bg-zinc-50 dark:bg-[#0f1d38]/70">
+                <p class="text-[11px] text-zinc-500 dark:text-[#9fb0d0]">
+                    Ilustrasi struktur halaman membantu membayangkan isi tiap lembar &amp; finishing fisik kalender.
+                </p>
+                <button type="button" data-close-user-cal-preview
+                    class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-[#2e4c84] bg-white dark:bg-[#1d3563] text-xs font-semibold text-zinc-700 dark:text-white hover:border-accent transition cursor-pointer shrink-0">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <style>
