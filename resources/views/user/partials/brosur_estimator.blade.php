@@ -259,6 +259,33 @@
             <!-- Divider -->
             <div class="border-t border-zinc-200 dark:border-zinc-700 my-4"></div>
 
+            <!-- Preview Layout Cetak Trigger -->
+            <div id="userBrosurLayoutPreviewBox" class="space-y-2 mb-4" hidden>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                        Preview Layout Cetak
+                    </span>
+                    <span id="userBrosurLayoutPreviewMeta" class="text-[11px] font-semibold text-accent">
+                        -
+                    </span>
+                </div>
+                <button type="button" id="btnUserBrosurLayoutPreview"
+                    class="group w-full rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-2.5 text-left transition hover:border-accent dark:hover:border-accent disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer">
+                    <svg id="userBrosurLayoutPreviewThumbnail" viewBox="0 0 360 220"
+                        class="w-full h-auto rounded-lg block" aria-hidden="true"></svg>
+                    <div class="mt-2 flex items-center justify-between gap-2 text-xs">
+                        <span id="userBrosurLayoutPreviewTriggerLabel"
+                            class="text-zinc-600 dark:text-[#9fb0d0] truncate">
+                            Ilustrasi susunan cetak
+                        </span>
+                        <span class="inline-flex items-center gap-1 font-semibold text-accent shrink-0">
+                            <i class="bi bi-arrows-angle-expand"></i>
+                            <span>Perbesar</span>
+                        </span>
+                    </div>
+                </button>
+            </div>
+
             <!-- Total Estimasi -->
             <div>
                 <p class="text-xs text-zinc-400">
@@ -304,6 +331,75 @@
     <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-2">
         * Harga estimasi sudah termasuk plat CTP / klik cetak, kertas, dan finishing potong lurus jadi.
     </p>
+
+    <!-- MODAL: PREVIEW LAYOUT CETAK BROSUR & FLYER (USER) -->
+    <div id="modalUserBrosurLayoutPreview" aria-hidden="true" style="display: none;"
+        class="fixed inset-0 z-[999] bg-black/60 dark:bg-[#0b162c]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+        <div role="dialog" aria-modal="true" aria-labelledby="userBrosurLayoutPreviewTitle"
+            class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-zinc-200 dark:border-[#2e4c84] bg-white dark:bg-[#16294d] text-zinc-900 dark:text-white shadow-2xl overflow-hidden">
+
+            <!-- Modal Header -->
+            <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-zinc-200 dark:border-[#2e4c84]">
+                <div class="min-w-0">
+                    <span class="block text-[11px] font-bold tracking-wider uppercase text-accent">
+                        Ilustrasi Teknis
+                    </span>
+                    <h3 id="userBrosurLayoutPreviewTitle" class="text-base sm:text-lg font-bold text-zinc-900 dark:text-white mt-0.5">
+                        Preview Layout Cetak
+                    </h3>
+                    <p id="userBrosurLayoutModalMeta" class="text-xs text-zinc-500 dark:text-[#9fb0d0] mt-0.5">
+                        Susunan produk pada lembar cetak &amp; pemotongan kertas plano.
+                    </p>
+                </div>
+                <button type="button" data-close-user-brosur-preview aria-label="Tutup Preview"
+                    class="p-2 rounded-lg border border-zinc-200 dark:border-[#2e4c84] bg-zinc-100 dark:bg-[#1d3563] text-zinc-700 dark:text-white hover:bg-red-500 hover:text-white hover:border-red-500 transition cursor-pointer shrink-0">
+                    <i class="bi bi-x-lg text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                <div id="userBrosurLayoutDiagrams" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Diagram 1: Susunan pada lembar cetak -->
+                    <section id="userBrosurPressCard" class="rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-3.5 space-y-2.5">
+                        <div>
+                            <strong id="userBrosurPressTitle" class="block text-sm font-bold text-zinc-900 dark:text-white">
+                                Susunan pada lembar cetak
+                            </strong>
+                            <small id="userBrosurPressCaption" class="block text-xs text-zinc-500 dark:text-[#9fb0d0] mt-0.5">-</small>
+                        </div>
+                        <svg id="userBrosurPressSvg" viewBox="0 0 360 220" class="w-full h-auto block rounded-lg"
+                            role="img" aria-label="Ilustrasi susunan produk di lembar cetak"></svg>
+                    </section>
+
+                    <!-- Diagram 2: Plano menjadi lembar mesin (khusus Offset) -->
+                    <section id="userBrosurPlanoCard" class="rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-3.5 space-y-2.5">
+                        <div>
+                            <strong class="block text-sm font-bold text-zinc-900 dark:text-white">
+                                Plano menjadi lembar mesin
+                            </strong>
+                            <small id="userBrosurPlanoCaption" class="block text-xs text-zinc-500 dark:text-[#9fb0d0] mt-0.5">-</small>
+                        </div>
+                        <svg id="userBrosurPlanoSvg" viewBox="0 0 360 220" class="w-full h-auto block rounded-lg"
+                            role="img" aria-label="Ilustrasi pemotongan plano menjadi lembar mesin"></svg>
+                    </section>
+                </div>
+
+                <div class="flex items-start gap-2 rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-3 text-xs text-zinc-500 dark:text-[#9fb0d0]">
+                    <i class="bi bi-info-circle text-accent shrink-0 mt-0.5"></i>
+                    <span>Ilustrasi mengikuti ukuran dan jumlah up dari data master. Ini bukan panduan potong final; bleed, margin, dan tanda potong belum dimodelkan.</span>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="flex items-center justify-end gap-3 px-5 py-3 border-t border-zinc-200 dark:border-[#2e4c84] bg-zinc-50 dark:bg-[#0f1d38]/70">
+                <button type="button" data-close-user-brosur-preview
+                    class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-[#2e4c84] bg-white dark:bg-[#1d3563] text-xs font-semibold text-zinc-700 dark:text-white hover:border-accent transition cursor-pointer">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <style>

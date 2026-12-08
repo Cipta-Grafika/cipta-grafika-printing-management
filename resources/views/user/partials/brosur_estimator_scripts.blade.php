@@ -349,6 +349,8 @@
                     continueBtn.disabled = false;
                 }
 
+                updateUserBrosurLayoutPreview(d, method);
+
             } catch (err) {
                 console.error('AJAX Error:', err);
                 if (continueBtn) continueBtn.disabled = true;
@@ -365,6 +367,216 @@
                 window.open(waUrl, '_blank', 'noopener,noreferrer');
             });
         }
+
+        /* =====================================================================
+           PREVIEW LAYOUT CETAK BROSUR & FLYER (USER - DARK & LIGHT)
+           ===================================================================== */
+        let activeBrosurLayoutPayload = null;
+
+        function drawBrosurSheetSvg(svg, sheetWidth, sheetHeight, pieceWidth, pieceHeight, count, label) {
+            if (!svg) return;
+            const ns = 'http://www.w3.org/2000/svg';
+            const isDark = document.documentElement.classList.contains('dark');
+            const viewWidth = 360;
+            const viewHeight = 220;
+            const padX = 24;
+            const padTop = 14;
+            const padBottom = 32;
+            const safeCount = Math.max(1, Number(count) || 1);
+            const sW = Math.max(1, Number(sheetWidth) || 32.5);
+            const sH = Math.max(1, Number(sheetHeight) || 48.5);
+            const pW = Math.max(1, Number(pieceWidth) || 10);
+            const pH = Math.max(1, Number(pieceHeight) || 14.8);
+
+            const scale = Math.min((viewWidth - padX * 2) / sW, (viewHeight - padTop - padBottom) / sH);
+            const rectW = sW * scale;
+            const rectH = sH * scale;
+            const sheetX = (viewWidth - rectW) / 2;
+            const sheetY = padTop + ((viewHeight - padTop - padBottom - rectH) / 2);
+
+            const sheetFill = isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(15, 23, 42, 0.02)';
+            const sheetStroke = isDark ? '#4b6ba8' : '#94a3b8';
+            const pieceFill = isDark ? 'rgba(194, 168, 87, 0.22)' : 'rgba(37, 99, 235, 0.14)';
+            const pieceStroke = isDark ? '#c2a857' : '#2563eb';
+            const labelColor = isDark ? '#9fb0d0' : '#475569';
+
+            const sheet = document.createElementNS(ns, 'rect');
+            sheet.setAttribute('x', sheetX);
+            sheet.setAttribute('y', sheetY);
+            sheet.setAttribute('width', rectW);
+            sheet.setAttribute('height', rectH);
+            sheet.setAttribute('rx', '6');
+            sheet.setAttribute('fill', sheetFill);
+            sheet.setAttribute('stroke', sheetStroke);
+            sheet.setAttribute('stroke-width', '1.4');
+            svg.replaceChildren(sheet);
+
+            let best = null;
+            for (const rotated of [false, true]) {
+                const itemW = rotated ? pH : pW;
+                const itemH = rotated ? pW : pH;
+                for (let columns = 1; columns <= safeCount; columns++) {
+                    const rows = Math.ceil(safeCount / columns);
+                    if (columns * itemW > sW + 0.01 || rows * itemH > sH + 0.01) continue;
+                    const fill = (columns * itemW / sW) * (rows * itemH / sH);
+                    const balance = Math.abs((columns * itemW / sW) - (rows * itemH / sH));
+                    const score = fill - balance * 0.02;
+                    if (!best || score > best.score) best = { columns, rows, itemW, itemH, score };
+                }
+            }
+
+            if (!best) {
+                const cols = Math.ceil(Math.sqrt(safeCount));
+                const rows = Math.ceil(safeCount / cols);
+                best = { columns: cols, rows: rows, itemW: sW / cols, itemH: sH / rows };
+            }
+
+            const cellW = best.itemW * scale;
+            const cellH = best.itemH * scale;
+            const gapX = Math.max(0, (rectW - best.columns * cellW) / (best.columns + 1));
+            const gapY = Math.max(0, (rectH - best.rows * cellH) / (best.rows + 1));
+
+            for (let i = 0; i < safeCount; i++) {
+                const col = i % best.columns;
+                const row = Math.floor(i / best.columns);
+                const piece = document.createElementNS(ns, 'rect');
+                piece.setAttribute('x', sheetX + gapX + col * (cellW + gapX));
+                piece.setAttribute('y', sheetY + gapY + row * (cellH + gapY));
+                piece.setAttribute('width', Math.max(1, cellW));
+                piece.setAttribute('height', Math.max(1, cellH));
+                piece.setAttribute('rx', '3');
+                piece.setAttribute('fill', pieceFill);
+                piece.setAttribute('stroke', pieceStroke);
+                piece.setAttribute('stroke-width', '1.2');
+                svg.appendChild(piece);
+            }
+
+            const sheetLabel = document.createElementNS(ns, 'text');
+            sheetLabel.setAttribute('x', viewWidth / 2);
+            sheetLabel.setAttribute('y', viewHeight - 10);
+            sheetLabel.setAttribute('text-anchor', 'middle');
+            sheetLabel.setAttribute('fill', labelColor);
+            sheetLabel.setAttribute('font-size', '11');
+            sheetLabel.setAttribute('font-weight', '600');
+            sheetLabel.textContent = `${sW} × ${sH} cm · ${safeCount} ${label}`;
+            svg.appendChild(sheetLabel);
+            svg.setAttribute('viewBox', `0 0 ${viewWidth} ${viewHeight}`);
+        }
+
+        function renderUserBrosurLayoutDiagrams() {
+            if (!activeBrosurLayoutPayload) return;
+            const { data, method } = activeBrosurLayoutPayload;
+            const digital = method === 'digital';
+
+            const box = document.getElementById('userBrosurLayoutPreviewBox');
+            const thumbSvg = document.getElementById('userBrosurLayoutPreviewThumbnail');
+            const meta = document.getElementById('userBrosurLayoutPreviewMeta');
+            const label = document.getElementById('userBrosurLayoutPreviewTriggerLabel');
+            if (!box || !thumbSvg) return;
+
+            box.hidden = false;
+            const up = Number(data.product?.up_per_sheet) || 1;
+            const productName = data.product?.name || selectedProductName || 'Brosur';
+            const materialName = data.material?.name || selectedMaterialName || '-';
+            const sides = digital ? Number(data.specs?.print_sides) : Number(data.input?.print_sides);
+
+            const modalMeta = document.getElementById('userBrosurLayoutModalMeta');
+            const pressTitle = document.getElementById('userBrosurPressTitle');
+            const pressCaption = document.getElementById('userBrosurPressCaption');
+            const pressSvg = document.getElementById('userBrosurPressSvg');
+            const planoCard = document.getElementById('userBrosurPlanoCard');
+            const planoCaption = document.getElementById('userBrosurPlanoCaption');
+            const planoSvg = document.getElementById('userBrosurPlanoSvg');
+            const diagramsGrid = document.getElementById('userBrosurLayoutDiagrams');
+
+            if (modalMeta) {
+                modalMeta.textContent = `${productName} · ${materialName} · ${digital ? 'Digital Print A3+' : 'Offset SM 52'} · ${sides === 2 ? '2 sisi' : '1 sisi'}`;
+            }
+
+            if (digital) {
+                const sizeName = String(data.product?.size_name || selectedSizeName || '').toUpperCase();
+                const pieceW = Number(data.product?.final_width) || (sizeName.includes('A4') ? 21 : 14.8);
+                const pieceH = Number(data.product?.final_length) || (sizeName.includes('A4') ? 29.7 : 21);
+                if (meta) meta.textContent = 'Digital Print A3+';
+                if (label) label.textContent = `${up} up / lembar A3+ · ${data.specs?.a3_sheets_needed || 0} lembar`;
+                drawBrosurSheetSvg(thumbSvg, 32.5, 48.5, pieceW, pieceH, up, 'up');
+
+                if (pressTitle) pressTitle.textContent = 'Susunan produk pada lembar A3+';
+                if (pressCaption) pressCaption.textContent = `${data.specs?.pieces || 0} pcs · ${data.specs?.a3_sheets_needed || 0} lembar A3+ dibutuhkan`;
+                drawBrosurSheetSvg(pressSvg, 32.5, 48.5, pieceW, pieceH, up, 'up');
+                if (planoCard) planoCard.style.display = 'none';
+                if (diagramsGrid) diagramsGrid.className = 'grid grid-cols-1 gap-4';
+            } else {
+                const pressW = Number(data.product?.print_sheet_width) || 32.5;
+                const pressH = Number(data.product?.print_sheet_length) || 45;
+                const prodW = Number(data.product?.final_width) || 10;
+                const prodH = Number(data.product?.final_length) || 14.8;
+                const planoYield = Number(data.product?.plano_cut_yield) || 1;
+                const planoW = Number(data.material?.width) || pressW;
+                const planoH = Number(data.material?.length) || pressH;
+
+                if (meta) meta.textContent = 'Offset SM 52';
+                if (label) label.textContent = `${up} up/lembar · ${planoYield} lembar/plano`;
+                drawBrosurSheetSvg(thumbSvg, pressW, pressH, prodW, prodH, up, 'up');
+
+                if (pressTitle) pressTitle.textContent = 'Susunan produk pada lembar mesin';
+                if (pressCaption) pressCaption.textContent = `${prodW} × ${prodH} cm · ${up} up per lembar mesin`;
+                drawBrosurSheetSvg(pressSvg, pressW, pressH, prodW, prodH, up, 'up');
+
+                if (planoCaption) planoCaption.textContent = `${planoW} × ${planoH} cm · ${planoYield} lembar mesin per plano`;
+                drawBrosurSheetSvg(planoSvg, planoW, planoH, pressW, pressH, planoYield, 'lembar mesin');
+                if (planoCard) planoCard.style.display = '';
+                if (diagramsGrid) diagramsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
+            }
+        }
+
+        function updateUserBrosurLayoutPreview(data, method) {
+            if (!data) {
+                activeBrosurLayoutPayload = null;
+                const box = document.getElementById('userBrosurLayoutPreviewBox');
+                if (box) box.hidden = true;
+                return;
+            }
+            activeBrosurLayoutPayload = { data, method };
+            renderUserBrosurLayoutDiagrams();
+        }
+
+        (function initUserBrosurLayoutModal() {
+            const modal = document.getElementById('modalUserBrosurLayoutPreview');
+            const openBtn = document.getElementById('btnUserBrosurLayoutPreview');
+            if (!modal || !openBtn) return;
+
+            function closeModal() {
+                modal.style.display = 'none';
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
+
+            openBtn.addEventListener('click', function() {
+                if (!activeBrosurLayoutPayload) return;
+                renderUserBrosurLayoutDiagrams();
+                modal.style.display = 'flex';
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            });
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) closeModal();
+            });
+            document.querySelectorAll('[data-close-user-brosur-preview]').forEach(function(btn) {
+                btn.addEventListener('click', closeModal);
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+            });
+
+            const themeObserver = new MutationObserver(function() {
+                if (activeBrosurLayoutPayload) {
+                    renderUserBrosurLayoutDiagrams();
+                }
+            });
+            themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        })();
 
         // Inisialisasi awal saat halaman dibuka
         updateQtyMeta();
