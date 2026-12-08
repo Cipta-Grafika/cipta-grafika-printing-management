@@ -149,18 +149,41 @@ document.addEventListener('DOMContentLoaded', function() {
             const sheetL = 47.5;
             const sheetW = 31.5;
 
-            const upNormal = fitA3AxisWithGap(sheetL, length, gapInfo.gapCm) * fitA3AxisWithGap(sheetW, width, gapInfo.gapCm);
-            const upRotated = fitA3AxisWithGap(sheetL, width, gapInfo.gapCm) * fitA3AxisWithGap(sheetW, length, gapInfo.gapCm);
+            const colsNormal = fitA3AxisWithGap(sheetL, length, gapInfo.gapCm);
+            const rowsNormal = fitA3AxisWithGap(sheetW, width, gapInfo.gapCm);
+            const colsRotated = fitA3AxisWithGap(sheetL, width, gapInfo.gapCm);
+            const rowsRotated = fitA3AxisWithGap(sheetW, length, gapInfo.gapCm);
+
+            const upNormal = colsNormal * rowsNormal;
+            const upRotated = colsRotated * rowsRotated;
             const rawUp = Math.max(upNormal, upRotated);
-            const orientation = upRotated > upNormal ? 'Rotated' : 'Normal';
+            const isRotated = upRotated > upNormal;
+            const orientation = isRotated ? 'Rotated' : 'Normal';
 
             if (rawUp > 0) {
                 const totalSheets = Math.ceil(qty / rawUp);
                 $('#a3ImpositionUp').text(`${rawUp} pcs (${orientation})`);
                 $('#a3ImpositionSheets').text(`${totalSheets.toLocaleString('id-ID')} Lembar`);
+                updateUserA3LayoutPreview({
+                    valid: true,
+                    length,
+                    width,
+                    qty,
+                    gapCm: gapInfo.gapCm,
+                    gapMm: gapInfo.gapMm,
+                    gapLabel: gapInfo.label,
+                    cols: isRotated ? colsRotated : colsNormal,
+                    rows: isRotated ? rowsRotated : rowsNormal,
+                    pieceL: isRotated ? width : length,
+                    pieceW: isRotated ? length : width,
+                    upPerSheet: rawUp,
+                    totalSheets,
+                    orientation
+                });
             } else {
                 $('#a3ImpositionUp').text('Ukuran melebihi lembar A3+');
                 $('#a3ImpositionSheets').text('—');
+                updateUserA3LayoutPreview({ valid: false });
             }
 
             const gapNoteEl = document.getElementById('a3ImpositionGapNote');
@@ -198,13 +221,16 @@ document.addEventListener('DOMContentLoaded', function() {
             if (mode === 'direct') {
                 $('#a3LayoutContainer').hide();
                 $('#a3DirectContainer').show();
+                $('#userA3LayoutPreviewBox, #userA3LayoutPreviewDivider').hide();
             } else if (mode === 'layout') {
                 $('#a3LayoutContainer').show();
                 $('#a3DirectContainer').hide();
+                $('#userA3LayoutPreviewBox, #userA3LayoutPreviewDivider').show();
                 updateLiveImposition();
             } else {
                 $('#a3LayoutContainer').hide();
                 $('#a3DirectContainer').hide();
+                $('#userA3LayoutPreviewBox, #userA3LayoutPreviewDivider').hide();
             }
             scheduleEstimation();
         });
@@ -604,6 +630,285 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         /* =====================================================================
+           PREVIEW LAYOUT A3+ (USER - DARK & LIGHT THEME)
+           ===================================================================== */
+        let userA3LayoutState = { valid: false };
+        let userA3PreviewPage = 0;
+        let userA3PreviewMode = 'slider';
+
+        function buildUserA3SheetPlacements(state, sheetIndex) {
+            if (!state || !state.valid || state.upPerSheet <= 0) return [];
+            const remaining = Math.max(0, state.qty - (sheetIndex * state.upPerSheet));
+            const count = Math.min(state.upPerSheet, remaining);
+            const placements = [];
+            let placed = 0;
+            for (let r = 0; r < state.rows && placed < count; r++) {
+                for (let c = 0; c < state.cols && placed < count; c++) {
+                    placements.push({
+                        x: c * (state.pieceL + state.gapCm),
+                        y: r * (state.pieceW + state.gapCm),
+                        length: state.pieceL,
+                        width: state.pieceW,
+                        number: (sheetIndex * state.upPerSheet) + placed + 1
+                    });
+                    placed++;
+                }
+            }
+            return placements;
+        }
+
+        function drawUserA3LayoutCanvas(canvas, placements, state) {
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const canvasWidth = canvas.width;
+            const canvasHeight = canvas.height;
+            const isDark = document.documentElement.classList.contains('dark');
+
+            const sheetLength = 48.5;
+            const sheetWidth = 32.5;
+            const printableLength = 47.5;
+            const printableWidth = 31.5;
+            const padding = Math.min(canvasWidth, canvasHeight) * 0.06;
+            const scale = Math.min(
+                (canvasWidth - padding * 2) / sheetLength,
+                (canvasHeight - padding * 2) / sheetWidth
+            );
+            const renderedSheetL = sheetLength * scale;
+            const renderedSheetW = sheetWidth * scale;
+            const sheetX = (canvasWidth - renderedSheetL) / 2;
+            const sheetY = (canvasHeight - renderedSheetW) / 2;
+            const printX = sheetX + ((sheetLength - printableLength) / 2) * scale;
+            const printY = sheetY + ((sheetWidth - printableWidth) / 2) * scale;
+
+            // Transparent canvas + theme-aware crisp borders
+            const sheetFill = isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(15, 23, 42, 0.02)';
+            const sheetStroke = isDark ? '#4b6ba8' : '#94a3b8';
+            const printStroke = isDark ? 'rgba(159, 176, 208, 0.45)' : 'rgba(100, 116, 139, 0.45)';
+            const itemFill = isDark ? 'rgba(194, 168, 87, 0.22)' : 'rgba(37, 99, 235, 0.12)';
+            const itemStroke = isDark ? '#c2a857' : '#2563eb';
+            const labelColor = isDark ? '#f8fafc' : '#1e3a8a';
+            const emptyTextColor = isDark ? '#9fb0d0' : '#64748b';
+
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+            ctx.fillStyle = sheetFill;
+            ctx.fillRect(sheetX, sheetY, renderedSheetL, renderedSheetW);
+            ctx.strokeStyle = sheetStroke;
+            ctx.lineWidth = Math.max(1.5, canvasWidth / 650);
+            ctx.strokeRect(sheetX, sheetY, renderedSheetL, renderedSheetW);
+
+            ctx.setLineDash([canvasWidth / 140, canvasWidth / 110]);
+            ctx.strokeStyle = printStroke;
+            ctx.lineWidth = Math.max(1, canvasWidth / 900);
+            ctx.strokeRect(printX, printY, printableLength * scale, printableWidth * scale);
+            ctx.setLineDash([]);
+
+            if (!Array.isArray(placements) || placements.length === 0) {
+                ctx.fillStyle = emptyTextColor;
+                ctx.font = `600 ${Math.max(18, canvasWidth / 36)}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(
+                    state && state.valid === false ? 'Ukuran melebihi area cetak A3+' : 'Menunggu spesifikasi ukuran',
+                    canvasWidth / 2,
+                    canvasHeight / 2
+                );
+                return;
+            }
+
+            for (const p of placements) {
+                const boxX = printX + p.x * scale;
+                const boxY = printY + p.y * scale;
+                const boxW = p.length * scale;
+                const boxH = p.width * scale;
+
+                ctx.fillStyle = itemFill;
+                ctx.fillRect(boxX, boxY, boxW, boxH);
+
+                ctx.strokeStyle = itemStroke;
+                ctx.lineWidth = Math.max(1.5, canvasWidth / 700);
+                ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+                if (boxW > canvasWidth * 0.04 && boxH > canvasHeight * 0.065) {
+                    ctx.fillStyle = labelColor;
+                    ctx.font = `700 ${Math.max(11, Math.min(22, canvasWidth / 48))}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(String(p.number), boxX + boxW / 2, boxY + boxH / 2);
+                }
+            }
+        }
+
+        function renderUserA3ModalContent() {
+            const state = userA3LayoutState;
+            if (!state || !state.valid) return;
+
+            const largeCanvas = document.getElementById('userA3LayoutPreviewLarge');
+            const pageLabel = document.getElementById('userA3LayoutPreviewPageLabel');
+            const prevBtn = document.getElementById('btnUserA3PreviewPrev');
+            const nextBtn = document.getElementById('btnUserA3PreviewNext');
+            const legendEl = document.getElementById('userA3LayoutPreviewLegend');
+            const verticalEl = document.getElementById('userA3LayoutPreviewVertical');
+
+            if (legendEl) {
+                const gapBadge = state.gapMm > 0
+                    ? `<span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-300 font-semibold">Gap +${state.gapMm} mm</span>`
+                    : '';
+                legendEl.innerHTML = `
+                    <span class="px-2.5 py-1 rounded-full bg-zinc-100 dark:bg-[#0f1d38] border border-zinc-200 dark:border-[#2e4c84] text-zinc-700 dark:text-[#9fb0d0] font-semibold">
+                        ${state.length} &times; ${state.width} cm (${state.orientation})
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-accent/15 text-accent font-semibold">
+                        ${state.upPerSheet} pcs / lembar &middot; ${state.totalSheets.toLocaleString('id-ID')} lembar
+                    </span>
+                    ${gapBadge}
+                `;
+            }
+
+            if (userA3PreviewMode === 'slider') {
+                userA3PreviewPage = Math.max(0, Math.min(state.totalSheets - 1, userA3PreviewPage));
+                const placements = buildUserA3SheetPlacements(state, userA3PreviewPage);
+                drawUserA3LayoutCanvas(largeCanvas, placements, state);
+                if (pageLabel) {
+                    pageLabel.textContent = `Lembar ${userA3PreviewPage + 1} dari ${state.totalSheets.toLocaleString('id-ID')} (${placements.length} pcs)`;
+                }
+                if (prevBtn) prevBtn.disabled = userA3PreviewPage <= 0;
+                if (nextBtn) nextBtn.disabled = userA3PreviewPage >= state.totalSheets - 1;
+            } else if (verticalEl) {
+                verticalEl.innerHTML = '';
+                const maxSheetsToRender = Math.min(state.totalSheets, 20);
+                for (let i = 0; i < maxSheetsToRender; i++) {
+                    const placements = buildUserA3SheetPlacements(state, i);
+                    const card = document.createElement('div');
+                    card.className = 'rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-3 space-y-2';
+                    const head = document.createElement('div');
+                    head.className = 'flex items-center justify-between text-xs font-semibold text-zinc-700 dark:text-[#9fb0d0]';
+                    head.innerHTML = `<span>Lembar ${i + 1}</span><span>${placements.length} pcs</span>`;
+                    const c = document.createElement('canvas');
+                    c.width = 1200;
+                    c.height = 800;
+                    c.className = 'w-full h-auto rounded-lg block';
+                    card.appendChild(head);
+                    card.appendChild(c);
+                    verticalEl.appendChild(card);
+                    drawUserA3LayoutCanvas(c, placements, state);
+                }
+                if (state.totalSheets > maxSheetsToRender) {
+                    const note = document.createElement('p');
+                    note.className = 'text-xs text-center text-zinc-500 dark:text-[#9fb0d0] py-2';
+                    note.textContent = `Menampilkan ${maxSheetsToRender} lembar pertama dari total ${state.totalSheets.toLocaleString('id-ID')} lembar.`;
+                    verticalEl.appendChild(note);
+                }
+            }
+        }
+
+        function setUserA3PreviewMode(mode) {
+            userA3PreviewMode = mode === 'vertical' ? 'vertical' : 'slider';
+            const sliderEl = document.getElementById('userA3LayoutPreviewSlider');
+            const verticalEl = document.getElementById('userA3LayoutPreviewVertical');
+            if (sliderEl) sliderEl.style.display = userA3PreviewMode === 'slider' ? 'block' : 'none';
+            if (verticalEl) verticalEl.style.display = userA3PreviewMode === 'vertical' ? 'block' : 'none';
+
+            document.querySelectorAll('[data-user-a3-preview-mode]').forEach(btn => {
+                const active = btn.getAttribute('data-user-a3-preview-mode') === userA3PreviewMode;
+                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                if (active) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-accent/15 text-accent border border-accent/40';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-zinc-600 dark:text-[#9fb0d0] border border-transparent hover:text-zinc-900 dark:hover:text-white';
+                }
+            });
+
+            renderUserA3ModalContent();
+        }
+
+        function updateUserA3LayoutPreview(state) {
+            userA3LayoutState = state || { valid: false };
+            const thumb = document.getElementById('userA3LayoutPreviewThumbnail');
+            const btn = document.getElementById('btnUserA3LayoutPreview');
+            const label = document.getElementById('userA3LayoutPreviewTriggerLabel');
+            const meta = document.getElementById('userA3LayoutPreviewMeta');
+            if (!thumb || !btn) return;
+
+            if (userA3LayoutState.valid) {
+                btn.disabled = false;
+                if (label) {
+                    label.textContent = `${userA3LayoutState.upPerSheet} pcs/lembar · ${userA3LayoutState.totalSheets.toLocaleString('id-ID')} lembar`;
+                }
+                if (meta) {
+                    meta.textContent = `${userA3LayoutState.length} × ${userA3LayoutState.width} cm`;
+                }
+                const firstPlacements = buildUserA3SheetPlacements(userA3LayoutState, 0);
+                drawUserA3LayoutCanvas(thumb, firstPlacements, userA3LayoutState);
+            } else {
+                btn.disabled = true;
+                if (label) label.textContent = 'Ukuran melebihi area cetak A3+';
+                if (meta) meta.textContent = '32.5 × 48.5 cm';
+                drawUserA3LayoutCanvas(thumb, [], userA3LayoutState);
+            }
+
+            const modal = document.getElementById('modalUserA3LayoutPreview');
+            if (modal && modal.style.display === 'flex') {
+                renderUserA3ModalContent();
+            }
+        }
+
+        (function initUserA3LayoutModal() {
+            const modal = document.getElementById('modalUserA3LayoutPreview');
+            const openBtn = document.getElementById('btnUserA3LayoutPreview');
+            if (!modal || !openBtn) return;
+
+            function closeModal() {
+                modal.style.display = 'none';
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
+
+            openBtn.addEventListener('click', function() {
+                if (!userA3LayoutState.valid) return;
+                userA3PreviewPage = 0;
+                modal.style.display = 'flex';
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                setUserA3PreviewMode(userA3PreviewMode);
+            });
+
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) closeModal();
+            });
+            document.querySelectorAll('[data-close-user-a3-preview]').forEach(btn => {
+                btn.addEventListener('click', closeModal);
+            });
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.style.display === 'flex') closeModal();
+            });
+
+            document.getElementById('btnUserA3PreviewPrev')?.addEventListener('click', function() {
+                if (userA3PreviewPage > 0) {
+                    userA3PreviewPage--;
+                    renderUserA3ModalContent();
+                }
+            });
+            document.getElementById('btnUserA3PreviewNext')?.addEventListener('click', function() {
+                if (userA3PreviewPage < (userA3LayoutState.totalSheets || 1) - 1) {
+                    userA3PreviewPage++;
+                    renderUserA3ModalContent();
+                }
+            });
+            document.querySelectorAll('[data-user-a3-preview-mode]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    setUserA3PreviewMode(this.getAttribute('data-user-a3-preview-mode'));
+                });
+            });
+
+            // Re-render canvas when Light/Dark theme toggles
+            const themeObserver = new MutationObserver(function() {
+                updateUserA3LayoutPreview(userA3LayoutState);
+            });
+            themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        })();
+
+        /* =====================================================================
            CONTINUE TO WHATSAPP
            ===================================================================== */
         $('#a3ContinueOrderButton').on('click', function() {
@@ -618,9 +923,13 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             if (modeSelect.val() === 'layout') {
                 $('#a3LayoutContainer').show();
+                $('#userA3LayoutPreviewBox, #userA3LayoutPreviewDivider').show();
                 updateLiveImposition();
             } else if (modeSelect.val() === 'direct') {
                 $('#a3DirectContainer').show();
+                $('#userA3LayoutPreviewBox, #userA3LayoutPreviewDivider').hide();
+            } else {
+                $('#userA3LayoutPreviewBox, #userA3LayoutPreviewDivider').hide();
             }
         }
         fetchA3Estimation();

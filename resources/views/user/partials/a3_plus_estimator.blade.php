@@ -404,6 +404,38 @@
             <!-- Divider -->
             <div class="border-t border-zinc-200 dark:border-zinc-700 my-5"></div>
 
+            @if (!$isDisplayMode)
+                <!-- Preview Layout A3+ Trigger (Hanya tampil pada mode Hitung Layout) -->
+                <div id="userA3LayoutPreviewBox" class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                            Preview Layout A3+
+                        </span>
+                        <span id="userA3LayoutPreviewMeta" class="text-[11px] font-semibold text-accent">
+                            32.5 &times; 48.5 cm
+                        </span>
+                    </div>
+                    <button type="button" id="btnUserA3LayoutPreview"
+                        class="group w-full rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-2.5 text-left transition hover:border-accent dark:hover:border-accent disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer">
+                        <canvas id="userA3LayoutPreviewThumbnail" width="900" height="600"
+                            class="w-full h-auto rounded-lg block" aria-hidden="true"></canvas>
+                        <div class="mt-2 flex items-center justify-between gap-2 text-xs">
+                            <span id="userA3LayoutPreviewTriggerLabel"
+                                class="text-zinc-600 dark:text-[#9fb0d0] truncate">
+                                Lengkapi ukuran untuk melihat preview
+                            </span>
+                            <span class="inline-flex items-center gap-1 font-semibold text-accent shrink-0">
+                                <i class="bi bi-arrows-angle-expand"></i>
+                                <span>Perbesar</span>
+                            </span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Divider -->
+                <div id="userA3LayoutPreviewDivider" class="border-t border-zinc-200 dark:border-zinc-700 my-4"></div>
+            @endif
+
             <!-- Total Estimasi -->
             <div>
                 <p class="text-xs text-zinc-400">
@@ -449,5 +481,91 @@
     <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-2">
         * Harga yang ditampilkan merupakan estimasi sementara dan dapat berubah sesuai konfigurasi produksi.
     </p>
+
+    @if (!$isDisplayMode)
+        <!-- MODAL: PREVIEW LAYOUT CETAK A3+ (USER) -->
+        <div id="modalUserA3LayoutPreview" aria-hidden="true" style="display: none;"
+            class="fixed inset-0 z-[999] bg-black/60 dark:bg-[#0b162c]/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+            <div role="dialog" aria-modal="true" aria-labelledby="userA3LayoutPreviewTitle"
+                class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-zinc-200 dark:border-[#2e4c84] bg-white dark:bg-[#16294d] text-zinc-900 dark:text-white shadow-2xl overflow-hidden">
+
+                <!-- Modal Header -->
+                <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-zinc-200 dark:border-[#2e4c84]">
+                    <div class="min-w-0">
+                        <span class="block text-[11px] font-bold tracking-wider uppercase text-accent">
+                            Visualisasi Imposisi A3+
+                        </span>
+                        <h3 id="userA3LayoutPreviewTitle" class="text-base sm:text-lg font-bold text-zinc-900 dark:text-white mt-0.5">
+                            Preview Layout Lembar A3+
+                        </h3>
+                        <p id="userA3LayoutPreviewSubtitle" class="text-xs text-zinc-500 dark:text-[#9fb0d0] mt-0.5">
+                            Ukuran kertas 32.5 &times; 48.5 cm (area cetak efektif 31.5 &times; 47.5 cm).
+                        </p>
+                    </div>
+                    <button type="button" data-close-user-a3-preview aria-label="Tutup Preview"
+                        class="p-2 rounded-lg border border-zinc-200 dark:border-[#2e4c84] bg-zinc-100 dark:bg-[#1d3563] text-zinc-700 dark:text-white hover:bg-red-500 hover:text-white hover:border-red-500 transition cursor-pointer shrink-0">
+                        <i class="bi bi-x-lg text-sm"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+                    <!-- Mode & Info Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="inline-flex rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-1 gap-1">
+                            <button type="button" data-user-a3-preview-mode="slider" aria-pressed="true"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                                Slider Per Lembar
+                            </button>
+                            <button type="button" data-user-a3-preview-mode="vertical" aria-pressed="false"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">
+                                Semua Lembar
+                            </button>
+                        </div>
+
+                        <div id="userA3LayoutPreviewLegend" class="flex flex-wrap items-center gap-2 text-xs"></div>
+                    </div>
+
+                    <!-- Slider View -->
+                    <div id="userA3LayoutPreviewSlider" class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" id="btnUserA3PreviewPrev"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2e4c84] bg-white dark:bg-[#1d3563] text-xs font-semibold text-zinc-700 dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:border-accent transition cursor-pointer">
+                                <i class="bi bi-chevron-left"></i>
+                                <span>Sebelumnya</span>
+                            </button>
+                            <span id="userA3LayoutPreviewPageLabel" class="text-xs font-semibold text-zinc-600 dark:text-[#9fb0d0]">
+                                Lembar 1 dari 1
+                            </span>
+                            <button type="button" id="btnUserA3PreviewNext"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-[#2e4c84] bg-white dark:bg-[#1d3563] text-xs font-semibold text-zinc-700 dark:text-white disabled:opacity-40 disabled:cursor-not-allowed hover:border-accent transition cursor-pointer">
+                                <span>Berikutnya</span>
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+
+                        <div class="rounded-xl border border-zinc-200 dark:border-[#2e4c84] bg-transparent p-3">
+                            <canvas id="userA3LayoutPreviewLarge" width="1200" height="800"
+                                class="w-full h-auto rounded-lg block" aria-label="Visualisasi layout lembar A3+"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Vertical View -->
+                    <div id="userA3LayoutPreviewVertical" style="display: none;" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex items-center justify-between gap-3 px-5 py-3 border-t border-zinc-200 dark:border-[#2e4c84] bg-zinc-50 dark:bg-[#0f1d38]/70">
+                    <p class="text-[11px] text-zinc-500 dark:text-[#9fb0d0]">
+                        Setiap kotak menunjukkan posisi potongan produk pada lembar A3+.
+                    </p>
+                    <button type="button" data-close-user-a3-preview
+                        class="px-4 py-2 rounded-xl border border-zinc-300 dark:border-[#2e4c84] bg-white dark:bg-[#1d3563] text-xs font-semibold text-zinc-700 dark:text-white hover:border-accent transition cursor-pointer">
+                        Tutup
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>
 
