@@ -1709,7 +1709,8 @@
         .lf-layout-preview-stage canvas {
             display: block;
             width: 100%;
-            height: 150px;
+            height: auto;
+            min-height: 150px;
         }
 
         .lf-layout-preview-controls {
@@ -9055,7 +9056,6 @@
                         printSideTabs.forEach(b => b.classList.remove('is-active'));
                         this.classList.add('is-active');
                         plState.side = this.getAttribute('data-side') || 'all';
-                        updateColumnVisibility();
                     });
                 });
 
@@ -9587,9 +9587,24 @@
 
                 function drawLfLayoutRow(canvas, row, resultData) {
                     if (!canvas || !row) return;
+                    const isStagePreview = Boolean(canvas.closest && canvas.closest('.lf-layout-preview-stage'));
                     const bounds = canvas.getBoundingClientRect();
                     const cssWidth = Math.max(160, bounds.width || canvas.width || 440);
-                    const cssHeight = Math.max(70, bounds.height || canvas.height || 120);
+                    const padding = 12;
+                    const plotTop = 22;
+                    const plotBottom = isStagePreview ? 16 : 8;
+                    const rollWidth = Number(resultData.material_width) || 1;
+                    const rowLength = Number(row.length) || 1;
+
+                    const availableWidth = cssWidth - (padding * 2);
+                    let cssHeight = Math.max(70, bounds.height || canvas.height || 120);
+                    if (isStagePreview) {
+                        const idealPlotHeight = availableWidth * (rollWidth / rowLength);
+                        const clampedPlotHeight = Math.max(110, Math.min(320, Math.round(idealPlotHeight)));
+                        cssHeight = clampedPlotHeight + plotTop + plotBottom;
+                        canvas.style.height = `${cssHeight}px`;
+                    }
+
                     const ratio = window.devicePixelRatio || 1;
                     canvas.width = Math.round(cssWidth * ratio);
                     canvas.height = Math.round(cssHeight * ratio);
@@ -9598,15 +9613,11 @@
                     context.scale(ratio, ratio);
                     context.clearRect(0, 0, cssWidth, cssHeight);
 
-                    const padding = 12;
-                    const plotTop = 22;
-                    const plotBottom = 8;
-                    const availableWidth = cssWidth - (padding * 2);
                     const availableHeight = cssHeight - plotTop - plotBottom;
-                    const rollWidth = Number(resultData.material_width) || 1;
-                    const rowLength = Number(row.length) || 1;
-                    const scaleX = availableWidth / rollWidth;
-                    const scaleY = availableHeight / rowLength;
+                    const scale = Math.min(availableWidth / rowLength, availableHeight / rollWidth);
+                    const plotWidth = rowLength * scale;
+                    const plotHeight = rollWidth * scale;
+                    const plotLeft = padding + ((availableWidth - plotWidth) / 2);
 
                     const css = getComputedStyle(document.documentElement);
                     const cardColor = css.getPropertyValue('--bg-card').trim() || '#ffffff';
@@ -9624,12 +9635,12 @@
                     context.fillStyle = mutedTextColor;
                     context.font = '700 8px sans-serif';
                     context.textAlign = 'left';
-                    context.fillText(`ROLL · ${formatNumber(rollWidth)} cm`, padding, 13);
+                    context.fillText(`BARIS · ${formatNumber(rowLength)} cm`, plotLeft, 13);
                     context.textAlign = 'right';
-                    context.fillText(`${formatNumber(rowLength)} cm · BARIS`, cssWidth - padding, 13);
+                    context.fillText(`ROLL · ${formatNumber(rollWidth)} cm`, plotLeft + plotWidth, 13);
 
                     context.fillStyle = mutedColor;
-                    context.fillRect(padding, plotTop, availableWidth, availableHeight);
+                    context.fillRect(plotLeft, plotTop, plotWidth, plotHeight);
 
                     function drawRoundedRect(x, y, width, height, radius) {
                         const r = Math.min(radius, width / 2, height / 2);
@@ -9650,10 +9661,11 @@
                         const itemInfo = (resultData.size_items || [])[layoutItem.index] || {};
                         const color = lfPreviewColors[layoutItem.index % lfPreviewColors.length];
                         for (let pieceIndex = 0; pieceIndex < Number(layoutItem.qty || 0); pieceIndex++) {
-                            const x = padding + (Number(layoutItem.x) + (pieceIndex * Number(layoutItem.width))) * scaleX;
-                            const y = plotTop;
-                            const w = Number(layoutItem.width) * scaleX;
-                            const h = Number(layoutItem.length) * scaleY;
+                            // Orientasi horizontal: sumbu X = panjang baris (roll feed), sumbu Y = lebar roll
+                            const x = plotLeft;
+                            const y = plotTop + (Number(layoutItem.x) + (pieceIndex * Number(layoutItem.width))) * scale;
+                            const w = Number(layoutItem.length) * scale;
+                            const h = Number(layoutItem.width) * scale;
 
                             drawRoundedRect(x + 1, y + 1, Math.max(0, w - 2), Math.max(0, h - 2), 5);
                             context.fillStyle = color;
@@ -9682,11 +9694,11 @@
 
                     context.strokeStyle = borderColor;
                     context.lineWidth = 1.2;
-                    context.strokeRect(padding, plotTop, availableWidth, availableHeight);
+                    context.strokeRect(plotLeft, plotTop, plotWidth, plotHeight);
                     context.fillStyle = textColor;
                     context.font = '700 8px sans-serif';
                     context.textAlign = 'left';
-                    context.fillText('SUSUNAN PRODUK', padding, cssHeight - 2);
+                    context.fillText('SUSUNAN PRODUK', plotLeft, cssHeight - 2);
                 }
 
                 function renderLfLayoutPreviewRow() {
