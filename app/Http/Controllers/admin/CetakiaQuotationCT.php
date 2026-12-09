@@ -532,7 +532,13 @@ class CetakiaQuotationCT extends Controller
         $categoryName = trim((string) ($itemInput['category'] ?? ''));
 
         $itemContextLower = strtolower($itemName . ' ' . $categoryName);
-        $isProductDriven  = str_contains($itemContextLower, 'kalender')
+        $isBrosurProduct  = ($estimationType === 'offset')
+            || str_contains($itemContextLower, 'brosur')
+            || str_contains($itemContextLower, 'brochure')
+            || str_contains($itemContextLower, 'flyer');
+
+        $isProductDriven  = $isBrosurProduct
+            || str_contains($itemContextLower, 'kalender')
             || str_contains($itemContextLower, 'calendar')
             || str_contains($itemContextLower, 'mug');
 
@@ -544,11 +550,23 @@ class CetakiaQuotationCT extends Controller
             return null;
         }
 
+        // Khusus produk Brosur: utamakan kandidat master Cetakia yang mengandung kata "brosur"/"brochure" terlebih dahulu
+        $candidatePool = $cetakiaProducts;
+        if ($isBrosurProduct) {
+            $brosurOnly = array_values(array_filter($cetakiaProducts, static function ($cp) {
+                $name = strtolower((string) ($cp['product_name'] ?? ''));
+                return str_contains($name, 'brosur') || str_contains($name, 'brochure');
+            }));
+            if (!empty($brosurOnly)) {
+                $candidatePool = $brosurOnly;
+            }
+        }
+
         $matLower = strtolower($primaryText);
         $matNorm  = preg_replace('/[^a-z0-9]/', '', $matLower);
 
         // Tier 1: Exact match (case-insensitive / alphanumeric normalized)
-        foreach ($cetakiaProducts as $cp) {
+        foreach ($candidatePool as $cp) {
             $cpId    = (string) ($cp['id'] ?? '');
             $cpName  = trim((string) ($cp['product_name'] ?? ''));
             $cpLower = strtolower($cpName);
@@ -559,9 +577,11 @@ class CetakiaQuotationCT extends Controller
         }
 
         // Tier 2: Multi-level token overlap scoring (semakin banyak kata cocok, semakin tinggi skornya)
-        $combinedSearch  = $isProductDriven
-            ? trim($primaryText . ' ' . $categoryName)
-            : trim($primaryText . ' ' . ($itemName !== $primaryText ? $itemName : ''));
+        $combinedSearch  = $isBrosurProduct
+            ? trim($primaryText . ' ' . $materialName . ' ' . $categoryName)
+            : ($isProductDriven
+                ? trim($primaryText . ' ' . $categoryName)
+                : trim($primaryText . ' ' . ($itemName !== $primaryText ? $itemName : '')));
         $candidateTokens = $this->tokenizeProductName($combinedSearch);
         if (empty($candidateTokens)) {
             return null;
@@ -579,7 +599,7 @@ class CetakiaQuotationCT extends Controller
         $bestMatch = null;
         $bestScore = 0.0;
 
-        foreach ($cetakiaProducts as $cp) {
+        foreach ($candidatePool as $cp) {
             $cpId   = (string) ($cp['id'] ?? '');
             $cpName = trim((string) ($cp['product_name'] ?? ''));
             if ($cpId === '' || $cpName === '') {
