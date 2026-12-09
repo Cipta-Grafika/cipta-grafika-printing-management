@@ -12815,22 +12815,24 @@
                         const sides = Number(isDigital ? d.specs?.print_sides : d.input?.print_sides) === 2 ? '2 Sisi' : '1 Sisi';
                         const subtotal = Number(d.totals?.total_selling_price) || 0;
                         const totalHpp = Number(d.totals?.total_hpp) || 0;
-                        const qtyVal = isDigital
-                            ? Math.max(1, parseInt(d.specs?.a3_sheets_needed, 10) || 1)
-                            : Math.max(0.5, parseFloat(d.input?.rims) || 1);
-                        const unitPrice = qtyVal > 0 ? Math.round((subtotal / qtyVal) * 100) / 100 : subtotal;
+                        const rawRims = parseFloat(d.input?.rims) || 0;
+                        const useLembarUnit = isDigital || rawRims < 1;
                         const pcsTotal = Number(isDigital ? d.specs?.pieces : d.specs?.total_pieces) || 0;
+                        const qtyVal = useLembarUnit
+                            ? Math.max(1, pcsTotal || Math.round(rawRims * 500) || parseInt(d.specs?.a3_sheets_needed, 10) || 1)
+                            : Math.max(1, rawRims);
+                        const unitPrice = qtyVal > 0 ? Math.round((subtotal / qtyVal) * 100) / 100 : subtotal;
                         return {
                             tabKey: 'offset',
                             categoryLabel: 'Brosur & Flayer',
                             itemName: `${prodName} - ${matName}`,
                             materialName: matName,
-                            specsSummary: `${isDigital ? 'Digital A3+' : 'Offset SM 52'} · ${sides} · ${pcsTotal.toLocaleString('id-ID')} pcs (${qtyVal} ${isDigital ? 'Lbr A3+' : 'Rim'})`,
+                            specsSummary: `${isDigital ? 'Digital A3+' : 'Offset SM 52'} · ${sides} · ${pcsTotal.toLocaleString('id-ID')} pcs (${qtyVal} ${useLembarUnit ? 'Lbr' : 'Rim'})`,
                             itemDesc: `${prodName}_${matName}_${sides}_${pcsTotal}pcs`,
                             qty: qtyVal,
-                            unitName: isDigital ? 'Lembar' : 'Rim',
-                            unitCode: isDigital ? 'lbr' : 'rim',
-                            unitId: isDigital ? UNIT_MAP.lbr : UNIT_MAP.rim,
+                            unitName: useLembarUnit ? 'Lembar' : 'Rim',
+                            unitCode: useLembarUnit ? 'lbr' : 'rim',
+                            unitId: useLembarUnit ? UNIT_MAP.lbr : UNIT_MAP.rim,
                             unitPrice,
                             subtotal,
                             totalHpp,

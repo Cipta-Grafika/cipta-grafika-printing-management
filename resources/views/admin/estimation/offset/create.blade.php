@@ -1394,7 +1394,12 @@
                 const rims = isDigital
                     ? digitalRimEquivalent
                     : (Number(data.input?.rims) || 0);
-                const quantity = isDigital ? (rims > 0 ? rims : 1) : (Number(data.input?.rims) || 0);
+                const useLembarUnit = isDigital || rims < 1;
+                const quantity = useLembarUnit
+                    ? Math.max(1, pieces || Math.round(rims * 500) || Number(data.specs?.a3_sheets_needed) || 1)
+                    : rims;
+                const unitName = useLembarUnit ? 'Lembar' : 'Rim';
+                const unitCode = useLembarUnit ? 'lbr' : 'rim';
                 const amount = getItemSubtotal(data);
                 const productName = data.product?.name || 'Brosur';
                 const productSize = isDigital
@@ -1419,8 +1424,9 @@
                     qtyText,
                     quantity,
                     amount,
-                    unitPrice: quantity > 0 ? amount / quantity : amount,
-                    unitName: 'Rim',
+                    unitPrice: quantity > 0 ? Math.round((amount / quantity) * 100) / 100 : amount,
+                    unitName,
+                    unitCode,
                     productName,
                     productSize,
                     materialName,
@@ -2814,10 +2820,10 @@
                     material_name: line.materialName,
                     description: line.description.replace(/[·,]/g, '_'),
                     qty: line.quantity,
-                    price: line.quantity > 0 ? line.amount / line.quantity : line.amount,
-                    unit_id: '019b8a5f-2942-7383-be6b-a7984193d8ab',
-                    unit_name: 'Rim',
-                    unit_code: 'rim',
+                    price: line.quantity > 0 ? Math.round((line.amount / line.quantity) * 100) / 100 : line.amount,
+                    unit_id: line.unitCode === 'rim' ? '019b8a5f-2942-7383-be6b-a7984193d8ab' : null,
+                    unit_name: line.unitName || 'Rim',
+                    unit_code: line.unitCode || 'rim',
                     amount: line.amount,
                     hpp_per_unit: line.quantity > 0 ? line.totalHpp / line.quantity : line.totalHpp,
                     total_hpp: line.totalHpp,
