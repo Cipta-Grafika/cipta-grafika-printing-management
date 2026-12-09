@@ -532,19 +532,41 @@ class CetakiaQuotationCT extends Controller
         $categoryName = trim((string) ($itemInput['category'] ?? ''));
 
         $itemContextLower = strtolower($itemName . ' ' . $categoryName);
+        $fullMerchText    = strtolower($itemName . ' ' . $materialName . ' ' . $categoryName);
+
+        // Pemetaan eksplisit produk Merchandise ke nama Master Produk Cetakia
+        $merchTargetName = null;
+        if (str_contains($itemContextLower, 'lanyard')) {
+            $merchTargetName = 'tali id card';
+        } elseif (str_contains($itemContextLower, 'papan nama') || str_contains($itemContextLower, 'name tag') || str_contains($itemContextLower, 'nametag')) {
+            $merchTargetName = 'miscelaneous item';
+        } elseif (str_contains($itemContextLower, 'plakat')) {
+            $merchTargetName = str_contains($fullMerchText, 'kayu') ? 'plakat kayu' : 'plakat akrilik';
+        } elseif (str_contains($itemContextLower, 'nota')) {
+            $merchTargetName = str_contains($fullMerchText, 'hvs') ? 'form hvs' : 'form ncr';
+        } elseif (str_contains($itemContextLower, 'kartu pvc') || str_contains($itemContextLower, 'id card') || str_contains($itemContextLower, 'kta')) {
+            $merchTargetName = 'id card standar';
+        } elseif (str_contains($itemContextLower, 'gantungan kunci') || str_contains($itemContextLower, 'ganci')) {
+            $merchTargetName = 'ganci';
+        } elseif (str_contains($itemContextLower, 'standee') || str_contains($itemContextLower, 'akrilik uv') || str_contains($itemContextLower, 'acrylic uv')) {
+            $merchTargetName = 'acrylic';
+        }
+
         $isBrosurProduct  = ($estimationType === 'offset')
             || str_contains($itemContextLower, 'brosur')
             || str_contains($itemContextLower, 'brochure')
             || str_contains($itemContextLower, 'flyer');
 
         $isProductDriven  = $isBrosurProduct
+            || ($merchTargetName !== null)
             || str_contains($itemContextLower, 'kalender')
             || str_contains($itemContextLower, 'calendar')
             || str_contains($itemContextLower, 'mug');
 
-        $primaryText = $isProductDriven
-            ? ($itemName !== '' ? $itemName : $materialName)
-            : ($materialName !== '' ? $materialName : $itemName);
+        $primaryText = $merchTargetName
+            ?? ($isProductDriven
+                ? ($itemName !== '' ? $itemName : $materialName)
+                : ($materialName !== '' ? $materialName : $itemName));
 
         if ($primaryText === '') {
             return null;
@@ -577,11 +599,13 @@ class CetakiaQuotationCT extends Controller
         }
 
         // Tier 2: Multi-level token overlap scoring (semakin banyak kata cocok, semakin tinggi skornya)
-        $combinedSearch  = $isBrosurProduct
-            ? trim($primaryText . ' ' . $materialName . ' ' . $categoryName)
-            : ($isProductDriven
-                ? trim($primaryText . ' ' . $categoryName)
-                : trim($primaryText . ' ' . ($itemName !== $primaryText ? $itemName : '')));
+        $combinedSearch  = $merchTargetName
+            ? $merchTargetName
+            : ($isBrosurProduct
+                ? trim($primaryText . ' ' . $materialName . ' ' . $categoryName)
+                : ($isProductDriven
+                    ? trim($primaryText . ' ' . $categoryName)
+                    : trim($primaryText . ' ' . ($itemName !== $primaryText ? $itemName : ''))));
         $candidateTokens = $this->tokenizeProductName($combinedSearch);
         if (empty($candidateTokens)) {
             return null;
@@ -651,8 +675,8 @@ class CetakiaQuotationCT extends Controller
         $normalized = strtolower(trim($text));
         // Normalisasi sinonim umum percetakan (ID <-> EN)
         $normalized = str_replace(
-            ['stiker', 'a3+', 'kalender', 'dinding', 'meja', 'sublimasi'],
-            ['sticker', 'a3', 'calendar', 'wall', 'desk', 'sublimation'],
+            ['stiker', 'a3+', 'kalender', 'dinding', 'meja', 'sublimasi', 'miscellaneous', 'akyu', 'acrilyc'],
+            ['sticker', 'a3', 'calendar', 'wall', 'desk', 'sublimation', 'miscelaneous', 'kayu', 'akrilik'],
             $normalized
         );
         // Pisahkan angka dan satuan (mis. 210gsm -> 210 gsm, 210gr -> 210 gr)
