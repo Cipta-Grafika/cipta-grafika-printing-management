@@ -57,6 +57,8 @@
         let selectedProductId = 0;
         let selectedProductName = '';
         let selectedSizeLabel = '';
+        let selectedCalWidth = 30;
+        let selectedCalHeight = 42;
         let selectedMaterialId = 2; // Default Art Paper 150 gsm
         let selectedMaterialName = 'Art Paper 150 gsm';
         let selectedLeafCount = 7;
@@ -92,6 +94,8 @@
                 selectedProductId = parseInt(firstMatched.getAttribute('data-product-id'));
                 selectedProductName = firstMatched.getAttribute('data-product-name');
                 selectedSizeLabel = firstMatched.getAttribute('data-size');
+                selectedCalWidth = parseFloat(firstMatched.getAttribute('data-width')) || 30;
+                selectedCalHeight = parseFloat(firstMatched.getAttribute('data-height')) || 42;
             }
         }
 
@@ -157,6 +161,9 @@
                 selectedProductId = parseInt(this.getAttribute('data-product-id'));
                 selectedProductName = this.getAttribute('data-product-name');
                 selectedSizeLabel = this.getAttribute('data-size');
+                selectedCalWidth = parseFloat(this.getAttribute('data-width')) || 30;
+                selectedCalHeight = parseFloat(this.getAttribute('data-height')) || 42;
+                updateUserCalendarLayoutPreview();
                 calculateCalendar();
             });
         });
@@ -605,6 +612,12 @@
             const sheet = sheets[userCalPreviewPage];
             const fin = resolveEffectiveCalFinishing();
             const isDesk = selectedCalendarType === 'meja';
+            const calW = Math.max(10, Number(selectedCalWidth) || 30);
+            const calH = Math.max(10, Number(selectedCalHeight) || 42);
+            const fitScale = Math.min(420 / calW, 460 / calH);
+            const mockupW = Math.round(calW * fitScale);
+            canvas.style.width = `min(100%, ${mockupW}px)`;
+            canvas.style.maxWidth = `${mockupW}px`;
 
             const pageLabel = document.getElementById('userCalPreviewPageLabel');
             const roleLabel = document.getElementById('userCalPreviewSheetRole');
@@ -623,11 +636,11 @@
             let innerBodyHtml = '';
             if (sheet.isCover) {
                 innerBodyHtml = `
-                    <div class="p-5 sm:p-7 flex flex-col items-center justify-center text-center min-h-[250px] sm:min-h-[290px] space-y-4">
+                    <div class="p-4 sm:p-6 flex-1 flex flex-col items-center justify-center text-center space-y-4">
                         <span class="px-3 py-1 rounded-full border border-accent/40 bg-accent/15 text-accent text-[10px] font-bold tracking-wider uppercase">
                             Lembar 1 · Cover Depan
                         </span>
-                        <div class="w-24 h-24 rounded-2xl border-2 border-dashed border-zinc-300 dark:border-[#4b6ba8] flex flex-col items-center justify-center text-zinc-400 dark:text-[#9fb0d0]">
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-dashed border-zinc-300 dark:border-[#4b6ba8] flex flex-col items-center justify-center text-zinc-400 dark:text-[#9fb0d0]">
                             <i class="bi bi-image text-2xl mb-1"></i>
                             <span class="text-[10px] font-semibold">Logo / Visual</span>
                         </div>
@@ -654,8 +667,8 @@
                 const monthsHtml = sheet.months.map(m => buildMiniMonthCardHtml(m, isCompact)).join('');
 
                 innerBodyHtml = `
-                    <div class="p-3 sm:p-4 space-y-3">
-                        <div class="rounded-xl border border-dashed border-zinc-300 dark:border-[#4b6ba8] bg-zinc-50/50 dark:bg-white/[0.02] px-3 py-4 text-center">
+                    <div class="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                        <div class="flex-1 min-h-[72px] rounded-xl border border-dashed border-zinc-300 dark:border-[#4b6ba8] bg-zinc-50/50 dark:bg-white/[0.02] px-3 py-3 flex flex-col items-center justify-center text-center">
                             <div class="text-[11px] font-bold text-zinc-700 dark:text-white flex items-center justify-center gap-1.5">
                                 <i class="bi bi-card-image text-accent"></i>
                                 <span>Area Gambar / Branding Perusahaan</span>
@@ -664,7 +677,7 @@
                                 Desain foto custom, logo &amp; kontak perusahaan Anda
                             </p>
                         </div>
-                        <div class="grid ${gridClass} gap-2">
+                        <div class="grid ${gridClass} gap-1.5 sm:gap-2 shrink-0">
                             ${monthsHtml}
                         </div>
                     </div>
@@ -688,7 +701,8 @@
             canvas.innerHTML = `
                 <div class="w-full">
                     ${renderTopBindingHtml(fin.key)}
-                    <div class="rounded-xl border-2 border-zinc-300 dark:border-[#4b6ba8] bg-white/60 dark:bg-[#0f1d38]/60 overflow-hidden shadow-sm">
+                    <div class="rounded-xl border-2 border-zinc-300 dark:border-[#4b6ba8] bg-white/60 dark:bg-[#0f1d38]/60 overflow-hidden shadow-sm flex flex-col"
+                         style="aspect-ratio: ${calW} / ${calH};">
                         ${innerBodyHtml}
                     </div>
                     ${deskStandHtml}
@@ -744,6 +758,11 @@
 
             if (miniThumb) {
                 const isDesk = selectedCalendarType === 'meja';
+                const w = Math.max(10, Number(selectedCalWidth) || 30);
+                const h = Math.max(10, Number(selectedCalHeight) || 42);
+                const thumbScale = Math.min(64 / w, 64 / h);
+                miniThumb.style.width = `${Math.round(w * thumbScale)}px`;
+                miniThumb.style.height = `${Math.round(h * thumbScale)}px`;
                 miniThumb.innerHTML = `
                     <div class="h-2 border-b border-zinc-300 dark:border-[#4b6ba8] bg-accent/25 flex items-center justify-center gap-0.5">
                         <span class="w-1 h-1 rounded-full bg-accent"></span>
