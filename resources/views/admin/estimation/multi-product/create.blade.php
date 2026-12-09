@@ -12851,10 +12851,14 @@
                             ? `${d.support_detail?.name || 'Board Stand'} + Spiral`
                             : (d.finishing_detail?.name || 'Klem Seng');
                         const itemTitle = `${isMeja ? 'Kalender Meja' : 'Kalender Dinding'} ${d.size_label || ''}`.trim();
+                        const cetakiaItemTitle = isMeja 
+                            ? 'Desk Calendar'
+                            : (Number(d.leaf_count) === 1 ? 'Poster Calendar' : 'Wall Calendar');
                         return {
                             tabKey: 'calendar',
                             categoryLabel: 'Kalender',
                             itemName: itemTitle,
+                            cetakiaItemName: cetakiaItemTitle,
                             materialName: d.material_name || '-',
                             specsSummary: `${d.material_name || '-'} · ${d.leaf_count || 1} Lembar · ${finName} · ${qtyVal.toLocaleString('id-ID')} pcs (${isDigital ? 'Digital A3+' : 'Offset'})`,
                             itemDesc: `${itemTitle}_${d.material_name || '-'}_${d.leaf_count || 1}Lbr_${finName}_${qtyVal}pcs`,
@@ -13397,7 +13401,7 @@
                         const itemProfit = (Number(it.subtotal) || 0) - (Number(it.totalHpp) || 0);
                         return {
                             type: 'product',
-                            item: it.itemName,
+                            item: it.cetakiaItemName || it.itemName,
                             category: it.categoryLabel,
                             material_name: it.materialName,
                             description: it.itemDesc,

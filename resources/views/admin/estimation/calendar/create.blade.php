@@ -2815,6 +2815,9 @@
                 : `${Number(rec?.plano_needed || 0).toLocaleString('id-ID')} Lbr Plano`;
 
             const itemName = `${calTypeLabel} ${r.size_label || ''}`.trim();
+            const cetakiaItemName = isMeja
+                ? 'Desk Calendar'
+                : (Number(r.leaf_count) === 1 ? 'Poster Calendar' : 'Wall Calendar');
             const itemDesc = isMeja
                 ? [
                     (r.material_name || '-'),
@@ -2836,6 +2839,7 @@
                 queueId: ++queueSeq,
                 calendarType: r.calendar_type || 'dinding',
                 calTypeLabel,
+                cetakiaItemName,
                 sizeLabel: r.size_label || '-',
                 orientation: r.orientation || '-',
                 materialName: r.material_name || '-',
@@ -2910,7 +2914,7 @@
         function toCetakiaCalendarItemObject(qItem) {
             return {
                 type: 'product',
-                item: qItem.itemName,
+                item: qItem.cetakiaItemName || qItem.itemName,
                 category: 'Cetak Kalender',
                 material_name: qItem.materialName,
                 description: qItem.itemDesc,
