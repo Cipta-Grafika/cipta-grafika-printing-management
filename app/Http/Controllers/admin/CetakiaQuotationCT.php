@@ -140,33 +140,18 @@ class CetakiaQuotationCT extends Controller
                 $prodId = null;
             }
 
-            // Jika belum ada product_id spesifik, cocokkan dengan nama material atau nama item (normalisasi spasi/simbol)
+            // Jika belum ada product_id spesifik, cocokkan dengan master produk Cetakia secara bertingkat
+            // (case-insensitive + skor kecocokan kata terbanyak)
+            $matchedProductName = null;
             if (empty($prodId)) {
-                $searchCandidate = trim((string) ($it['material_name'] ?? $it['item'] ?? ''));
-                if ($searchCandidate !== '' && !empty($cetakiaProducts)) {
-                    $matLower = strtolower($searchCandidate);
-                    $matNorm  = preg_replace('/[^a-z0-9]/', '', $matLower);
-
-                    foreach ($cetakiaProducts as $cp) {
-                        $cpLower = strtolower(trim((string) ($cp['product_name'] ?? '')));
-                        $cpNorm  = preg_replace('/[^a-z0-9]/', '', $cpLower);
-                        if ($cpNorm !== '' && ($cpLower === $matLower || $cpNorm === $matNorm || $cpNorm === 'a3' . $matNorm)) {
-                            $prodId = $cp['id'];
-                            break;
-                        }
-                    }
-
-                    if (empty($prodId) && $matNorm !== '') {
-                        foreach ($cetakiaProducts as $cp) {
-                            $cpLower = strtolower(trim((string) ($cp['product_name'] ?? '')));
-                            $cpNorm  = preg_replace('/[^a-z0-9]/', '', $cpLower);
-                            if ($cpNorm !== '' && (str_contains($matNorm, $cpNorm) || str_contains($cpNorm, $matNorm))) {
-                                $prodId = $cp['id'];
-                                break;
-                            }
-                        }
-                    }
+                $estimationType = (string) $request->input('estimation_type', '');
+                $matchedProduct = $this->resolveBestCetakiaProduct($it, $cetakiaProducts, $estimationType);
+                if ($matchedProduct !== null) {
+                    $prodId             = $matchedProduct['id'];
+                    $matchedProductName = $matchedProduct['product_name'];
                 }
+            } elseif (isset($productIdsById[$prodId]['product_name'])) {
+                $matchedProductName = (string) $productIdsById[$prodId]['product_name'];
             }
 
             if (empty($prodId)) {
@@ -258,10 +243,21 @@ class CetakiaQuotationCT extends Controller
             $cleanDesc = preg_replace('/_+/', '_', $cleanDesc);
             $cleanDesc = trim($cleanDesc, " _\t\n\r\0\x0B");
 
+            $resolvedItemName = (!empty($matchedProductName))
+                ? $matchedProductName
+                : $it['item'];
+
+            if (!empty($matchedProductName) && strcasecmp(trim((string) $it['item']), trim($matchedProductName)) !== 0) {
+                $rawItemPrefix = trim((string) $it['item']);
+                if ($rawItemPrefix !== '' && !str_contains(strtolower($cleanDesc), strtolower($rawItemPrefix))) {
+                    $cleanDesc = $cleanDesc !== '' ? ($rawItemPrefix . '_' . $cleanDesc) : $rawItemPrefix;
+                }
+            }
+
             $items[] = [
                 'type'        => $it['type'] ?? 'product',
                 'product_id'  => $prodId,
-                'item'        => $it['item'],
+                'item'        => $resolvedItemName,
                 'description' => $cleanDesc,
                 'qty'         => (float) $it['qty'],
                 'price'       => (float) $it['price'],
@@ -517,5 +513,139 @@ class CetakiaQuotationCT extends Controller
         $data = $this->cetakiaService->getCustomersPaginated($page, $limit, $keyword);
 
         return response()->json($data);
+    }
+
+    /**
+     * Mencocokkan item/material estimasi ke master produk Cetakia secara bertingkat:
+     * - Tier 1: Exact match (case-insensitive & normalisasi simbol)
+     * - Tier 2: Token/kata terbanyak yang cocok (mis. 7 kata > 5 kata > 3 kata > 2 kata),
+     *           dengan prioritas kecocokan angka/gramatur dan konteks A3+.
+     */
+    private function resolveBestCetakiaProduct(array $itemInput, array $cetakiaProducts, string $estimationType = ''): ?array
+    {
+        if (empty($cetakiaProducts)) {
+            return null;
+        }
+
+        $materialName = trim((string) ($itemInput['material_name'] ?? ''));
+        $itemName     = trim((string) ($itemInput['item'] ?? ''));
+        $categoryName = trim((string) ($itemInput['category'] ?? ''));
+
+        $itemContextLower = strtolower($itemName . ' ' . $categoryName);
+        $isProductDriven  = str_contains($itemContextLower, 'kalender')
+            || str_contains($itemContextLower, 'calendar')
+            || str_contains($itemContextLower, 'mug');
+
+        $primaryText = $isProductDriven
+            ? ($itemName !== '' ? $itemName : $materialName)
+            : ($materialName !== '' ? $materialName : $itemName);
+
+        if ($primaryText === '') {
+            return null;
+        }
+
+        $matLower = strtolower($primaryText);
+        $matNorm  = preg_replace('/[^a-z0-9]/', '', $matLower);
+
+        // Tier 1: Exact match (case-insensitive / alphanumeric normalized)
+        foreach ($cetakiaProducts as $cp) {
+            $cpId    = (string) ($cp['id'] ?? '');
+            $cpName  = trim((string) ($cp['product_name'] ?? ''));
+            $cpLower = strtolower($cpName);
+            $cpNorm  = preg_replace('/[^a-z0-9]/', '', $cpLower);
+            if ($cpId !== '' && $cpNorm !== '' && ($cpLower === $matLower || $cpNorm === $matNorm || $cpNorm === 'a3' . $matNorm)) {
+                return ['id' => $cpId, 'product_name' => $cpName];
+            }
+        }
+
+        // Tier 2: Multi-level token overlap scoring (semakin banyak kata cocok, semakin tinggi skornya)
+        $combinedSearch  = $isProductDriven
+            ? trim($primaryText . ' ' . $categoryName)
+            : trim($primaryText . ' ' . ($itemName !== $primaryText ? $itemName : ''));
+        $candidateTokens = $this->tokenizeProductName($combinedSearch);
+        if (empty($candidateTokens)) {
+            return null;
+        }
+
+        if (in_array('mug', $candidateTokens, true) && !in_array('sublimation', $candidateTokens, true)) {
+            $candidateTokens[] = 'sublimation';
+        }
+
+        $isA3Context = ($estimationType === 'a3_plus')
+            || str_contains(strtolower($categoryName . ' ' . $combinedSearch), 'a3');
+
+        $candNumbers = array_values(array_filter($candidateTokens, static fn ($t) => ctype_digit($t)));
+
+        $bestMatch = null;
+        $bestScore = 0.0;
+
+        foreach ($cetakiaProducts as $cp) {
+            $cpId   = (string) ($cp['id'] ?? '');
+            $cpName = trim((string) ($cp['product_name'] ?? ''));
+            if ($cpId === '' || $cpName === '') {
+                continue;
+            }
+
+            $cpTokens = $this->tokenizeProductName($cpName);
+            if (empty($cpTokens)) {
+                continue;
+            }
+
+            $matchedTokens = array_values(array_intersect($candidateTokens, $cpTokens));
+            $matchCount    = count($matchedTokens);
+            if ($matchCount === 0) {
+                continue;
+            }
+
+            $cpNumbers      = array_values(array_filter($cpTokens, static fn ($t) => ctype_digit($t)));
+            $numMatchCount  = count(array_intersect($candNumbers, $cpNumbers));
+            $hasNumConflict = !empty($candNumbers) && !empty($cpNumbers) && $numMatchCount === 0;
+
+            // Skor utama = jumlah kata/token yang match
+            $score = ($matchCount * 100.0)
+                + ($numMatchCount * 40.0)
+                - ($hasNumConflict ? 80.0 : 0.0)
+                + ($isA3Context && in_array('a3', $cpTokens, true) ? 15.0 : 0.0)
+                + (($matchCount / max(1, count($cpTokens))) * 25.0);
+
+            // Bonus substring jika salah satu mengandung yang lain setelah normalisasi
+            $cpNorm = preg_replace('/[^a-z0-9]/', '', strtolower($cpName));
+            if ($matNorm !== '' && $cpNorm !== '' && (str_contains($matNorm, $cpNorm) || str_contains($cpNorm, $matNorm))) {
+                $score += 20.0;
+            }
+
+            if ($score > $bestScore) {
+                $bestScore = $score;
+                $bestMatch = ['id' => $cpId, 'product_name' => $cpName];
+            }
+        }
+
+        return $bestMatch;
+    }
+
+    /**
+     * Normalisasi dan tokenisasi nama produk cetak (case-insensitive, pisahkan angka & satuan).
+     */
+    private function tokenizeProductName(string $text): array
+    {
+        $normalized = strtolower(trim($text));
+        // Normalisasi sinonim umum percetakan (ID <-> EN)
+        $normalized = str_replace(
+            ['stiker', 'a3+', 'kalender', 'dinding', 'meja', 'sublimasi'],
+            ['sticker', 'a3', 'calendar', 'wall', 'desk', 'sublimation'],
+            $normalized
+        );
+        // Pisahkan angka dan satuan (mis. 210gsm -> 210 gsm, 210gr -> 210 gr)
+        $normalized = preg_replace('/(\d+)([a-z]+)/', '$1 $2', $normalized);
+        $normalized = preg_replace('/([a-z]+)(\d+)/', '$1 $2', $normalized);
+        // Samakan satuan gramatur gr/gram -> gsm
+        $normalized = preg_replace('/\b(gr|gram)\b/', 'gsm', $normalized);
+
+        $parts = preg_split('/[^a-z0-9]+/', $normalized, -1, PREG_SPLIT_NO_EMPTY);
+        if (!is_array($parts)) {
+            return [];
+        }
+
+        return array_values(array_unique($parts));
     }
 }
