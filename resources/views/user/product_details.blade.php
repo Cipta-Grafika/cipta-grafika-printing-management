@@ -1543,50 +1543,70 @@
                                     </select>
                                 </div>
 
-                                <div id="lengthField">
-                                    <label for="length"
-                                        class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
-                                        Panjang
-                                        <span class="text-red-500">*</span>
-                                    </label>
+                                <div id="lfUserSizeRowsContainer" class="sm:col-span-2 space-y-3">
+                                    <div class="lf-user-size-row rounded-xl border border-zinc-200 dark:border-[#2e4c84]/80 bg-zinc-50/70 dark:bg-white/[0.04] p-3.5 space-y-3">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="lf-user-size-badge text-[11px] font-bold uppercase tracking-wider text-accent">Ukuran #1</span>
+                                        </div>
+                                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                            <div id="lengthField">
+                                                <label for="length"
+                                                    class="block text-xs font-medium text-zinc-500 dark:text-[#9fb0d0] mb-1.5">
+                                                    Panjang
+                                                    <span class="text-red-500">*</span>
+                                                </label>
 
-                                    <div class="relative">
-                                        <input type="number" id="length" name="length" min="0.01"
-                                            step="any" required placeholder="Contoh: 100"
-                                            class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-white text-sm rounded-xl px-4 py-3 pr-12 focus:border-accent focus:ring-1 focus:ring-accent transition-colors">
-                                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-zinc-500">
-                                            cm
-                                        </span>
+                                                <div class="relative">
+                                                    <input type="number" id="length" name="length" min="0.01"
+                                                        step="any" required placeholder="Contoh: 100"
+                                                        class="lf-user-size-length w-full bg-white dark:bg-[#0f1d38] border border-zinc-300 dark:border-[#2e4c84] text-zinc-900 dark:text-white text-sm rounded-xl px-4 py-3 pr-12 focus:border-accent focus:ring-1 focus:ring-accent transition-colors">
+                                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-zinc-500 dark:text-[#9fb0d0]">
+                                                        cm
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div id="widthField">
+                                                <label for="width"
+                                                    class="block text-xs font-medium text-zinc-500 dark:text-[#9fb0d0] mb-1.5">
+                                                    Lebar
+                                                    <span class="text-red-500">*</span>
+                                                </label>
+
+                                                <div class="relative">
+                                                    <input type="number" id="width" name="width" min="0.01"
+                                                        step="any" required placeholder="Contoh: 50"
+                                                        class="lf-user-size-width w-full bg-white dark:bg-[#0f1d38] border border-zinc-300 dark:border-[#2e4c84] text-zinc-900 dark:text-white text-sm rounded-xl px-4 py-3 pr-12 focus:border-accent focus:ring-1 focus:ring-accent transition-colors">
+                                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-zinc-500 dark:text-[#9fb0d0]">
+                                                        cm
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div id="qtyField">
+                                                <label for="qty"
+                                                    class="block text-xs font-medium text-zinc-500 dark:text-[#9fb0d0] mb-1.5">
+                                                    Quantity
+                                                    <span class="text-red-500">*</span>
+                                                </label>
+
+                                                <input type="number" id="qty" name="qty" min="1" step="1"
+                                                    value="1" required
+                                                    class="lf-user-size-qty w-full bg-white dark:bg-[#0f1d38] border border-zinc-300 dark:border-[#2e4c84] text-zinc-900 dark:text-white text-sm rounded-xl px-4 py-3 focus:border-accent focus:ring-1 focus:ring-accent transition-colors">
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div id="widthField">
-                                    <label for="width"
-                                        class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
-                                        Lebar
-                                        <span class="text-red-500">*</span>
-                                    </label>
-
-                                    <div class="relative">
-                                        <input type="number" id="width" name="width" min="0.01"
-                                            step="any" required placeholder="Contoh: 50"
-                                            class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-white text-sm rounded-xl px-4 py-3 pr-12 focus:border-accent focus:ring-1 focus:ring-accent transition-colors">
-                                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-zinc-500">
-                                            cm
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label for="qty"
-                                        class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
-                                        Quantity
-                                        <span class="text-red-500">*</span>
-                                    </label>
-
-                                    <input type="number" id="qty" name="qty" min="1" step="1"
-                                        value="1" required
-                                        class="w-full bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-white text-sm rounded-xl px-4 py-3 focus:border-accent focus:ring-1 focus:ring-accent transition-colors">
+                                <div id="lfUserAddSizeRowWrap" class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+                                    <button type="button" id="btnAddLfUserSizeRow"
+                                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-accent bg-accent/10 hover:bg-accent/20 border border-dashed border-accent/45 transition cursor-pointer">
+                                        <i class="bi bi-plus-circle"></i>
+                                        <span>Tambah Ukuran Lain (Bahan Sama)</span>
+                                    </button>
+                                    <span class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                                        Gabungkan beberapa ukuran dalam 1 roll material agar lebih efisien.
+                                    </span>
                                 </div>
 
                                 <div id="materialSizeField">
@@ -1814,6 +1834,60 @@
                                         <span id="estimateRoundingAmount" class="text-sm text-zinc-700 dark:text-zinc-200">
                                             Rp 0
                                         </span>
+                                    </div>
+
+                                    <!-- Sub-total Item Aktif & Tombol Tambah ke Daftar Item Pesanan (Multi-Item) -->
+                                    <div class="pt-3 border-t border-dashed border-zinc-200 dark:border-zinc-700 space-y-2.5">
+                                        <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+                                            <span class="text-zinc-500 dark:text-zinc-400">Subtotal Item Ini:</span>
+                                            <strong id="lfActiveItemSubtotal" class="text-sm text-zinc-900 dark:text-white font-bold whitespace-nowrap">Rp 0</strong>
+                                        </div>
+
+                                        <button type="button" id="btnAddUserLfItemToQueue"
+                                            class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold text-accent bg-accent/10 hover:bg-accent/20 border border-dashed border-accent/50 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                            <i class="bi bi-plus-circle-fill"></i>
+                                            <span>Tambah ke Daftar Item Pesanan</span>
+                                        </button>
+                                        <p class="text-[11px] text-zinc-500 dark:text-zinc-400 text-center leading-relaxed">
+                                            Ingin pesan beberapa material atau spesifikasi berbeda dalam kategori ini? Klik tombol di atas untuk menggabungkan.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <!-- DAFTAR ITEM PESANAN GABUNGAN (MULTI-ITEM LARGE FORMAT) -->
+                                <div id="lfUserQueuePanel" class="mt-4 rounded-xl border border-zinc-200 dark:border-white/10 bg-white/80 dark:bg-white/[0.03] p-3.5 space-y-3" hidden>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-dashed border-zinc-200 dark:border-white/10">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-900 dark:text-white">
+                                                <i class="bi bi-bag-check-fill text-accent"></i>
+                                                <span>Daftar Item Pesanan</span>
+                                            </span>
+                                            <span id="lfUserQueueCountBadge"
+                                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent whitespace-nowrap">
+                                                0 Item
+                                            </span>
+                                        </div>
+                                        <button type="button" id="btnClearUserLfQueue"
+                                            class="text-[11px] font-semibold text-red-500 hover:underline cursor-pointer">
+                                            Kosongkan
+                                        </button>
+                                    </div>
+
+                                    <div id="lfUserQueueList" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+
+                                    <div id="lfUserQueueSummaryRows" class="pt-2.5 border-t border-zinc-200 dark:border-zinc-700 space-y-1.5 text-xs">
+                                        <div class="flex justify-between gap-2">
+                                            <span class="text-zinc-500 dark:text-zinc-400">Subtotal Gabungan</span>
+                                            <strong id="lfUserQueueSubtotal" class="text-zinc-900 dark:text-white">Rp 0</strong>
+                                        </div>
+                                        <div id="lfUserQueueDiscountRow" class="flex justify-between gap-2 text-emerald-600 dark:text-emerald-400" hidden>
+                                            <span id="lfUserQueueDiscountLabel">Diskon Promo</span>
+                                            <strong id="lfUserQueueDiscountAmount">-Rp 0</strong>
+                                        </div>
+                                        <div id="lfUserQueueRoundingRow" class="flex justify-between gap-2 text-zinc-500 dark:text-zinc-400" hidden>
+                                            <span>Pembulatan ke atas (Rp 1.000)</span>
+                                            <strong id="lfUserQueueRoundingAmount">+Rp 0</strong>
+                                        </div>
                                     </div>
                                 </div>
 
@@ -2615,9 +2689,27 @@
                PREVIEW LAYOUT ROLL LARGE FORMAT (USER - DARK & LIGHT)
                ========================================================= */
             let activeUserLfLayoutData = null;
+            let modalUserLfLayoutData = null;
             let activeUserLfLayoutRow = 0;
             let userLfPreviewMode = 'slider';
             const userLfPreviewColors = ['#2563eb', '#f97316', '#10b981', '#a855f7', '#e11d48', '#0891b2'];
+            const userLfPreviewColorsDark = ['#c2a857', '#60a5fa', '#34d399', '#f472b6', '#a78bfa', '#22d3ee'];
+            const userLfPreviewFillsDark = [
+                'rgba(194, 168, 87, 0.22)',
+                'rgba(96, 165, 250, 0.22)',
+                'rgba(52, 211, 153, 0.22)',
+                'rgba(244, 114, 182, 0.22)',
+                'rgba(167, 139, 250, 0.22)',
+                'rgba(34, 211, 238, 0.22)'
+            ];
+            const userLfPreviewFillsLight = [
+                'rgba(37, 99, 235, 0.14)',
+                'rgba(249, 115, 22, 0.14)',
+                'rgba(16, 185, 129, 0.14)',
+                'rgba(168, 85, 247, 0.14)',
+                'rgba(225, 29, 72, 0.14)',
+                'rgba(8, 145, 178, 0.14)'
+            ];
 
             function formatLfDim(val) {
                 const n = Number(val) || 0;
@@ -2693,8 +2785,13 @@
 
                 (row.items || []).forEach(function(layoutItem) {
                     const itemInfo = (resultData.size_items || [])[layoutItem.index] || {};
-                    const strokeColor = isDark ? '#c2a857' : userLfPreviewColors[layoutItem.index % userLfPreviewColors.length];
-                    const fillColor = isDark ? 'rgba(194, 168, 87, 0.22)' : 'rgba(37, 99, 235, 0.14)';
+                    const colorIdx = Number(layoutItem.index || 0);
+                    const strokeColor = isDark
+                        ? userLfPreviewColorsDark[colorIdx % userLfPreviewColorsDark.length]
+                        : userLfPreviewColors[colorIdx % userLfPreviewColors.length];
+                    const fillColor = isDark
+                        ? userLfPreviewFillsDark[colorIdx % userLfPreviewFillsDark.length]
+                        : userLfPreviewFillsLight[colorIdx % userLfPreviewFillsLight.length];
                     const pillBg = isDark ? 'rgba(11, 22, 44, 0.78)' : 'rgba(15, 23, 42, 0.78)';
 
                     for (let pieceIndex = 0; pieceIndex < Number(layoutItem.qty || 0); pieceIndex++) {
@@ -2743,13 +2840,14 @@
             }
 
             function renderUserLfLayoutPreviewRow() {
-                if (!activeUserLfLayoutData) return;
-                const rows = activeUserLfLayoutData.layout_preview || [];
+                const targetData = modalUserLfLayoutData || activeUserLfLayoutData;
+                if (!targetData) return;
+                const rows = targetData.layout_preview || [];
                 const row = rows[activeUserLfLayoutRow];
                 if (!row) return;
 
                 const largeCanvas = document.getElementById('userLfLayoutPreviewLarge');
-                drawUserLfLayoutRow(largeCanvas, row, activeUserLfLayoutData);
+                drawUserLfLayoutRow(largeCanvas, row, targetData);
 
                 const rowLabel = document.getElementById('userLfLayoutPreviewRowLabel');
                 const prevBtn = document.getElementById('btnUserLfPreviewPrev');
@@ -2761,10 +2859,11 @@
 
             function renderUserLfLayoutPreviewVertical() {
                 const container = document.getElementById('userLfLayoutPreviewVertical');
-                if (!activeUserLfLayoutData || !container) return;
+                const targetData = modalUserLfLayoutData || activeUserLfLayoutData;
+                if (!targetData || !container) return;
 
                 container.innerHTML = '';
-                const rows = activeUserLfLayoutData.layout_preview || [];
+                const rows = targetData.layout_preview || [];
                 const maxRows = Math.min(rows.length, 20);
                 for (let i = 0; i < maxRows; i++) {
                     const row = rows[i];
@@ -2780,7 +2879,7 @@
                     section.appendChild(title);
                     section.appendChild(canvas);
                     container.appendChild(section);
-                    drawUserLfLayoutRow(canvas, row, activeUserLfLayoutData);
+                    drawUserLfLayoutRow(canvas, row, targetData);
                 }
                 if (rows.length > maxRows) {
                     const note = document.createElement('p');
@@ -2861,8 +2960,57 @@
 
                 const modal = document.getElementById('modalUserLfLayoutPreview');
                 if (modal && modal.style.display === 'flex') {
+                    syncUserLfModalMeta(modalUserLfLayoutData || activeUserLfLayoutData);
                     setUserLfPreviewMode(userLfPreviewMode);
                 }
+            }
+
+            function syncUserLfModalMeta(layoutData, customTitle) {
+                if (!layoutData) return;
+                const rows = Array.isArray(layoutData.layout_preview) ? layoutData.layout_preview : [];
+                const rollWidth = Number(layoutData.material_width) || 0;
+                const totalRows = Number(layoutData.total_rows || rows.length) || rows.length;
+                const prodLenMeters = ((Number(layoutData.production_length) || 0) / 100);
+
+                const titleEl = document.getElementById('userLfLayoutPreviewTitle');
+                if (titleEl) {
+                    titleEl.textContent = customTitle || ('Preview Layout Roll' + (layoutData.material_name ? ' · ' + layoutData.material_name : ''));
+                }
+
+                const modalRoll = document.getElementById('userLfPreviewRollWidth');
+                const modalRows = document.getElementById('userLfPreviewRowCount');
+                const modalLen = document.getElementById('userLfPreviewProdLength');
+                if (modalRoll) modalRoll.textContent = `${formatLfDim(rollWidth)} cm`;
+                if (modalRows) modalRows.textContent = `${totalRows} baris`;
+                if (modalLen) modalLen.textContent = `${formatLfDim(prodLenMeters)} m`;
+
+                const legendEl = document.getElementById('userLfLayoutPreviewLegend');
+                if (legendEl) {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    legendEl.innerHTML = (layoutData.size_items || []).map(function(item, idx) {
+                        const dotColor = isDark
+                            ? userLfPreviewColorsDark[idx % userLfPreviewColorsDark.length]
+                            : userLfPreviewColors[idx % userLfPreviewColors.length];
+                        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-zinc-200 dark:border-[#2e4c84] text-zinc-700 dark:text-[#9fb0d0] font-medium">
+                            <span style="width:8px;height:8px;border-radius:9999px;background:${dotColor};display:inline-block;"></span>
+                            U${idx + 1}: ${formatLfDim(item.length)} × ${formatLfDim(item.width)} cm · ${item.qty} pcs
+                        </span>`;
+                    }).join('');
+                }
+            }
+
+            function openUserLfLayoutModal(layoutData, customTitle) {
+                const modal = document.getElementById('modalUserLfLayoutPreview');
+                if (!modal || !layoutData || !Array.isArray(layoutData.layout_preview) || layoutData.layout_preview.length === 0) {
+                    return;
+                }
+                modalUserLfLayoutData = layoutData;
+                activeUserLfLayoutRow = 0;
+                syncUserLfModalMeta(layoutData, customTitle);
+                modal.style.display = 'flex';
+                modal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                setUserLfPreviewMode(userLfPreviewMode);
             }
 
             (function initUserLfLayoutModal() {
@@ -2878,11 +3026,7 @@
 
                 openBtn.addEventListener('click', function() {
                     if (!activeUserLfLayoutData) return;
-                    activeUserLfLayoutRow = 0;
-                    modal.style.display = 'flex';
-                    modal.setAttribute('aria-hidden', 'false');
-                    document.body.style.overflow = 'hidden';
-                    setUserLfPreviewMode(userLfPreviewMode);
+                    openUserLfLayoutModal(activeUserLfLayoutData, 'Preview Layout Roll (Item Aktif)' + (activeUserLfLayoutData.material_name ? ' · ' + activeUserLfLayoutData.material_name : ''));
                 });
 
                 modal.addEventListener('click', function(e) {
@@ -2902,7 +3046,8 @@
                     }
                 });
                 document.getElementById('btnUserLfPreviewNext')?.addEventListener('click', function() {
-                    const total = (activeUserLfLayoutData?.layout_preview || []).length;
+                    const targetData = modalUserLfLayoutData || activeUserLfLayoutData;
+                    const total = (targetData?.layout_preview || []).length;
                     if (activeUserLfLayoutRow < total - 1) {
                         activeUserLfLayoutRow++;
                         renderUserLfLayoutPreviewRow();
@@ -2918,9 +3063,272 @@
                     if (activeUserLfLayoutData) {
                         updateUserLfLayoutPreview(activeUserLfLayoutData);
                     }
+                    if (modal.style.display === 'flex' && modalUserLfLayoutData) {
+                        syncUserLfModalMeta(modalUserLfLayoutData);
+                        setUserLfPreviewMode(userLfPreviewMode);
+                    }
                 });
                 themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
             })();
+
+            let lfUserQueue = [];
+            let lfUserQueueNextId = 1;
+            let latestActiveLfResult = null;
+
+            function renumberLfUserSizeRows() {
+                $('#lfUserSizeRowsContainer .lf-user-size-row').each(function(index) {
+                    $(this).find('.lf-user-size-badge').text(`Ukuran #${index + 1}`);
+                });
+            }
+
+            function getLfUserSizeItems() {
+                const rows = [];
+                $('#lfUserSizeRowsContainer .lf-user-size-row').each(function() {
+                    const lengthVal = parseFloat($(this).find('.lf-user-size-length').val());
+                    const widthVal = parseFloat($(this).find('.lf-user-size-width').val());
+                    const qtyVal = parseInt($(this).find('.lf-user-size-qty').val(), 10);
+                    rows.push({
+                        length: lengthVal,
+                        width: widthVal,
+                        qty: qtyVal
+                    });
+                });
+                return rows;
+            }
+
+            $('#btnAddLfUserSizeRow').on('click', function() {
+                const count = $('#lfUserSizeRowsContainer .lf-user-size-row').length + 1;
+                const rowHtml = `
+                    <div class="lf-user-size-row rounded-xl border border-zinc-200 dark:border-[#2e4c84]/80 bg-zinc-50/70 dark:bg-white/[0.04] p-3.5 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="lf-user-size-badge text-[11px] font-bold uppercase tracking-wider text-accent">Ukuran #${count}</span>
+                            <button type="button" class="lf-user-remove-size-row text-[11px] font-semibold text-red-500 hover:underline cursor-pointer">
+                                Hapus
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-500 dark:text-[#9fb0d0] mb-1.5">
+                                    Panjang <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <input type="number" min="0.01" step="any" required placeholder="Contoh: 100"
+                                        class="lf-user-size-length w-full bg-white dark:bg-[#0f1d38] border border-zinc-300 dark:border-[#2e4c84] text-zinc-900 dark:text-white text-sm rounded-xl px-4 py-3 pr-12 focus:border-accent focus:ring-1 focus:ring-accent transition-colors">
+                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-zinc-500 dark:text-[#9fb0d0]">cm</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-500 dark:text-[#9fb0d0] mb-1.5">
+                                    Lebar <span class="text-red-500">*</span>
+                                </label>
+                                <div class="relative">
+                                    <input type="number" min="0.01" step="any" required placeholder="Contoh: 50"
+                                        class="lf-user-size-width w-full bg-white dark:bg-[#0f1d38] border border-zinc-300 dark:border-[#2e4c84] text-zinc-900 dark:text-white text-sm rounded-xl px-4 py-3 pr-12 focus:border-accent focus:ring-1 focus:ring-accent transition-colors">
+                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-zinc-500 dark:text-[#9fb0d0]">cm</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-zinc-500 dark:text-[#9fb0d0] mb-1.5">
+                                    Quantity <span class="text-red-500">*</span>
+                                </label>
+                                <input type="number" min="1" step="1" value="1" required
+                                    class="lf-user-size-qty w-full bg-white dark:bg-[#0f1d38] border border-zinc-300 dark:border-[#2e4c84] text-zinc-900 dark:text-white text-sm rounded-xl px-4 py-3 focus:border-accent focus:ring-1 focus:ring-accent transition-colors">
+                            </div>
+                        </div>
+                    </div>
+                `;
+                $('#lfUserSizeRowsContainer').append(rowHtml);
+                renumberLfUserSizeRows();
+                scheduleEstimationPreview();
+            });
+
+            $('#lfUserSizeRowsContainer').on('click', '.lf-user-remove-size-row', function() {
+                $(this).closest('.lf-user-size-row').remove();
+                renumberLfUserSizeRows();
+                scheduleEstimationPreview();
+            });
+
+            function refreshUserLfSummaryTotals() {
+                const queuePanel = document.getElementById('lfUserQueuePanel');
+                const queueList = document.getElementById('lfUserQueueList');
+                const queueBadge = document.getElementById('lfUserQueueCountBadge');
+                const hasQueue = lfUserQueue.length > 0;
+
+                if (!hasQueue) {
+                    if (queuePanel) queuePanel.hidden = true;
+                    if (queueList) queueList.innerHTML = '';
+                    if (latestActiveLfResult) {
+                        const d = latestActiveLfResult;
+                        $('#estimateDiscountRow').prop('hidden', !d.promo);
+                        const rAmt = Number(d.rounding_amount) || 0;
+                        $('#estimateRoundingRow').prop('hidden', rAmt <= 0);
+                        $('#estimateGrandTotal').text(formatCurrencyResult(d.grand_total));
+                    }
+                    return;
+                }
+
+                if (queuePanel) queuePanel.hidden = false;
+                if (queueBadge) queueBadge.textContent = `${lfUserQueue.length} Item`;
+
+                if (queueList) {
+                    queueList.innerHTML = lfUserQueue.map(function(it, idx) {
+                        const hasLayout = Array.isArray(it.layoutData?.layout_preview) && it.layoutData.layout_preview.length > 0;
+                        return `
+                            <div class="rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/90 dark:bg-white/[0.04] p-3 space-y-2">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-zinc-900 dark:text-white truncate">
+                                            #${idx + 1} &middot; ${it.materialName}
+                                        </p>
+                                        <p class="text-[11px] text-zinc-500 dark:text-[#9fb0d0] mt-0.5 leading-relaxed">
+                                            ${it.specsSummary}
+                                        </p>
+                                    </div>
+                                    <strong class="text-xs font-bold text-zinc-900 dark:text-white shrink-0 whitespace-nowrap">
+                                        ${formatCurrencyResult(it.subtotal)}
+                                    </strong>
+                                </div>
+                                <div class="flex flex-wrap items-center justify-end gap-2 pt-1.5 border-t border-dashed border-zinc-200 dark:border-white/10">
+                                    ${hasLayout ? `
+                                        <button type="button" data-preview-lf-queue-id="${it.queueId}"
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:border-accent dark:hover:border-accent text-zinc-700 dark:text-white text-[11px] font-semibold transition cursor-pointer">
+                                            <i class="bi bi-grid-1x2 text-accent"></i>
+                                            <span>Preview Layout</span>
+                                        </button>
+                                    ` : ''}
+                                    <button type="button" data-remove-lf-queue-id="${it.queueId}"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-red-500 hover:bg-red-500/10 transition cursor-pointer">
+                                        <i class="bi bi-trash"></i>
+                                        <span>Hapus</span>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                // Saat multi-item aktif, diskon & pembulatan dihitung global pada total seluruh item
+                $('#estimateDiscountRow').prop('hidden', true);
+                $('#estimateRoundingRow').prop('hidden', true);
+
+                const baseSubtotal = lfUserQueue.reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0);
+                const promoMeta = latestActiveLfResult?.promo || null;
+                let discountAmount = 0;
+                if (promoMeta && Number(promoMeta.percentage) > 0) {
+                    discountAmount = Math.round(baseSubtotal * Number(promoMeta.percentage) / 100);
+                }
+                const totalAfterDiscount = Math.max(0, baseSubtotal - discountAmount);
+                const grandTotal = Math.ceil(totalAfterDiscount / 1000) * 1000;
+                const roundingAmount = Math.max(0, grandTotal - totalAfterDiscount);
+
+                $('#lfUserQueueSubtotal').text(formatCurrencyResult(baseSubtotal));
+                if (discountAmount > 0 && promoMeta) {
+                    $('#lfUserQueueDiscountLabel').text(`Diskon (${promoMeta.code} ${formatNumberResult(promoMeta.percentage)}%)`);
+                    $('#lfUserQueueDiscountAmount').text('-' + formatCurrencyResult(discountAmount));
+                    $('#lfUserQueueDiscountRow').prop('hidden', false);
+                } else {
+                    $('#lfUserQueueDiscountRow').prop('hidden', true);
+                }
+
+                if (roundingAmount > 0) {
+                    $('#lfUserQueueRoundingAmount').text('+' + formatCurrencyResult(roundingAmount));
+                    $('#lfUserQueueRoundingRow').prop('hidden', false);
+                } else {
+                    $('#lfUserQueueRoundingRow').prop('hidden', true);
+                }
+
+                $('#estimateGrandTotal').text(formatCurrencyResult(grandTotal));
+
+                const productTitle = @json($product['title'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS);
+                const categoryName = categorySelect.attr('data-category-name') || '';
+                const locationName = locationSelect.find('option:selected').text().trim();
+                const itemBlocks = lfUserQueue.map((it, idx) => [
+                    `*${idx + 1}. ${it.materialName}*`,
+                    `   Spesifikasi: ${it.specsSummary}`,
+                    `   Subtotal: ${formatCurrencyResult(it.subtotal)}`
+                ].join('\n')).join('\n\n');
+
+                const orderLines = [
+                    'Halo, saya ingin melanjutkan pesanan dengan detail berikut:',
+                    '',
+                    'Produk: ' + productTitle,
+                    'Kategori: ' + categoryName,
+                    'Lokasi: ' + locationName,
+                    `Jumlah Item: ${lfUserQueue.length} item`,
+                    '',
+                    'Rincian Pesanan:',
+                    itemBlocks,
+                    '',
+                    discountAmount > 0 ? `Subtotal: ${formatCurrencyResult(baseSubtotal)}` : null,
+                    (discountAmount > 0 && promoMeta) ? `Promo: ${promoMeta.code} (${formatNumberResult(promoMeta.percentage)}%)` : null,
+                    discountAmount > 0 ? `Diskon: -${formatCurrencyResult(discountAmount)}` : null,
+                    roundingAmount > 0 ? `Pembulatan ke atas (Rp 1.000): +${formatCurrencyResult(roundingAmount)}` : null,
+                    `Total Estimasi: *${formatCurrencyResult(grandTotal)}*`,
+                    '',
+                    'Mohon info proses selanjutnya. Terima kasih.'
+                ].filter(line => line !== null);
+
+                latestEstimationMessage = orderLines.join('\n');
+                setContinueOrderAvailable(true);
+            }
+
+            $('#btnAddUserLfItemToQueue').on('click', function() {
+                if (!latestActiveLfResult) return;
+                const d = latestActiveLfResult;
+                const matUnit = d.material_quantity_unit || 'm²';
+                const sizesSummary = (Array.isArray(d.size_items) && d.size_items.length > 0)
+                    ? d.size_items.map(s => `${formatLfDim(s.length)}×${formatLfDim(s.width)} cm (${s.qty} pcs)`).join(', ')
+                    : `${formatNumberResult(d.qty)} pcs`;
+                const lamText = d.lamination_name ? ` · Laminasi: ${d.lamination_name}` : '';
+                const rollText = (!d.is_display && Number(d.material_width) > 0)
+                    ? ` · Roll ${formatLfDim(d.material_width)} cm (${d.total_rows || 0} baris, ${formatLfDim((Number(d.production_length) || 0) / 100)} m)`
+                    : '';
+                const specsSummary = matUnit === 'm²'
+                    ? `${sizesSummary}${rollText}${lamText}`
+                    : `${formatNumberResult(d.qty)} pcs${lamText}`;
+
+                lfUserQueue.push({
+                    queueId: lfUserQueueNextId++,
+                    materialName: d.material_name || 'Material',
+                    specsSummary: specsSummary,
+                    subtotal: Number(d.subtotal) || 0,
+                    layoutData: JSON.parse(JSON.stringify(d))
+                });
+
+                refreshUserLfSummaryTotals();
+                const btn = $(this);
+                const origHtml = btn.html();
+                btn.html('<i class="bi bi-check-circle-fill"></i> <span>Ditambahkan ke Daftar!</span>');
+                setTimeout(() => btn.html(origHtml), 1400);
+            });
+
+            $('#btnClearUserLfQueue').on('click', function() {
+                lfUserQueue = [];
+                refreshUserLfSummaryTotals();
+                if (!latestActiveLfResult) {
+                    resetEstimationPreview('Pilih lokasi, jenis harga, dan material untuk melihat estimasi.');
+                }
+            });
+
+            $('#lfUserQueueList').on('click', '[data-preview-lf-queue-id]', function() {
+                const qId = parseInt($(this).attr('data-preview-lf-queue-id'), 10);
+                const idx = lfUserQueue.findIndex(it => it.queueId === qId);
+                if (idx !== -1 && lfUserQueue[idx].layoutData) {
+                    openUserLfLayoutModal(
+                        lfUserQueue[idx].layoutData,
+                        `Preview Layout Item #${idx + 1} · ${lfUserQueue[idx].materialName}`
+                    );
+                }
+            });
+
+            $('#lfUserQueueList').on('click', '[data-remove-lf-queue-id]', function() {
+                const qId = parseInt($(this).attr('data-remove-lf-queue-id'), 10);
+                lfUserQueue = lfUserQueue.filter(it => it.queueId !== qId);
+                refreshUserLfSummaryTotals();
+                if (lfUserQueue.length === 0 && !latestActiveLfResult) {
+                    resetEstimationPreview('Pilih lokasi, jenis harga, dan material untuk melihat estimasi.');
+                }
+            });
 
             function resetEstimationPreview(message, isError) {
                 if (estimationPreviewRequest) {
@@ -2928,12 +3336,19 @@
                     estimationPreviewRequest = null;
                 }
 
+                latestActiveLfResult = null;
                 $('#estimateBreakdown').prop('hidden', true);
-                $('#estimateGrandTotal').text('—');
+                $('#lfActiveItemSubtotal').text('Rp 0');
                 $('#estimateComponentItems').empty();
                 updateUserLfLayoutPreview(null);
-                setContinueOrderAvailable(false);
                 setEstimationStatus(message, isError);
+
+                if (lfUserQueue.length > 0) {
+                    refreshUserLfSummaryTotals();
+                } else {
+                    $('#estimateGrandTotal').text('—');
+                    setContinueOrderAvailable(false);
+                }
             }
 
             function getEstimationPreviewPayload() {
@@ -2941,7 +3356,6 @@
                 const categoryId = categorySelect.val();
                 const priceType = $('#price_type').val();
                 const materialId = materialSelect.val();
-                const quantity = Number($('#qty').val());
                 const display = isDisplayCategory();
                 const locationName = locationSelect
                     .find('option:selected')
@@ -2955,16 +3369,42 @@
                     };
                 }
 
+                const sizeItems = display ? [] : getLfUserSizeItems();
+                const quantity = display
+                    ? Number($('#qty').val())
+                    : sizeItems.reduce((sum, item) => sum + (Number.isInteger(item.qty) && item.qty > 0 ? item.qty : 0), 0);
+
                 if (display && locationName !== 'purwakarta') {
                     return {
                         message: 'Perhitungan produk Display saat ini tersedia untuk lokasi Purwakarta.'
                     };
                 }
 
-                if (!Number.isInteger(quantity) || quantity < 1) {
-                    return {
-                        message: 'Masukkan jumlah produk yang valid untuk melihat estimasi.'
-                    };
+                if (display) {
+                    if (!Number.isInteger(quantity) || quantity < 1) {
+                        return {
+                            message: 'Masukkan jumlah produk yang valid untuk melihat estimasi.'
+                        };
+                    }
+                } else {
+                    if (sizeItems.length === 0) {
+                        return {
+                            message: 'Tambahkan minimal 1 ukuran produk yang valid.'
+                        };
+                    }
+                    for (let i = 0; i < sizeItems.length; i++) {
+                        const row = sizeItems[i];
+                        if (!(row.length > 0) || !(row.width > 0)) {
+                            return {
+                                message: `Masukkan panjang dan lebar Ukuran #${i + 1} untuk melihat estimasi.`
+                            };
+                        }
+                        if (!Number.isInteger(row.qty) || row.qty < 1) {
+                            return {
+                                message: `Masukkan quantity yang valid pada Ukuran #${i + 1}.`
+                            };
+                        }
+                    }
                 }
 
                 const materialSizeValue = materialSizeSelect.val();
@@ -2972,12 +3412,6 @@
                 const materialCustomWidth = materialCustomWidthInput.val();
 
                 if (!display) {
-                    if (!$('#length').val() || !$('#width').val()) {
-                        return {
-                            message: 'Masukkan panjang dan lebar produk untuk melihat estimasi.'
-                        };
-                    }
-
                     if (
                         isCustomMaterialSize &&
                         (!materialCustomWidth || !materialPriceSizeInput.val())
@@ -3075,9 +3509,10 @@
                         price_type: priceType,
                         category_id: categoryId,
                         material_id: materialId,
-                        length: $('#length').val() || '',
-                        width: $('#width').val() || '',
+                        length: display ? '' : String(sizeItems[0]?.length || ''),
+                        width: display ? '' : String(sizeItems[0]?.width || ''),
                         qty: quantity,
+                        size_items: display ? [] : sizeItems,
                         material_size_id: isCustomMaterialSize ?
                             '' : (materialSizeValue || ''),
                         material_price_size_id: materialPriceSizeInput.val() || '',
@@ -3194,16 +3629,31 @@
                 $('#estimateRoundingAmount').text('+' + formatCurrencyResult(roundingAmount));
                 $('#estimateRoundingRow').prop('hidden', roundingAmount <= 0);
 
+                latestActiveLfResult = data;
+                $('#lfActiveItemSubtotal').text(formatCurrencyResult(data.subtotal));
                 $('#estimateBreakdown').prop('hidden', false);
                 $('#estimateGrandTotal').text(
                     formatCurrencyResult(data.grand_total)
                 );
                 updateUserLfLayoutPreview(data);
+
+                if (lfUserQueue.length > 0) {
+                    refreshUserLfSummaryTotals();
+                    setEstimationStatus(
+                        'Estimasi diperbarui otomatis. Klik "Tambah ke Daftar Item Pesanan" jika ingin menggabungkan item ini.',
+                        false
+                    );
+                    return;
+                }
+
                 const productTitle = @json($product['title'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS);
                 const categoryName = categorySelect.attr('data-category-name') || '';
                 const priceTypeLabel = $('#price_type option:selected').text().trim();
                 const locationName = locationSelect.find('option:selected').text().trim();
                 const vendorName = vendorSelect.find('option:selected').text().trim();
+                const sizeText = (Array.isArray(data.size_items) && data.size_items.length > 1)
+                    ? data.size_items.map(s => `${formatLfDim(s.length)} × ${formatLfDim(s.width)} cm (${s.qty} pcs)`).join(', ')
+                    : ($('#length').val() + ' × ' + $('#width').val() + ' cm');
                 const orderLines = [
                     'Halo, saya ingin melanjutkan pesanan dengan detail berikut:',
                     '',
@@ -3214,9 +3664,7 @@
                         vendorName
                     ] : []),
                     'Jenis harga: ' + priceTypeLabel,
-                    ...(!isDisplayCategory() ? ['Ukuran: ' + $('#length').val() + ' × ' + $('#width').val() +
-                        ' cm'
-                    ] : []),
+                    ...(!isDisplayCategory() ? ['Ukuran: ' + sizeText] : []),
                     '',
                     'Rincian estimasi:',
                     '• ' + (data.material_name || 'Material') + ': ' +
@@ -3395,8 +3843,14 @@
                 const fields = [
                     '#lengthField',
                     '#widthField',
-                    '#materialSizeField'
+                    '#materialSizeField',
+                    '#lfUserAddSizeRowWrap'
                 ];
+
+                if (display) {
+                    $('#lfUserSizeRowsContainer .lf-user-size-row:not(:first-child)').remove();
+                    renumberLfUserSizeRows();
+                }
 
                 fields.forEach(function(selector) {
 
@@ -4489,7 +4943,7 @@
 
             $(document).on(
                 'input change',
-                '#location_id, #vendor_id, #price_type, #material_id, #length, #width, #qty, #material_size_id, #lamination_id, #lamination_size_id, #material_custom_width, #lamination_custom_width, .additional-component-type, .additional-component-name, .additional-component-qty, .additional-component-price-type, .additional-component-unit-price, .additional-component-hpp, .additional-component-margin',
+                '#location_id, #vendor_id, #price_type, #material_id, #length, #width, #qty, .lf-user-size-length, .lf-user-size-width, .lf-user-size-qty, #material_size_id, #lamination_id, #lamination_size_id, #material_custom_width, #lamination_custom_width, .additional-component-type, .additional-component-name, .additional-component-qty, .additional-component-price-type, .additional-component-unit-price, .additional-component-hpp, .additional-component-margin',
                 scheduleEstimationPreview
             );
 
