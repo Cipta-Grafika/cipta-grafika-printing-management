@@ -186,7 +186,7 @@
 
                 @forelse ($products as $product)
                     <article
-                        class="project-card group flex h-full flex-col rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-sm hover:-translate-y-1 hover:border-accent hover:shadow-xl hover:shadow-zinc-900/10 dark:hover:shadow-black/30 transition-all duration-300">
+                        class="project-card group flex h-full flex-col rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 shadow-sm hover:-translate-y-1 hover:border-accent dark:hover:!border-accent hover:shadow-xl hover:shadow-zinc-900/10 dark:hover:shadow-black/30 transition-all duration-300">
                         <a href="{{ $product['url'] }}"
                             class="relative block photo-frame w-full h-52 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
                             @if ($product['cover_url'])
