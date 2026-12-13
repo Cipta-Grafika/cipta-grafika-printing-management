@@ -36,6 +36,15 @@
 
         const whatsappNumber = '6285212821022';
         const DESIGN_FEE_AMOUNT = 30000;
+        const notaQueue = typeof window.initMerchandiseUserQueue === 'function'
+            ? window.initMerchandiseUserQueue({
+                prefix: 'nota',
+                productLabel: 'Buku Nota Form Bisnis',
+                whatsappNumber: whatsappNumber,
+                grandTotalEl: summaryTotalPrice,
+                whatsappAnchor: btnWhatsApp
+            })
+            : null;
 
         // Master data varian nota dari database
         const dbItems = @json($notaItems ?? []);
@@ -254,7 +263,18 @@
             message += `• Total Estimasi: ${formatRupiah(totalPrice)} (± ${formatRupiah(perBookPrice)}/buku)\n\n`;
             message += `Mohon dibantu verifikasi dan langkah selanjutnya. Terima kasih!`;
 
-            btnWhatsApp.href = `https://api.whatsapp.com/send?phone=${whatsappNumber}&text=${encodeURIComponent(message)}`;
+            if (notaQueue) {
+                const titleText = `${selectedPaper.toUpperCase()} ${selectedPaper === 'ncr' ? selectedPly + ' Ply' : '1 Ply'} · ${selectedInk} Warna`;
+                const specsText = `${sizeLabel} · ${currentQty} Paket (${totalBooks} Buku)${hasNumerator ? ' · Nomorator' : ''}${hasDesignFee ? ' · +Desain' : ''}`;
+                notaQueue.syncActiveItem({
+                    title: titleText,
+                    specsSummary: specsText,
+                    subtotal: totalPrice,
+                    singleWhatsappMessage: message
+                });
+            } else {
+                btnWhatsApp.href = `https://api.whatsapp.com/send?phone=${whatsappNumber}&text=${encodeURIComponent(message)}`;
+            }
         }
 
         // =========================================

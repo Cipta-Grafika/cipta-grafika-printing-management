@@ -20,6 +20,15 @@
 
         const whatsappNumber = '6285212821022';
         let latestEstimationMessage = '';
+        const pvcCardQueue = typeof window.initMerchandiseUserQueue === 'function'
+            ? window.initMerchandiseUserQueue({
+                prefix: 'pvcCard',
+                productLabel: 'Cetak Kartu PVC Custom',
+                whatsappNumber: whatsappNumber,
+                grandTotalEl: grandTotalText,
+                onMessageChange: (msg) => { latestEstimationMessage = msg; }
+            })
+            : null;
 
         // State Pilihan
         let selectedTypeName = 'ID Card Karyawan & Panitia';
@@ -107,8 +116,8 @@
                 }
             }
 
-            // Siapkan Pesan WhatsApp
-            latestEstimationMessage =
+            // Siapkan Pesan WhatsApp & Multi-Item Queue
+            const singleMsg =
                 `Halo Cipta Grafika, saya ingin konsultasi dan pesan Cetak Kartu PVC Custom:\n\n` +
                 `*Rincian Estimasi Pesanan:*\n` +
                 `• Produk: Kartu PVC Tebal 0.76 mm Standar ATM\n` +
@@ -120,6 +129,20 @@
                 `• Harga Satuan: ${formatRupiah(unitPrice)} / pcs\n` +
                 `• Total Estimasi: *${formatRupiah(grandTotal)}*\n\n` +
                 `Mohon informasi mengenai pengiriman file data/desain dan estimasi waktu cetaknya. Terima kasih!`;
+
+            if (pvcCardQueue) {
+                const typeShort = selectedTypeName.includes('KTA') ? 'Kartu Anggota (KTA)' : 'ID Card Karyawan';
+                const holeShort = selectedHoleName.includes('Lubang Oval') ? 'Lubang Oval' : 'Tanpa Lubang';
+                const sideShort = selectedSideName.includes('1 Sisi') ? '1 Sisi' : '2 Sisi';
+                pvcCardQueue.syncActiveItem({
+                    title: `${typeShort} · ${sideShort}`,
+                    specsSummary: `${holeShort} · ${currentQty} pcs (${matchedTier?.label || '-'}) · ${formatRupiah(unitPrice)}/pcs`,
+                    subtotal: grandTotal,
+                    singleWhatsappMessage: singleMsg
+                });
+            } else {
+                latestEstimationMessage = singleMsg;
+            }
         }
 
         // Type Choice Listeners

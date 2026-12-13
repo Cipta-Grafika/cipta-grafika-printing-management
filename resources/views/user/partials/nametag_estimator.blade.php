@@ -182,6 +182,11 @@
                     </div>
                 </div>
 
+                @include('user.partials.merchandise_queue_panel', [
+                    'prefix' => 'nametag',
+                    'itemHint' => 'Ingin pesan beberapa varian bahan atau model pengait sekaligus? Klik tombol di atas untuk menggabungkan.'
+                ])
+
                 <div class="pt-3 border-t border-zinc-200 dark:border-zinc-800">
                     <div class="flex justify-between items-baseline mb-1">
                         <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Total Biaya:</span>

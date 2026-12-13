@@ -1,4 +1,4 @@
-    document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function() {
         // Elements
         const productButtons = document.querySelectorAll('.brosur-choice-prod');
         const materialButtons = document.querySelectorAll('.brosur-choice-mat');
@@ -10,13 +10,14 @@
         const qtyMeta = document.getElementById('brosurQtyMeta');
 
         const loadingIndicator = document.getElementById('brosurEstimateLoading');
-        const breakdownWrap = document.getElementById('brosurEstimateBreakdown');
         const summarySize = document.getElementById('brosurSummarySize');
         const summaryMaterial = document.getElementById('brosurSummaryMaterial');
         const summarySides = document.getElementById('brosurSummarySides');
         const summaryQty = document.getElementById('brosurSummaryQty');
         const summaryUnitPrice = document.getElementById('brosurSummaryUnitPrice');
+        const activeItemSubtotalText = document.getElementById('brosurActiveItemSubtotal');
         const grandTotalText = document.getElementById('brosurEstimateGrandTotal');
+        const grandTotalTitle = document.getElementById('brosurGrandTotalTitle');
         const perRimText = document.getElementById('brosurEstimatePerRim');
 
         const methodBadge = document.getElementById('brosurMethodBadge');
@@ -24,6 +25,8 @@
         const methodTitle = document.getElementById('brosurMethodTitle');
         const methodDesc = document.getElementById('brosurMethodDesc');
         const continueBtn = document.getElementById('brosurContinueOrderButton');
+        const continueBtnLabel = document.getElementById('brosurContinueOrderLabel');
+        const addQueueBtn = document.getElementById('btnAddUserBrosurItemToQueue');
         const whatsappNumber = '6285212821022';
         let latestEstimationMessage = '';
 
@@ -43,17 +46,23 @@
         const roundingAmountText = document.getElementById('brosurEstimateRoundingAmount');
 
         let appliedPromoCode = '';
+        let activePromoMeta = null;
 
-        // State
-        let selectedProductId = productButtons.length > 0 ? parseInt(productButtons[0].getAttribute('data-product-id')) : 8;
+        // Multi-Item Queue State (Khusus Kategori Brosur)
+        let latestActiveBrosurPayload = null;
+        let brosurQueue = [];
+        let brosurQueueSeq = 1;
+
+        // State Item Aktif
+        let selectedProductId = productButtons.length > 0 ? parseInt(productButtons[0].getAttribute('data-product-id'), 10) : 8;
         let selectedProductName = productButtons.length > 0 ? productButtons[0].getAttribute('data-product-name') : 'Brosur A5';
         let selectedSizeName = productButtons.length > 0 ? productButtons[0].getAttribute('data-size') : '21.00 × 14.80 cm';
 
-        let selectedMaterialId = materialButtons.length > 0 ? parseInt(materialButtons[0].getAttribute('data-material-id')) : 13;
+        let selectedMaterialId = materialButtons.length > 0 ? parseInt(materialButtons[0].getAttribute('data-material-id'), 10) : 13;
         let selectedMaterialName = materialButtons.length > 0 ? materialButtons[0].getAttribute('data-material-name') : 'Art Paper 120 gsm';
 
         let selectedPrintSides = 1;
-        let currentQty = parseInt(quantityInput?.value || 500);
+        let currentQty = parseInt(quantityInput?.value || 500, 10);
         let currentQtyType = 'pieces'; // 'pieces' atau 'rims'
         let debounceTimer = null;
 
@@ -62,12 +71,21 @@
             return 'Rp ' + Math.round(number).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
         }
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         // 1. Event: Pilih Ukuran
         productButtons.forEach(btn => {
             btn.addEventListener('click', function() {
                 productButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
                 this.setAttribute('aria-checked', 'true');
-                selectedProductId = parseInt(this.getAttribute('data-product-id'));
+                selectedProductId = parseInt(this.getAttribute('data-product-id'), 10);
                 selectedProductName = this.getAttribute('data-product-name');
                 selectedSizeName = this.getAttribute('data-size');
                 calculateBrosur();
@@ -79,7 +97,7 @@
             btn.addEventListener('click', function() {
                 materialButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
                 this.setAttribute('aria-checked', 'true');
-                selectedMaterialId = parseInt(this.getAttribute('data-material-id'));
+                selectedMaterialId = parseInt(this.getAttribute('data-material-id'), 10);
                 selectedMaterialName = this.getAttribute('data-material-name');
                 calculateBrosur();
             });
@@ -90,7 +108,7 @@
             btn.addEventListener('click', function() {
                 sidesButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
                 this.setAttribute('aria-checked', 'true');
-                selectedPrintSides = parseInt(this.getAttribute('data-side'));
+                selectedPrintSides = parseInt(this.getAttribute('data-side'), 10);
                 calculateBrosur();
             });
         });
@@ -101,7 +119,7 @@
                 pkgButtons.forEach(b => b.classList.remove('is-active'));
                 this.classList.add('is-active');
 
-                const qty = parseInt(this.getAttribute('data-qty'));
+                const qty = parseInt(this.getAttribute('data-qty'), 10);
                 const type = this.getAttribute('data-type');
                 currentQty = qty;
                 currentQtyType = type;
@@ -121,11 +139,10 @@
             quantityInput.addEventListener('input', function() {
                 clearTimeout(debounceTimer);
                 debounceTimer = setTimeout(() => {
-                    const val = parseInt(quantityInput.value) || 1;
+                    const val = parseInt(quantityInput.value, 10) || 1;
                     currentQty = val;
-                    // Reset quick buttons active state jika tidak cocok
                     pkgButtons.forEach(b => {
-                        const bQty = parseInt(b.getAttribute('data-qty'));
+                        const bQty = parseInt(b.getAttribute('data-qty'), 10);
                         const bType = b.getAttribute('data-type');
                         b.classList.toggle('is-active', bQty === currentQty && bType === currentQtyType);
                     });
@@ -167,12 +184,14 @@
         }
 
         /* =====================================================================
-           PROMO CODE HANDLERS (KONSISTEN DENGAN A3+ & LARGE FORMAT)
+           PROMO CODE HANDLERS
            ===================================================================== */
         function setPromoStatus(msg, isError) {
             if (!promoStatus) return;
             promoStatus.textContent = msg;
-            promoStatus.className = 'mt-2 text-xs ' + (isError ? 'text-red-600 dark:text-red-400' : (appliedPromoCode ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-zinc-500 dark:text-zinc-400'));
+            promoStatus.className = 'mt-2 text-xs ' + (isError
+                ? 'text-red-600 dark:text-red-400'
+                : (appliedPromoCode ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-zinc-500 dark:text-zinc-400'));
             if (promoCodeInput) {
                 promoCodeInput.setAttribute('aria-invalid', isError ? 'true' : 'false');
             }
@@ -185,12 +204,14 @@
                 this.value = this.value.toUpperCase();
                 this.setSelectionRange(start, end);
                 appliedPromoCode = '';
+                activePromoMeta = null;
                 if (this.value) {
                     if (removePromoBtn) removePromoBtn.removeAttribute('hidden');
                 } else {
                     if (removePromoBtn) removePromoBtn.setAttribute('hidden', '');
                 }
                 setPromoStatus('Klik Terapkan untuk memeriksa kode promo.', false);
+                refreshBrosurSummaryTotals();
             });
 
             promoCodeInput.addEventListener('keydown', function(event) {
@@ -221,16 +242,272 @@
             removePromoBtn.addEventListener('click', function() {
                 if (promoCodeInput) promoCodeInput.value = '';
                 appliedPromoCode = '';
+                activePromoMeta = null;
                 this.setAttribute('hidden', '');
                 setPromoStatus('Kode promo dihapus.', false);
                 calculateBrosur();
             });
         }
 
+        /* =====================================================================
+           MULTI-ITEM QUEUE (DALAM KATEGORI BROSUR & FLYER)
+           ===================================================================== */
+        function buildBrosurQueueItem(payload) {
+            const { data, method, productName, sizeName, materialName, printSides } = payload;
+            const totalPcs = method === 'digital' ? Number(data.specs?.pieces || 0) : Number(data.input?.total_pcs || 0);
+            const totalRims = (totalPcs / 500).toFixed(1).replace('.0', '');
+            const sidesStr = printSides === 2 ? '2 Sisi (Bolak-Balik)' : '1 Sisi (1 Muka)';
+            const qtyStr = totalPcs >= 500
+                ? `${totalPcs.toLocaleString('id-ID')} Lembar (${totalRims} Rim)`
+                : `${totalPcs.toLocaleString('id-ID')} Lembar`;
+            const methodLabel = method === 'digital' ? 'Digital A3+' : 'Offset SM 52';
+            const itemSubtotal = Number(data.totals?.subtotal ?? data.totals?.total_selling_price) || 0;
+            const unitPrice = totalPcs > 0 ? (itemSubtotal / totalPcs) : Number(data.totals?.selling_price_per_pcs || 0);
+
+            return {
+                queueId: brosurQueueSeq++,
+                productName,
+                sizeName,
+                materialName,
+                printSides,
+                sidesStr,
+                totalPcs,
+                qtyStr,
+                method,
+                methodLabel,
+                subtotal: itemSubtotal,
+                unitPrice,
+                specsSummary: `${methodLabel} · ${materialName} · ${sizeName} · ${sidesStr} · ${qtyStr}`,
+                layoutSnapshot: {
+                    data: JSON.parse(JSON.stringify(data)),
+                    method,
+                    productName,
+                    sizeName,
+                    materialName,
+                    printSides
+                }
+            };
+        }
+
+        function refreshBrosurSummaryTotals() {
+            const hasQueue = brosurQueue.length > 0;
+            const queuePanel = document.getElementById('brosurUserQueuePanel');
+            const queueListEl = document.getElementById('brosurUserQueueList');
+
+            if (!hasQueue && !latestActiveBrosurPayload) {
+                if (queuePanel) queuePanel.hidden = true;
+                if (discountSection) discountSection.style.display = 'none';
+                if (grandTotalText) grandTotalText.textContent = 'Rp -';
+                if (perRimText) perRimText.textContent = '';
+                if (continueBtn) continueBtn.disabled = true;
+                latestEstimationMessage = '';
+                return;
+            }
+
+            let baseSubtotal = 0;
+            let totalPcsAll = 0;
+
+            if (hasQueue) {
+                if (queuePanel) queuePanel.hidden = false;
+                baseSubtotal = brosurQueue.reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0);
+                totalPcsAll = brosurQueue.reduce((sum, it) => sum + (Number(it.totalPcs) || 0), 0);
+
+                const countBadge = document.getElementById('brosurUserQueueCountBadge');
+                const totalPcsEl = document.getElementById('brosurUserQueueTotalPcs');
+                const queueSubEl = document.getElementById('brosurUserQueueSubtotal');
+                if (countBadge) countBadge.textContent = `${brosurQueue.length} Item`;
+                if (totalPcsEl) totalPcsEl.textContent = `${totalPcsAll.toLocaleString('id-ID')} Lbr`;
+                if (queueSubEl) queueSubEl.textContent = formatRupiah(baseSubtotal);
+                if (grandTotalTitle) grandTotalTitle.textContent = `Total Estimasi Gabungan (${brosurQueue.length} Item)`;
+                if (continueBtnLabel) continueBtnLabel.textContent = `Lanjutkan Pesanan (${brosurQueue.length} Item) →`;
+
+                if (queueListEl) {
+                    queueListEl.innerHTML = brosurQueue.map((it, idx) => `
+                        <div class="p-3 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/90 dark:bg-white/[0.04] space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent/15 text-accent shrink-0">#${idx + 1}</span>
+                                    <span class="text-xs font-bold text-zinc-900 dark:text-white leading-snug break-words">${escapeHtml(it.productName)}</span>
+                                </div>
+                                <button type="button" data-remove-brosur-queue-id="${it.queueId}" title="Hapus item"
+                                    class="p-1 rounded-md text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer shrink-0">
+                                    <i class="bi bi-trash3 text-xs"></i>
+                                </button>
+                            </div>
+
+                            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed break-words">
+                                ${escapeHtml(it.specsSummary)}
+                            </p>
+
+                            <div class="pt-2 border-t border-dashed border-zinc-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-accent whitespace-nowrap">${formatRupiah(it.subtotal)}</span>
+                                <button type="button" data-preview-brosur-queue-id="${it.queueId}" title="Lihat Preview Layout Item #${idx + 1}"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:border-accent dark:hover:border-accent text-zinc-700 dark:text-white text-[11px] font-semibold transition cursor-pointer shrink-0 whitespace-nowrap">
+                                    <i class="bi bi-grid-3x3-gap text-accent"></i>
+                                    <span>Layout</span>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } else {
+                if (queuePanel) queuePanel.hidden = true;
+                const d = latestActiveBrosurPayload.data;
+                const method = latestActiveBrosurPayload.method;
+                baseSubtotal = Number(d.totals?.subtotal ?? d.totals?.total_selling_price) || 0;
+                totalPcsAll = method === 'digital' ? Number(d.specs?.pieces || 0) : Number(d.input?.total_pcs || 0);
+                if (grandTotalTitle) grandTotalTitle.textContent = 'Total Harga Estimasi';
+                if (continueBtnLabel) continueBtnLabel.textContent = 'Lanjutkan Pesanan →';
+            }
+
+            // Hitung Diskon Promo & Pembulatan Global
+            let discountAmount = 0;
+            let roundingAmount = 0;
+            let grandTotal = baseSubtotal;
+
+            if (activePromoMeta && Number(activePromoMeta.percentage) > 0) {
+                discountAmount = Math.round(baseSubtotal * (Number(activePromoMeta.percentage) / 100));
+                const afterDiscount = Math.max(0, baseSubtotal - discountAmount);
+                grandTotal = Math.ceil(afterDiscount / 1000) * 1000;
+                roundingAmount = Math.max(0, grandTotal - afterDiscount);
+            }
+
+            if (discountAmount > 0 && activePromoMeta) {
+                if (discountSection) discountSection.style.display = 'block';
+                if (subtotalRow) subtotalRow.removeAttribute('hidden');
+                if (subtotalText) subtotalText.textContent = formatRupiah(baseSubtotal);
+                if (discountRow) discountRow.removeAttribute('hidden');
+                if (discountLabel) discountLabel.textContent = `Diskon (${activePromoMeta.percentage}%):`;
+                if (discountAmountText) discountAmountText.textContent = `- ${formatRupiah(discountAmount)}`;
+                if (roundingAmount > 0) {
+                    if (roundingRow) roundingRow.style.display = 'flex';
+                    if (roundingAmountText) roundingAmountText.textContent = `+ ${formatRupiah(roundingAmount)}`;
+                } else if (roundingRow) {
+                    roundingRow.style.display = 'none';
+                }
+            } else {
+                if (discountSection) discountSection.style.display = 'none';
+                if (subtotalRow) subtotalRow.setAttribute('hidden', '');
+                if (discountRow) discountRow.setAttribute('hidden', '');
+                if (roundingRow) roundingRow.style.display = 'none';
+            }
+
+            if (grandTotalText) grandTotalText.textContent = formatRupiah(grandTotal);
+
+            if (perRimText) {
+                if (hasQueue) {
+                    perRimText.textContent = `Total gabungan ${totalPcsAll.toLocaleString('id-ID')} lembar brosur`;
+                } else if (latestActiveBrosurPayload) {
+                    const d = latestActiveBrosurPayload.data;
+                    const method = latestActiveBrosurPayload.method;
+                    const unitPrice = totalPcsAll > 0 ? Math.round(grandTotal / totalPcsAll) : 0;
+                    if (totalPcsAll >= 500 && method === 'offset') {
+                        const perRim = Math.round((grandTotal / totalPcsAll) * 500);
+                        perRimText.textContent = `(${formatRupiah(perRim)} / rim)`;
+                    } else {
+                        perRimText.textContent = `(${totalPcsAll.toLocaleString('id-ID')} lembar × ${formatRupiah(unitPrice)})`;
+                    }
+                }
+            }
+
+            // Susun Pesan WhatsApp (Multi-Item vs Single Item)
+            if (hasQueue) {
+                const itemBlocks = brosurQueue.map((it, idx) =>
+                    `*${idx + 1}. ${it.productName} (${it.sizeName})*\n` +
+                    `   • Bahan & Sisi: ${it.materialName} · ${it.sidesStr}\n` +
+                    `   • Jumlah & Jalur: ${it.qtyStr} (${it.methodLabel})\n` +
+                    `   • Subtotal: ${formatRupiah(it.subtotal)}`
+                ).join('\n\n');
+
+                let promoWaLine = '';
+                if (discountAmount > 0 && activePromoMeta) {
+                    promoWaLine = `• Subtotal Gabungan: ${formatRupiah(baseSubtotal)}\n` +
+                        `• Diskon Promo: ${activePromoMeta.name} (${activePromoMeta.code} - ${activePromoMeta.percentage}%)\n` +
+                        `• Hemat Diskon: - ${formatRupiah(discountAmount)}\n` +
+                        (roundingAmount > 0 ? `• Pembulatan ke atas: + ${formatRupiah(roundingAmount)}\n` : '');
+                }
+
+                latestEstimationMessage = `Halo Cipta Grafika, saya ingin melanjutkan pesanan Brosur (${brosurQueue.length} item):\n\n` +
+                    `${itemBlocks}\n\n` +
+                    promoWaLine +
+                    `• Total Estimasi: *${formatRupiah(grandTotal)}* (Total ${totalPcsAll.toLocaleString('id-ID')} lembar)\n\n` +
+                    `Mohon informasi langkah selanjutnya dan jadwal produksinya. Terima kasih!`;
+            } else if (latestActiveBrosurPayload) {
+                const { data: d, method, productName, sizeName, materialName, printSides } = latestActiveBrosurPayload;
+                const totalRims = (totalPcsAll / 500).toFixed(1).replace('.0', '');
+                const sidesStr = printSides === 2 ? '2 Sisi (Bolak-Balik)' : '1 Sisi (1 Muka)';
+                const qtyStr = totalPcsAll >= 500
+                    ? `${totalPcsAll.toLocaleString('id-ID')} lembar (${totalRims} Rim)`
+                    : `${totalPcsAll.toLocaleString('id-ID')} lembar`;
+                const unitPrice = totalPcsAll > 0 ? Math.round(grandTotal / totalPcsAll) : 0;
+
+                let promoWaLine = '';
+                if (discountAmount > 0 && activePromoMeta) {
+                    promoWaLine = `• Subtotal: ${formatRupiah(baseSubtotal)}\n` +
+                        `• Diskon Promo: ${activePromoMeta.name} (${activePromoMeta.code} - ${activePromoMeta.percentage}%)\n` +
+                        `• Hemat Diskon: - ${formatRupiah(discountAmount)}\n`;
+                }
+
+                latestEstimationMessage = `Halo Cipta Grafika, saya ingin melanjutkan pesanan Brosur:\n\n` +
+                    `• Produk: ${productName} (${sizeName})\n` +
+                    `• Bahan Kertas: ${materialName}\n` +
+                    `• Sisi Cetak: ${sidesStr}\n` +
+                    `• Jumlah: ${qtyStr}\n` +
+                    promoWaLine +
+                    `• Total Estimasi: ${formatRupiah(grandTotal)} (${formatRupiah(unitPrice)} / pcs)\n` +
+                    `• Jalur Mesin: ${method === 'digital' ? 'Digital Print A3+ (Express)' : 'Mesin Offset SM 52 (Massal)'}\n\n` +
+                    `Mohon informasi langkah selanjutnya dan jadwal produksinya. Terima kasih!`;
+            }
+
+            if (continueBtn) continueBtn.disabled = false;
+        }
+
+        if (addQueueBtn) {
+            addQueueBtn.addEventListener('click', function() {
+                if (!latestActiveBrosurPayload) return;
+                const qItem = buildBrosurQueueItem(latestActiveBrosurPayload);
+                brosurQueue.push(qItem);
+                refreshBrosurSummaryTotals();
+
+                const origHtml = addQueueBtn.innerHTML;
+                addQueueBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i> <span>Ditambahkan ke Daftar!</span>';
+                setTimeout(() => {
+                    addQueueBtn.innerHTML = origHtml;
+                }, 1400);
+            });
+        }
+
+        document.getElementById('brosurUserQueueList')?.addEventListener('click', function(e) {
+            const previewBtn = e.target.closest('[data-preview-brosur-queue-id]');
+            if (previewBtn) {
+                const qId = parseInt(previewBtn.getAttribute('data-preview-brosur-queue-id'), 10);
+                const idx = brosurQueue.findIndex(it => it.queueId === qId);
+                if (idx !== -1 && brosurQueue[idx].layoutSnapshot) {
+                    openUserBrosurLayoutModal(
+                        brosurQueue[idx].layoutSnapshot,
+                        `Preview Layout Item #${idx + 1} · ${brosurQueue[idx].productName}`
+                    );
+                }
+                return;
+            }
+
+            const removeBtn = e.target.closest('[data-remove-brosur-queue-id]');
+            if (!removeBtn) return;
+            const id = parseInt(removeBtn.getAttribute('data-remove-brosur-queue-id'), 10);
+            brosurQueue = brosurQueue.filter(it => it.queueId !== id);
+            refreshBrosurSummaryTotals();
+        });
+
+        document.getElementById('btnClearUserBrosurQueue')?.addEventListener('click', function() {
+            brosurQueue = [];
+            refreshBrosurSummaryTotals();
+        });
+
         // 7. Kalkulasi via AJAX
         async function calculateBrosur() {
             if (loadingIndicator) loadingIndicator.style.display = 'flex';
             if (continueBtn) continueBtn.disabled = true;
+            if (addQueueBtn) addQueueBtn.disabled = true;
 
             try {
                 const response = await fetch("{{ route('user_preview_brosur_estimation') }}", {
@@ -255,62 +532,50 @@
                 if (!res.success) {
                     console.error('Calculation Error:', res.message);
                     if (appliedPromoCode) {
+                        activePromoMeta = null;
                         setPromoStatus(res.message || 'Kode promo tidak valid.', true);
                     }
+                    refreshBrosurSummaryTotals();
                     return;
                 }
 
                 const d = res.data;
                 const method = res.method;
+                activePromoMeta = d.promo || null;
 
-                // Update Summary Info
+                latestActiveBrosurPayload = {
+                    data: d,
+                    method,
+                    productName: selectedProductName,
+                    sizeName: selectedSizeName,
+                    materialName: selectedMaterialName,
+                    printSides: selectedPrintSides
+                };
+
+                // Update Summary Info Item Aktif
                 if (summarySize) summarySize.textContent = `${selectedProductName} (${selectedSizeName})`;
                 if (summaryMaterial) summaryMaterial.textContent = selectedMaterialName;
                 if (summarySides) summarySides.textContent = selectedPrintSides === 2 ? '2 Sisi (Bolak-Balik)' : '1 Sisi (1 Muka)';
 
-                const totalPcs = method === 'digital' ? d.specs.pieces : d.input.total_pcs;
+                const totalPcs = method === 'digital' ? Number(d.specs?.pieces || 0) : Number(d.input?.total_pcs || 0);
                 const totalRims = (totalPcs / 500).toFixed(1).replace('.0', '');
                 if (summaryQty) {
-                    summaryQty.textContent = totalPcs >= 500 ? `${totalPcs.toLocaleString('id-ID')} Lembar (${totalRims} Rim)` : `${totalPcs.toLocaleString('id-ID')} Lembar`;
+                    summaryQty.textContent = totalPcs >= 500
+                        ? `${totalPcs.toLocaleString('id-ID')} Lembar (${totalRims} Rim)`
+                        : `${totalPcs.toLocaleString('id-ID')} Lembar`;
                 }
 
-                const unitPrice = d.totals.selling_price_per_pcs;
+                const itemSubtotal = Number(d.totals?.subtotal ?? d.totals?.total_selling_price) || 0;
+                const unitPrice = totalPcs > 0 ? (itemSubtotal / totalPcs) : Number(d.totals?.selling_price_per_pcs || 0);
                 if (summaryUnitPrice) summaryUnitPrice.textContent = formatRupiah(unitPrice) + ' / pcs';
+                if (activeItemSubtotalText) activeItemSubtotalText.textContent = formatRupiah(itemSubtotal);
+                if (addQueueBtn) addQueueBtn.disabled = false;
 
-                const grandTotal = d.totals.total_selling_price;
-                if (grandTotalText) grandTotalText.textContent = formatRupiah(grandTotal);
-
-                if (perRimText) {
-                    if (totalPcs >= 500 && method === 'offset') {
-                        perRimText.textContent = `(${formatRupiah(d.totals.selling_price_per_rim)} / rim)`;
-                    } else {
-                        perRimText.textContent = `(${totalPcs} lembar × ${formatRupiah(unitPrice)})`;
-                    }
-                }
-
-                // Update Promo & Discount Row
+                // Update Promo Status Message
                 if (d.promo && d.totals.discount_amount > 0) {
-                    if (discountSection) discountSection.style.display = 'block';
-                    if (subtotalRow) subtotalRow.removeAttribute('hidden');
-                    if (subtotalText) subtotalText.textContent = formatRupiah(d.totals.subtotal);
-                    if (discountRow) discountRow.removeAttribute('hidden');
-                    if (discountLabel) discountLabel.textContent = `Diskon (${d.promo.percentage}%):`;
-                    if (discountAmountText) discountAmountText.textContent = `- ${formatRupiah(d.totals.discount_amount)}`;
-                    if (d.totals.rounding_amount > 0) {
-                        if (roundingRow) roundingRow.style.display = 'flex';
-                        if (roundingAmountText) roundingAmountText.textContent = `+ ${formatRupiah(d.totals.rounding_amount)}`;
-                    } else {
-                        if (roundingRow) roundingRow.style.display = 'none';
-                    }
                     setPromoStatus(`Promo ${d.promo.code} diterapkan: diskon ${d.promo.percentage}%.`, false);
-                } else {
-                    if (discountSection) discountSection.style.display = 'none';
-                    if (subtotalRow) subtotalRow.setAttribute('hidden', '');
-                    if (discountRow) discountRow.setAttribute('hidden', '');
-                    if (roundingRow) roundingRow.style.display = 'none';
-                    if (!appliedPromoCode) {
-                        setPromoStatus(promoCodeInput?.value ? 'Klik Terapkan untuk memeriksa kode promo.' : 'Diskon dihitung dari master promo setelah kode diterapkan.', false);
-                    }
+                } else if (!appliedPromoCode) {
+                    setPromoStatus(promoCodeInput?.value ? 'Klik Terapkan untuk memeriksa kode promo.' : 'Diskon dihitung dari master promo setelah kode diterapkan.', false);
                 }
 
                 // Update Method Badge
@@ -326,34 +591,12 @@
                     }
                 }
 
-                // Update WhatsApp Message
-                const sidesStr = selectedPrintSides === 2 ? '2 Sisi (Bolak-Balik)' : '1 Sisi (1 Muka)';
-                const qtyStr = totalPcs >= 500 ? `${totalPcs.toLocaleString('id-ID')} lembar (${totalRims} Rim)` : `${totalPcs.toLocaleString('id-ID')} lembar`;
-                let promoWaLine = '';
-                if (d.promo && d.totals.discount_amount > 0) {
-                    promoWaLine = `• Diskon Promo: ${d.promo.name} (${d.promo.code} - ${d.promo.percentage}%)\n` +
-                        `• Hemat Diskon: - ${formatRupiah(d.totals.discount_amount)}\n`;
-                }
-
-                latestEstimationMessage = `Halo Cipta Grafika, saya ingin melanjutkan pesanan Brosur:\n\n` +
-                    `• Produk: ${selectedProductName} (${selectedSizeName})\n` +
-                    `• Bahan Kertas: ${selectedMaterialName}\n` +
-                    `• Sisi Cetak: ${sidesStr}\n` +
-                    `• Jumlah: ${qtyStr}\n` +
-                    (promoWaLine ? `• Subtotal: ${formatRupiah(d.totals.subtotal)}\n` + promoWaLine : '') +
-                    `• Total Estimasi: ${formatRupiah(grandTotal)} (${formatRupiah(unitPrice)} / pcs)\n` +
-                    `• Jalur Mesin: ${method === 'digital' ? 'Digital Print A3+ (Express)' : 'Mesin Offset SM 52 (Massal)'}\n\n` +
-                    `Mohon informasi langkah selanjutnya dan jadwal produksinya. Terima kasih!`;
-
-                if (continueBtn) {
-                    continueBtn.disabled = false;
-                }
-
-                updateUserBrosurLayoutPreview(d, method);
+                updateUserBrosurLayoutPreview(latestActiveBrosurPayload);
+                refreshBrosurSummaryTotals();
 
             } catch (err) {
                 console.error('AJAX Error:', err);
-                if (continueBtn) continueBtn.disabled = true;
+                refreshBrosurSummaryTotals();
             } finally {
                 if (loadingIndicator) loadingIndicator.style.display = 'none';
             }
@@ -369,9 +612,10 @@
         }
 
         /* =====================================================================
-           PREVIEW LAYOUT CETAK BROSUR & FLYER (USER - DARK & LIGHT)
+           PREVIEW LAYOUT CETAK BROSUR & FLYER (ITEM AKTIF & PER ITEM DAFTAR)
            ===================================================================== */
         let activeBrosurLayoutPayload = null;
+        let modalBrosurLayoutPayload = null;
 
         function drawBrosurSheetSvg(svg, sheetWidth, sheetHeight, pieceWidth, pieceHeight, count, label) {
             if (!svg) return;
@@ -463,9 +707,9 @@
             svg.setAttribute('viewBox', `0 0 ${viewWidth} ${viewHeight}`);
         }
 
-        function renderUserBrosurLayoutDiagrams() {
+        function renderUserBrosurLayoutThumbnail() {
             if (!activeBrosurLayoutPayload) return;
-            const { data, method } = activeBrosurLayoutPayload;
+            const { data, method, productName, sizeName } = activeBrosurLayoutPayload;
             const digital = method === 'digital';
 
             const box = document.getElementById('userBrosurLayoutPreviewBox');
@@ -476,10 +720,36 @@
 
             box.hidden = false;
             const up = Number(data.product?.up_per_sheet) || 1;
-            const productName = data.product?.name || selectedProductName || 'Brosur';
-            const materialName = data.material?.name || selectedMaterialName || '-';
-            const sides = digital ? Number(data.specs?.print_sides) : Number(data.input?.print_sides);
 
+            if (digital) {
+                const sName = String(data.product?.size_name || sizeName || '').toUpperCase();
+                const pieceW = Number(data.product?.final_width) || (sName.includes('A4') ? 21 : 14.8);
+                const pieceH = Number(data.product?.final_length) || (sName.includes('A4') ? 29.7 : 21);
+                if (meta) meta.textContent = 'Digital Print A3+';
+                if (label) label.textContent = `${up} up / lembar A3+ · ${data.specs?.a3_sheets_needed || 0} lembar`;
+                drawBrosurSheetSvg(thumbSvg, 32.5, 48.5, pieceW, pieceH, up, 'up');
+            } else {
+                const pressW = Number(data.product?.print_sheet_width) || 32.5;
+                const pressH = Number(data.product?.print_sheet_length) || 45;
+                const prodW = Number(data.product?.final_width) || 10;
+                const prodH = Number(data.product?.final_length) || 14.8;
+                const planoYield = Number(data.product?.plano_cut_yield) || 1;
+                if (meta) meta.textContent = 'Offset SM 52';
+                if (label) label.textContent = `${up} up/lembar · ${planoYield} lembar/plano`;
+                drawBrosurSheetSvg(thumbSvg, pressW, pressH, prodW, prodH, up, 'up');
+            }
+        }
+
+        function renderUserBrosurModalDiagrams(payload, customTitle) {
+            if (!payload) return;
+            const { data, method, productName, sizeName, materialName, printSides } = payload;
+            const digital = method === 'digital';
+            const up = Number(data.product?.up_per_sheet) || 1;
+            const resolvedProduct = data.product?.name || productName || 'Brosur';
+            const resolvedMaterial = data.material?.name || materialName || '-';
+            const sides = digital ? Number(data.specs?.print_sides || printSides) : Number(data.input?.print_sides || printSides);
+
+            const titleEl = document.getElementById('userBrosurLayoutPreviewTitle');
             const modalMeta = document.getElementById('userBrosurLayoutModalMeta');
             const pressTitle = document.getElementById('userBrosurPressTitle');
             const pressCaption = document.getElementById('userBrosurPressCaption');
@@ -489,17 +759,17 @@
             const planoSvg = document.getElementById('userBrosurPlanoSvg');
             const diagramsGrid = document.getElementById('userBrosurLayoutDiagrams');
 
+            if (titleEl) {
+                titleEl.textContent = customTitle || `Preview Layout Cetak · ${resolvedProduct}`;
+            }
             if (modalMeta) {
-                modalMeta.textContent = `${productName} · ${materialName} · ${digital ? 'Digital Print A3+' : 'Offset SM 52'} · ${sides === 2 ? '2 sisi' : '1 sisi'}`;
+                modalMeta.textContent = `${resolvedProduct} · ${resolvedMaterial} · ${digital ? 'Digital Print A3+' : 'Offset SM 52'} · ${sides === 2 ? '2 sisi' : '1 sisi'}`;
             }
 
             if (digital) {
-                const sizeName = String(data.product?.size_name || selectedSizeName || '').toUpperCase();
-                const pieceW = Number(data.product?.final_width) || (sizeName.includes('A4') ? 21 : 14.8);
-                const pieceH = Number(data.product?.final_length) || (sizeName.includes('A4') ? 29.7 : 21);
-                if (meta) meta.textContent = 'Digital Print A3+';
-                if (label) label.textContent = `${up} up / lembar A3+ · ${data.specs?.a3_sheets_needed || 0} lembar`;
-                drawBrosurSheetSvg(thumbSvg, 32.5, 48.5, pieceW, pieceH, up, 'up');
+                const sName = String(data.product?.size_name || sizeName || '').toUpperCase();
+                const pieceW = Number(data.product?.final_width) || (sName.includes('A4') ? 21 : 14.8);
+                const pieceH = Number(data.product?.final_length) || (sName.includes('A4') ? 29.7 : 21);
 
                 if (pressTitle) pressTitle.textContent = 'Susunan produk pada lembar A3+';
                 if (pressCaption) pressCaption.textContent = `${data.specs?.pieces || 0} pcs · ${data.specs?.a3_sheets_needed || 0} lembar A3+ dibutuhkan`;
@@ -515,10 +785,6 @@
                 const planoW = Number(data.material?.width) || pressW;
                 const planoH = Number(data.material?.length) || pressH;
 
-                if (meta) meta.textContent = 'Offset SM 52';
-                if (label) label.textContent = `${up} up/lembar · ${planoYield} lembar/plano`;
-                drawBrosurSheetSvg(thumbSvg, pressW, pressH, prodW, prodH, up, 'up');
-
                 if (pressTitle) pressTitle.textContent = 'Susunan produk pada lembar mesin';
                 if (pressCaption) pressCaption.textContent = `${prodW} × ${prodH} cm · ${up} up per lembar mesin`;
                 drawBrosurSheetSvg(pressSvg, pressW, pressH, prodW, prodH, up, 'up');
@@ -530,15 +796,25 @@
             }
         }
 
-        function updateUserBrosurLayoutPreview(data, method) {
-            if (!data) {
+        function openUserBrosurLayoutModal(payload, customTitle) {
+            const modal = document.getElementById('modalUserBrosurLayoutPreview');
+            if (!modal || !payload) return;
+            modalBrosurLayoutPayload = { payload, customTitle };
+            renderUserBrosurModalDiagrams(payload, customTitle);
+            modal.style.display = 'flex';
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function updateUserBrosurLayoutPreview(payload) {
+            if (!payload) {
                 activeBrosurLayoutPayload = null;
                 const box = document.getElementById('userBrosurLayoutPreviewBox');
                 if (box) box.hidden = true;
                 return;
             }
-            activeBrosurLayoutPayload = { data, method };
-            renderUserBrosurLayoutDiagrams();
+            activeBrosurLayoutPayload = payload;
+            renderUserBrosurLayoutThumbnail();
         }
 
         (function initUserBrosurLayoutModal() {
@@ -554,10 +830,10 @@
 
             openBtn.addEventListener('click', function() {
                 if (!activeBrosurLayoutPayload) return;
-                renderUserBrosurLayoutDiagrams();
-                modal.style.display = 'flex';
-                modal.setAttribute('aria-hidden', 'false');
-                document.body.style.overflow = 'hidden';
+                openUserBrosurLayoutModal(
+                    activeBrosurLayoutPayload,
+                    `Preview Layout Item Aktif · ${activeBrosurLayoutPayload.productName || 'Brosur'}`
+                );
             });
 
             modal.addEventListener('click', function(e) {
@@ -572,7 +848,10 @@
 
             const themeObserver = new MutationObserver(function() {
                 if (activeBrosurLayoutPayload) {
-                    renderUserBrosurLayoutDiagrams();
+                    renderUserBrosurLayoutThumbnail();
+                }
+                if (modal.style.display === 'flex' && modalBrosurLayoutPayload) {
+                    renderUserBrosurModalDiagrams(modalBrosurLayoutPayload.payload, modalBrosurLayoutPayload.customTitle);
                 }
             });
             themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -582,4 +861,3 @@
         updateQtyMeta();
         calculateBrosur();
     });
-

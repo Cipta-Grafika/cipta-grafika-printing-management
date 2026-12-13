@@ -29,6 +29,15 @@
         const btnAddToCart = document.getElementById('btnPlakatAddToCart');
 
         const whatsappNumber = '6285212821022';
+        const plakatQueue = typeof window.initMerchandiseUserQueue === 'function'
+            ? window.initMerchandiseUserQueue({
+                prefix: 'plakat',
+                productLabel: 'Plakat Cinderamata (20x15 cm)',
+                whatsappNumber: whatsappNumber,
+                grandTotalEl: summaryTotalPrice,
+                whatsappAnchor: btnWhatsApp
+            })
+            : null;
 
         // Master data varian plakat dari database
         const dbItems = @json($plakatItems ?? []);
@@ -161,39 +170,51 @@
                 }
             });
 
-            // Update WhatsApp CTA Link
-            if (btnWhatsApp) {
-                const notes = customNotes?.value?.trim() || '';
-                const specLines = [
-                    'Halo Admin Cipta Grafika, saya ingin memesan *Plakat Cinderamata (20x15 cm)*:',
-                    '',
-                    `• *Bahan*: ${selectedMaterial === 'kayu' ? 'Kayu Solid + Box' : 'Akrilik Cetak UV'}`,
-                ];
+            // Update WhatsApp CTA Link & Multi-Item Queue
+            const notes = customNotes?.value?.trim() || '';
+            const specLines = [
+                'Halo Admin Cipta Grafika, saya ingin memesan *Plakat Cinderamata (20x15 cm)*:',
+                '',
+                `• *Bahan*: ${selectedMaterial === 'kayu' ? 'Kayu Solid + Box' : 'Akrilik Cetak UV'}`,
+            ];
 
-                if (selectedMaterial === 'akrilik') {
-                    specLines.push(`• *Ketebalan*: ${selectedThickness.toUpperCase()}`);
-                    specLines.push(`• *Dudukan*: ${selectedBase === 'hitam' ? 'Dudukan Hitam Elegan' : 'Dudukan Akrilik Bening'}`);
-                    specLines.push(`• *Kemasan*: ${selectedBox === 'box' ? 'Termasuk Box Beludru (+ Box)' : 'Tanpa Box'}`);
-                } else {
-                    specLines.push('• *Kemasan*: Termasuk Box Beludru Eksklusif');
-                }
+            if (selectedMaterial === 'akrilik') {
+                specLines.push(`• *Ketebalan*: ${selectedThickness.toUpperCase()}`);
+                specLines.push(`• *Dudukan*: ${selectedBase === 'hitam' ? 'Dudukan Hitam Elegan' : 'Dudukan Akrilik Bening'}`);
+                specLines.push(`• *Kemasan*: ${selectedBox === 'box' ? 'Termasuk Box Beludru (+ Box)' : 'Tanpa Box'}`);
+            } else {
+                specLines.push('• *Kemasan*: Termasuk Box Beludru Eksklusif');
+            }
 
-                specLines.push(`• *Ukuran*: 20 x 15 cm`);
-                specLines.push(`• *Jumlah*: ${currentQty} pcs`);
-                specLines.push(`• *Harga Satuan*: ${formatRupiah(unitPrice)}`);
-                if (hasDesignFee) {
-                    specLines.push(`• *Jasa Desain Grafis*: ${formatRupiah(DESIGN_FEE_AMOUNT)}`);
-                }
-                specLines.push(`• *Total Estimasi*: ${formatRupiah(totalPrice)}`);
+            specLines.push(`• *Ukuran*: 20 x 15 cm`);
+            specLines.push(`• *Jumlah*: ${currentQty} pcs`);
+            specLines.push(`• *Harga Satuan*: ${formatRupiah(unitPrice)}`);
+            if (hasDesignFee) {
+                specLines.push(`• *Jasa Desain Grafis*: ${formatRupiah(DESIGN_FEE_AMOUNT)}`);
+            }
+            specLines.push(`• *Total Estimasi*: ${formatRupiah(totalPrice)}`);
 
-                if (notes) {
-                    specLines.push(`• *Keterangan Acara / Tulisan*:\n${notes}`);
-                } else {
-                    specLines.push('• *Keterangan Acara*: (file/tulisan akan saya kirimkan detailnya)');
-                }
+            if (notes) {
+                specLines.push(`• *Keterangan Acara / Tulisan*:\n${notes}`);
+            } else {
+                specLines.push('• *Keterangan Acara*: (file/tulisan akan saya kirimkan detailnya)');
+            }
 
-                specLines.push('', 'Mohon info ketersediaan dan proses pemesanannya. Terima kasih!');
+            specLines.push('', 'Mohon info ketersediaan dan proses pemesanannya. Terima kasih!');
 
+            const matLabel = selectedMaterial === 'kayu'
+                ? 'Plakat Kayu Solid + Box'
+                : `Akrilik UV ${selectedThickness.toUpperCase()} (${selectedBase === 'hitam' ? 'Dudukan Hitam' : 'Dudukan Akrilik'}, ${selectedBox === 'box' ? 'Dengan Box' : 'Tanpa Box'})`;
+            const plakatSpecs = `${currentQty} pcs · ${formatRupiah(unitPrice)}/pcs${hasDesignFee ? ' + Desain' : ''}`;
+
+            if (plakatQueue) {
+                plakatQueue.syncActiveItem({
+                    title: matLabel,
+                    specsSummary: plakatSpecs,
+                    subtotal: totalPrice,
+                    singleWhatsappMessage: specLines.join('\n')
+                });
+            } else if (btnWhatsApp) {
                 btnWhatsApp.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(specLines.join('\n'))}`;
             }
         }

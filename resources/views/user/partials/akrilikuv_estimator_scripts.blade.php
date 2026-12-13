@@ -12,6 +12,15 @@
 
         const whatsappNumber = '6285212821022';
         let latestEstimationMessage = '';
+        const akrilikQueue = typeof window.initMerchandiseUserQueue === 'function'
+            ? window.initMerchandiseUserQueue({
+                prefix: 'akrilikUv',
+                productLabel: 'Merchandise Akrilik UV',
+                whatsappNumber: whatsappNumber,
+                grandTotalEl: grandTotalText,
+                onMessageChange: (msg) => { latestEstimationMessage = msg; }
+            })
+            : null;
 
         // Master Data dari Database (m_akrilik_uv_pricings)
         const dbItems = @json($akrilikUvItems ?? []);
@@ -63,8 +72,8 @@
             if (summaryUnitPrice) summaryUnitPrice.textContent = `${formatRupiah(unitPrice)} / pcs`;
             if (grandTotalText) grandTotalText.textContent = formatRupiah(grandTotal);
 
-            // Siapkan Pesan WhatsApp
-            latestEstimationMessage =
+            // Siapkan Pesan WhatsApp & Multi-Item Queue
+            const singleMsg =
                 `Halo Cipta Grafika, saya ingin konsultasi dan pesan Merchandise Akrilik UV:\n\n` +
                 `*Rincian Estimasi Pesanan:*\n` +
                 `• Produk: ${currentItem.name}\n` +
@@ -73,6 +82,17 @@
                 `• Harga Satuan: ${formatRupiah(unitPrice)} / pcs\n` +
                 `• Total Estimasi: *${formatRupiah(grandTotal)}*\n\n` +
                 `Mohon informasi mengenai pengiriman file desain dan estimasi waktu pembuatannya. Terima kasih!`;
+
+            if (akrilikQueue) {
+                akrilikQueue.syncActiveItem({
+                    title: currentItem.name,
+                    specsSummary: `${currentItem.spec || 'Akrilik Bening 3 mm · UV 2 Muka'} · ${currentQty} pcs · ${formatRupiah(unitPrice)}/pcs`,
+                    subtotal: grandTotal,
+                    singleWhatsappMessage: singleMsg
+                });
+            } else {
+                latestEstimationMessage = singleMsg;
+            }
         }
 
         // Variant Button Listener

@@ -18,6 +18,15 @@
 
         const whatsappNumber = '6285212821022';
         let latestEstimationMessage = '';
+        const lanyardQueue = typeof window.initMerchandiseUserQueue === 'function'
+            ? window.initMerchandiseUserQueue({
+                prefix: 'lanyard',
+                productLabel: 'Tali Lanyard & ID Card Custom',
+                whatsappNumber: whatsappNumber,
+                grandTotalEl: grandTotalText,
+                onMessageChange: (msg) => { latestEstimationMessage = msg; }
+            })
+            : null;
 
         // Master Tabel Harga Dinamis dari Database (m_lanyard_pricings)
         const dbTiers = @json($lanyardTiers ?? []);
@@ -162,7 +171,7 @@
             }
 
             // Update WhatsApp Link Message
-            latestEstimationMessage =
+            const singleMsg =
                 `Halo Cipta Grafika, saya ingin melanjutkan pemesanan Lanyard:\n\n` +
                 `• Produk: Tali Lanyard & ID Card Custom\n` +
                 `• Lebar Tali: ${widthName}\n` +
@@ -171,6 +180,17 @@
                 `• Harga Satuan: ${formatRupiah(unitPrice)} / pcs\n` +
                 `• Total Estimasi: ${formatRupiah(grandTotal)}\n\n` +
                 `Mohon panduan pengiriman file desain logo dan jadwal produksinya. Terima kasih!`;
+
+            if (lanyardQueue) {
+                lanyardQueue.syncActiveItem({
+                    title: `${widthName} · ${packageName}`,
+                    specsSummary: `${currentQty.toLocaleString('id-ID')} pcs (${activeTier.label}) · ${formatRupiah(unitPrice)}/pcs`,
+                    subtotal: grandTotal,
+                    singleWhatsappMessage: singleMsg
+                });
+            } else {
+                latestEstimationMessage = singleMsg;
+            }
         }
 
         // Event: Pilihan Lebar Tali

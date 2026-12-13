@@ -182,6 +182,11 @@
                 </div>
             </div>
 
+            @include('user.partials.merchandise_queue_panel', [
+                'prefix' => 'lanyard',
+                'itemHint' => 'Ingin pesan beberapa varian lebar atau paket lanyard sekaligus? Klik tombol di atas untuk menggabungkan.'
+            ])
+
             <!-- Divider -->
             <div class="border-t border-zinc-200 dark:border-zinc-700 my-4"></div>
 

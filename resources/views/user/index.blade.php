@@ -27,8 +27,9 @@
                     </h1>
                     <p
                         class="reveal d2 text-base md:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-xl mb-9">
-                        Dari cetak A3+ hingga Large Format, pilih produk, material, dan finishing yang sesuai—lalu lihat
-                        estimasi harga sebelum memesan.
+                        Mulai dari Digital Print A3+, Spanduk &amp; Large Format, Brosur &amp; Kalender, Identitas Korporat,
+                        Formulir Administrasi, hingga Souvenir &amp; Merchandise—pilih material dan finishing sesuai kebutuhan,
+                        lalu cek estimasi harga sebelum memesan.
                     </p>
                     <div class="reveal d3 flex flex-wrap gap-4">
                         <a href="#products"
@@ -70,29 +71,37 @@
                         <div class="absolute -bottom-4 -left-4 w-24 h-24 rounded-full border-[10px] border-accent/20"
                             aria-hidden="true"></div>
                         <div
-                            class="relative aspect-[4/4.25] overflow-hidden rounded-[2rem] border border-white/70 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 shadow-2xl shadow-zinc-900/15">
-                            <img src="{{ asset('images/hero-printing-showcase.svg') }}"
-                                alt="Ilustrasi beragam produk cetak: brosur, kartu nama, kemasan, dan banner"
-                                loading="eager" class="absolute inset-0 w-full h-full object-cover">
-                            <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-zinc-950/10 to-transparent"
+                            class="relative aspect-[4/4.25] overflow-hidden rounded-[2rem] border border-zinc-200/80 dark:!border-white/15 bg-zinc-100 dark:bg-zinc-900 shadow-2xl shadow-zinc-900/15"
+                            x-data="{ heroLoaded: false }"
+                            x-init="$nextTick(() => { if ($refs.heroImg && $refs.heroImg.complete && $refs.heroImg.naturalWidth > 0) heroLoaded = true; })">
+                            <div x-show="!heroLoaded"
+                                class="absolute inset-0 bg-zinc-200 dark:bg-white/10 skeleton-wave transition-opacity duration-300"></div>
+                            <img x-ref="heroImg" src="{{ asset('images/hero-printing-showcase.jpg') }}"
+                                alt="Showcase produk cetak nyata Cipta Grafika: brosur, kalender, lanyard ID card, mug, plakat akrilik, buku nota, dan spanduk"
+                                loading="lazy" decoding="async"
+                                x-on:load="if ($el.naturalWidth > 0) heroLoaded = true"
+                                x-on:error="heroLoaded = true"
+                                class="absolute inset-0 w-full h-full object-cover opacity-0 transition-all duration-700"
+                                :class="heroLoaded ? '!opacity-100 scale-100' : 'opacity-0 scale-[1.02]'">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#0b162c]/90 via-[#0b162c]/20 to-transparent"
                                 aria-hidden="true"></div>
                             <div class="absolute inset-x-0 bottom-0 p-6 md:p-8">
                                 <span
                                     class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/15 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
                                     <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
-                                    A3+ · Large Format
+                                    A3+ · Large Format · Offset · Merchandise
                                 </span>
                                 <h2 class="mt-4 font-display font-bold text-2xl md:text-3xl text-white">
                                     Beragam Hasil Cetak
                                 </h2>
-                                <p class="mt-1 text-sm text-white/75">
-                                    Kartu nama · Brosur · Kemasan · Banner
+                                <p class="mt-1 text-sm text-white/80">
+                                    Brosur · Kalender · Spanduk · ID Card · Souvenir
                                 </p>
                             </div>
                         </div>
                         <div
-                            class="absolute -top-5 left-5 md:left-8 flex items-center gap-3 rounded-2xl border border-zinc-100 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 shadow-xl shadow-zinc-900/10">
-                            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                            class="absolute -top-5 left-5 md:left-8 flex items-center gap-3 rounded-2xl border border-white/20 bg-[#0b162c]/65 backdrop-blur-md px-4 py-3 shadow-xl shadow-black/20">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 text-accent">
                                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"
                                     aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
@@ -100,8 +109,8 @@
                                 </svg>
                             </span>
                             <span>
-                                <span class="block text-xs text-zinc-500 dark:text-zinc-400">Cetak sesuai kebutuhan</span>
-                                <span class="block text-sm font-semibold text-zinc-900 dark:text-white">Material & finishing
+                                <span class="block text-xs text-white/75">Cetak sesuai kebutuhan</span>
+                                <span class="block text-sm font-semibold text-white">Material &amp; finishing
                                     pilihan</span>
                             </span>
                         </div>
@@ -132,7 +141,7 @@
                             Pilihan produk
                         </span>
                         <span class="mt-1 block text-sm font-semibold text-zinc-800 dark:text-zinc-100">
-                            A3+ &amp; Large Format
+                            A3+, Large Format &amp; Merchandise
                         </span>
                     </span>
                 </div>
@@ -188,10 +197,17 @@
                     <article
                         class="project-card group flex h-full flex-col rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 shadow-sm hover:-translate-y-1 hover:border-accent dark:hover:!border-accent hover:shadow-xl hover:shadow-zinc-900/10 dark:hover:shadow-black/30 transition-all duration-300">
                         <a href="{{ $product['url'] }}"
-                            class="relative block photo-frame w-full h-52 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+                            class="relative block photo-frame w-full h-52 overflow-hidden bg-zinc-100 dark:bg-zinc-800"
+                            x-data="{ imgLoaded: false }"
+                            x-init="$nextTick(() => { if ($refs.cardImg && $refs.cardImg.complete && $refs.cardImg.naturalWidth > 0) imgLoaded = true; })">
                             @if ($product['cover_url'])
-                                <img src="{{ $product['cover_url'] }}" alt="{{ $product['title'] }}" loading="lazy" decoding="async"
-                                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                <div x-show="!imgLoaded"
+                                    class="absolute inset-0 bg-zinc-200 dark:bg-white/10 skeleton-wave transition-opacity duration-300"></div>
+                                <img x-ref="cardImg" src="{{ $product['cover_url'] }}" alt="{{ $product['title'] }}" loading="lazy" decoding="async"
+                                    x-on:load="if ($el.naturalWidth > 0) imgLoaded = true"
+                                    x-on:error="imgLoaded = true"
+                                    class="w-full h-full object-cover opacity-0 transition-all duration-700 group-hover:scale-105"
+                                    :class="imgLoaded ? '!opacity-100' : 'opacity-0'">
                             @else
                                 <div class="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-400">
                                     <i class="bi bi-image text-3xl" aria-hidden="true"></i>
@@ -321,11 +337,11 @@
 
                     <!-- FAQ 1 -->
                     <article
-                        class="faq-card reveal d1 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800 overflow-hidden hover:border-accent">
+                        class="faq-card reveal d1 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:!border-white/15 overflow-hidden hover:border-accent dark:hover:!border-accent">
                         <button type="button"
                             class="faq-toggle w-full flex items-center justify-between gap-6 p-6 text-left">
                             <span class="font-display font-bold text-lg text-zinc-900 dark:text-white">
-                                Bagaimana cara menemukan produk yang ingin saya cetak?
+                                Produk apa saja yang tersedia di katalog Cipta Grafika?
                             </span>
 
                             <span
@@ -338,8 +354,11 @@
                         <div class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-300">
                             <div class="overflow-hidden">
                                 <p class="px-6 pb-6 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                                    Jelajahi katalog produk, lalu pilih produk untuk melihat detail dan pilihan konfigurasi
-                                    yang tersedia. Katalog mencakup produk cetak A3+ dan Large Format.
+                                    Katalog mencakup Digital Print A3+, Spanduk &amp; Large Format (Banner, Sticker, Display),
+                                    Cetak Brosur &amp; Flyer (Offset &amp; A3+), Kalender Dinding &amp; Meja, Identitas Korporat
+                                    (Kartu PVC / ID Card, Papan Nama Dada, Tali Lanyard), Formulir Administrasi (Buku Nota NCR
+                                    &amp; HVS), hingga Souvenir &amp; Merchandise (Plakat Akrilik &amp; Kayu, Mug Sublimasi,
+                                    serta Gantungan Kunci &amp; Standee Akrilik UV).
                                 </p>
                             </div>
                         </div>
@@ -348,12 +367,12 @@
 
                     <!-- FAQ 2 -->
                     <article
-                        class="faq-card reveal d2 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800 overflow-hidden hover:border-accent">
+                        class="faq-card reveal d2 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:!border-white/15 overflow-hidden hover:border-accent dark:hover:!border-accent">
                         <button type="button"
                             class="faq-toggle w-full flex items-center justify-between gap-6 p-6 text-left">
 
                             <span class="font-display font-bold text-lg text-zinc-900 dark:text-white">
-                                Bagaimana cara melihat estimasi harga?
+                                Bagaimana cara menghitung estimasi harga untuk 1 item atau beberapa item sekaligus?
                             </span>
 
                             <span
@@ -366,9 +385,10 @@
                         <div class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-300">
                             <div class="overflow-hidden">
                                 <p class="px-6 pb-6 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                                    Buka halaman detail produk, pilih lokasi dan jenis harga, lalu lengkapi material,
-                                    ukuran, jumlah, serta finishing yang tersedia. Estimasi akan diperbarui berdasarkan
-                                    konfigurasi tersebut.
+                                    Buka halaman detail produk, lalu lengkapi material/varian, ukuran, jumlah, dan finishing.
+                                    Estimasi biaya akan dihitung otomatis secara real-time. Untuk kebutuhan lebih dari satu varian
+                                    atau spesifikasi (termasuk multi-ukuran pada A3+ &amp; Large Format), gunakan tombol
+                                    <strong>Tambah ke Daftar Item Pesanan</strong> agar total gabungan langsung terakumulasi.
                                 </p>
                             </div>
                         </div>
@@ -377,12 +397,12 @@
 
                     <!-- FAQ 3 -->
                     <article
-                        class="faq-card reveal d3 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800 overflow-hidden hover:border-accent">
+                        class="faq-card reveal d3 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:!border-white/15 overflow-hidden hover:border-accent dark:hover:!border-accent">
                         <button type="button"
                             class="faq-toggle w-full flex items-center justify-between gap-6 p-6 text-left">
 
                             <span class="font-display font-bold text-lg text-zinc-900 dark:text-white">
-                                Mengapa pilihan material bisa berbeda?
+                                Apakah tersedia preview layout atau mockup sebelum memesan?
                             </span>
 
                             <span
@@ -395,8 +415,10 @@
                         <div class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-300">
                             <div class="overflow-hidden">
                                 <p class="px-6 pb-6 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                                    Pilihan material mengikuti lokasi dan kategori produk. Untuk kategori Display, pilihan
-                                    juga disesuaikan dengan nama produk Display yang sedang Anda lihat.
+                                    Ya. Produk Digital Print A3+ dan Large Format dilengkapi <strong>Preview Layout</strong>
+                                    (termasuk susunan multi-ukuran pada lembar A3+ maupun lebar roll), Cetak Brosur menampilkan
+                                    ilustrasi pembagian kertas plano/mesin, dan produk Kalender menyediakan <strong>Preview
+                                    Mockup Halaman</strong> (1 s/d 13 lembar) sesuai tipe dinding atau meja.
                                 </p>
                             </div>
                         </div>
@@ -404,7 +426,7 @@
 
                     <!-- FAQ 4 -->
                     <article
-                        class="faq-card reveal d4 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800 overflow-hidden hover:border-accent">
+                        class="faq-card reveal d4 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:!border-white/15 overflow-hidden hover:border-accent dark:hover:!border-accent">
                         <button type="button"
                             class="faq-toggle w-full flex items-center justify-between gap-6 p-6 text-left">
                             <span class="font-display font-bold text-lg text-zinc-900 dark:text-white">
@@ -418,9 +440,9 @@
                         <div class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-300">
                             <div class="overflow-hidden">
                                 <p class="px-6 pb-6 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                                    Saat ini produk dan material yang tersedia di katalog hanya dapat dipesan melalui
-                                    lokasi atau cabang Purwakarta. Lokasi atau cabang lainnya belum tersedia untuk
-                                    pemesanan melalui katalog ini.
+                                    Saat ini pemesanan melalui katalog online diproses melalui lokasi/cabang Purwakarta.
+                                    Untuk kebutuhan cabang lain atau pengiriman ke luar kota, Anda dapat langsung berkonsultasi
+                                    dengan tim kami melalui tombol WhatsApp Admin.
                                 </p>
                             </div>
                         </div>
@@ -428,11 +450,11 @@
 
                     <!-- FAQ 5 -->
                     <article
-                        class="faq-card reveal d5 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800 overflow-hidden hover:border-accent">
+                        class="faq-card reveal d5 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:!border-white/15 overflow-hidden hover:border-accent dark:hover:!border-accent">
                         <button type="button"
                             class="faq-toggle w-full flex items-center justify-between gap-6 p-6 text-left">
                             <span class="font-display font-bold text-lg text-zinc-900 dark:text-white">
-                                Bagaimana jika ukuran material yang saya butuhkan tidak tersedia?
+                                Bagaimana jika ukuran material Large Format atau pilihan laminasi saya berbeda?
                             </span>
                             <span
                                 class="faq-icon shrink-0 text-2xl font-light text-accent transition-transform duration-300">
@@ -442,9 +464,10 @@
                         <div class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-300">
                             <div class="overflow-hidden">
                                 <p class="px-6 pb-6 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                                    Masukkan panjang dan lebar produk pada form. Jika ukuran material custom tersedia,
-                                    pilih ukuran referensi terlebih dahulu, kemudian pilih “Custom / Input Manual” dan
-                                    isi lebar material yang dibutuhkan.
+                                    Masukkan panjang dan lebar produk pada form (Anda juga dapat menambahkan beberapa ukuran
+                                    sekaligus pada bahan yang sama). Jika opsi ukuran material custom tersedia, pilih ukuran
+                                    referensi terlebih dahulu lalu pilih “Custom / Input Manual”. Untuk laminasi, pilih opsi
+                                    yang sesuai atau pilih “Tanpa Laminasi”.
                                 </p>
                             </div>
                         </div>
@@ -452,11 +475,11 @@
 
                     <!-- FAQ 6 -->
                     <article
-                        class="faq-card reveal d6 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800 overflow-hidden hover:border-accent">
+                        class="faq-card reveal d6 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:!border-white/15 overflow-hidden hover:border-accent dark:hover:!border-accent">
                         <button type="button"
                             class="faq-toggle w-full flex items-center justify-between gap-6 p-6 text-left">
                             <span class="font-display font-bold text-lg text-zinc-900 dark:text-white">
-                                Apakah laminasi wajib dipilih?
+                                Format file desain apa yang sebaiknya disiapkan sebelum memesan?
                             </span>
                             <span
                                 class="faq-icon shrink-0 text-2xl font-light text-accent transition-transform duration-300">
@@ -466,8 +489,9 @@
                         <div class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-300">
                             <div class="overflow-hidden">
                                 <p class="px-6 pb-6 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                                    Tidak. Jika tidak membutuhkan laminasi, pilih “Tanpa Laminasi”. Jika memilih
-                                    laminasi, lengkapi ukuran laminasi yang tersedia agar estimasi dapat dihitung.
+                                    Siapkan file siap cetak dengan resolusi tinggi (minimal 300 dpi untuk cetak kecil/A3+ atau
+                                    warna CMYK) dalam format PDF, CDR, AI, atau PNG/JPG tanpa kompresi pecah. Jika belum memiliki
+                                    desain, pada beberapa produk seperti Plakat atau Nota tersedia opsi jasa setting desain.
                                 </p>
                             </div>
                         </div>
@@ -475,11 +499,11 @@
 
                     <!-- FAQ 7 -->
                     <article
-                        class="faq-card reveal d7 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-100 dark:border-zinc-800 overflow-hidden hover:border-accent">
+                        class="faq-card reveal d7 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200/90 dark:!border-white/15 overflow-hidden hover:border-accent dark:hover:!border-accent">
                         <button type="button"
                             class="faq-toggle w-full flex items-center justify-between gap-6 p-6 text-left">
                             <span class="font-display font-bold text-lg text-zinc-900 dark:text-white">
-                                Apakah harga estimasi merupakan harga final?
+                                Apakah harga estimasi sudah final dan bagaimana cara melanjutkan pesanan?
                             </span>
                             <span
                                 class="faq-icon shrink-0 text-2xl font-light text-accent transition-transform duration-300">
@@ -489,9 +513,10 @@
                         <div class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-300">
                             <div class="overflow-hidden">
                                 <p class="px-6 pb-6 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                                    Belum tentu. Harga pada estimator merupakan estimasi sementara berdasarkan
-                                    konfigurasi yang dipilih dan dapat berubah sesuai konfigurasi produksi.
-                                    Gunakan tombol lanjutkan pesanan untuk mengirim rincian estimasi melalui WhatsApp.
+                                    Harga pada estimator merupakan acuan estimasi transparan sesuai konfigurasi yang dipilih
+                                    (termasuk kode promo &amp; pembulatan bila berlaku) dan akan dikonfirmasi kembali sesuai
+                                    detail file produksi. Klik tombol <strong>Lanjutkan Pesanan / Pesan via WhatsApp</strong>
+                                    untuk mengirim rincian estimasi langsung ke admin kami.
                                 </p>
                             </div>
                         </div>

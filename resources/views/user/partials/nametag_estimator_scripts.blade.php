@@ -16,6 +16,15 @@
         const btnAddToCart = document.getElementById('btnNameTagAddToCart');
 
         const whatsappNumber = '6285212821022';
+        const nametagQueue = typeof window.initMerchandiseUserQueue === 'function'
+            ? window.initMerchandiseUserQueue({
+                prefix: 'nametag',
+                productLabel: 'Papan Nama Dada (Name Tag)',
+                whatsappNumber: whatsappNumber,
+                grandTotalEl: summaryTotalPrice,
+                whatsappAnchor: btnWhatsApp
+            })
+            : null;
 
         // Master data varian papan nama dari database
         const dbItems = @json($nameTagItems ?? []);
@@ -78,22 +87,29 @@
                 }
             });
 
-            // Update WhatsApp CTA Link
-            if (btnWhatsApp) {
-                const notes = customNotes?.value?.trim() || '';
-                const msg = [
-                    'Halo Admin Cipta Grafika, saya ingin memesan *Papan Nama Dada (Name Tag)*:',
-                    '',
-                    `• *Varian Bahan*: ${item ? item.name : 'Papan Nama Resin'}`,
-                    `• *Model Pengait*: ${fastenerLabel}`,
-                    `• *Jumlah*: ${currentQty} pcs`,
-                    `• *Harga Satuan*: ${formatRupiah(unitPrice)}`,
-                    `• *Estimasi Total*: ${formatRupiah(totalPrice)}`,
-                    notes ? `• *Daftar Nama/Tulisan*:\n${notes}` : '• *Daftar Nama*: (akan saya kirimkan detailnya)',
-                    '',
-                    'Mohon informasi ketersediaan dan proses pemesanannya. Terima kasih!'
-                ].join('\n');
+            // Update WhatsApp CTA Link & Multi-Item Queue
+            const notes = customNotes?.value?.trim() || '';
+            const msg = [
+                'Halo Admin Cipta Grafika, saya ingin memesan *Papan Nama Dada (Name Tag)*:',
+                '',
+                `• *Varian Bahan*: ${item ? item.name : 'Papan Nama Resin'}`,
+                `• *Model Pengait*: ${fastenerLabel}`,
+                `• *Jumlah*: ${currentQty} pcs`,
+                `• *Harga Satuan*: ${formatRupiah(unitPrice)}`,
+                `• *Estimasi Total*: ${formatRupiah(totalPrice)}`,
+                notes ? `• *Daftar Nama/Tulisan*:\n${notes}` : '• *Daftar Nama*: (akan saya kirimkan detailnya)',
+                '',
+                'Mohon informasi ketersediaan dan proses pemesanannya. Terima kasih!'
+            ].join('\n');
 
+            if (nametagQueue) {
+                nametagQueue.syncActiveItem({
+                    title: `${item ? item.name : 'Papan Nama Resin'} · ${fastenerLabel}`,
+                    specsSummary: `${currentQty} pcs · ${formatRupiah(unitPrice)}/pcs${notes ? ' · Catatan: ' + notes : ''}`,
+                    subtotal: totalPrice,
+                    singleWhatsappMessage: msg
+                });
+            } else if (btnWhatsApp) {
                 btnWhatsApp.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
             }
         }

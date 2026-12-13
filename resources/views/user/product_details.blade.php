@@ -2317,6 +2317,7 @@
             }
         );
 
+        @include('user.partials.merchandise_queue_helper')
         @if (!empty($estimator['isCalendar']))
             @include('user.partials.calendar_estimator_scripts')
         @elseif (!empty($estimator['isBrochure']))

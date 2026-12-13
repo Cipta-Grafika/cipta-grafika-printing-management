@@ -199,6 +199,11 @@
                 </div>
             </div>
 
+            @include('user.partials.merchandise_queue_panel', [
+                'prefix' => 'akrilikUv',
+                'itemHint' => 'Ingin pesan Gantungan Kunci & Standee Mini Akrilik UV sekaligus? Klik tombol di atas untuk menggabungkan.'
+            ])
+
             <!-- Divider -->
             <div class="border-t border-zinc-200 dark:border-zinc-700 my-4"></div>
 

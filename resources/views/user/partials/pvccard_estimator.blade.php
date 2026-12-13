@@ -289,6 +289,11 @@
                 </div>
             </div>
 
+            @include('user.partials.merchandise_queue_panel', [
+                'prefix' => 'pvcCard',
+                'itemHint' => 'Ingin pesan beberapa tipe kartu atau finishing lubang sekaligus? Klik tombol di atas untuk menggabungkan.'
+            ])
+
             <!-- Divider -->
             <div class="border-t border-zinc-200 dark:border-zinc-700 my-4"></div>
 

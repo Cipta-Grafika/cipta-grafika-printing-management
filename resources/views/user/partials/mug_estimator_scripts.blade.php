@@ -18,6 +18,15 @@
 
         const whatsappNumber = '6285212821022';
         let latestEstimationMessage = '';
+        const mugQueue = typeof window.initMerchandiseUserQueue === 'function'
+            ? window.initMerchandiseUserQueue({
+                prefix: 'mug',
+                productLabel: 'Mug Sublimasi Keramik Custom',
+                whatsappNumber: whatsappNumber,
+                grandTotalEl: grandTotalText,
+                onMessageChange: (msg) => { latestEstimationMessage = msg; }
+            })
+            : null;
 
         // State Pilihan
         let selectedPrintName = 'Cetak Melingkar / Full Wrap (20 × 8.5 cm)';
@@ -102,8 +111,8 @@
                 }
             }
 
-            // Siapkan Pesan WhatsApp
-            latestEstimationMessage =
+            // Siapkan Pesan WhatsApp & Multi-Item Queue
+            const singleMsg =
                 `Halo Cipta Grafika, saya ingin konsultasi dan pesan Mug Sublimasi Keramik Custom:\n\n` +
                 `*Rincian Estimasi Pesanan:*\n` +
                 `• Produk: Mug Sublimasi Keramik SNI Full Color (11 oz)\n` +
@@ -114,6 +123,19 @@
                 `• Harga Satuan: ${formatRupiah(unitPrice)} / pcs\n` +
                 `• Total Estimasi: *${formatRupiah(grandTotal)}*\n\n` +
                 `Mohon informasi mengenai pengiriman file desain dan estimasi waktu pengerjaannya. Terima kasih!`;
+
+            if (mugQueue) {
+                const printShort = selectedPrintName.includes('Full Wrap') ? 'Full Wrap (20×8.5cm)' : '2 Sisi (Depan & Belakang)';
+                const pkgShort = selectedPackageName.includes('Termasuk Box') ? 'Box Putih Satuan' : 'Tanpa Box';
+                mugQueue.syncActiveItem({
+                    title: `${printShort} · ${pkgShort}`,
+                    specsSummary: `${currentQty} pcs (${matchedTier?.label || '-'}) · ${formatRupiah(unitPrice)}/pcs`,
+                    subtotal: grandTotal,
+                    singleWhatsappMessage: singleMsg
+                });
+            } else {
+                latestEstimationMessage = singleMsg;
+            }
         }
 
         // Print Choice Listeners

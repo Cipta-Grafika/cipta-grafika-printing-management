@@ -242,6 +242,11 @@
                 </div>
             </div>
 
+            @include('user.partials.merchandise_queue_panel', [
+                'prefix' => 'mug',
+                'itemHint' => 'Ingin pesan beberapa varian cetak atau kemasan mug sekaligus? Klik tombol di atas untuk menggabungkan.'
+            ])
+
             <!-- Divider -->
             <div class="border-t border-zinc-200 dark:border-zinc-700 my-4"></div>
 

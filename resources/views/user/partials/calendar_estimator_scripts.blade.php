@@ -1,4 +1,4 @@
-    document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function() {
         // Elements
         const typeButtons = document.querySelectorAll('.cal-choice-type');
         const productButtons = document.querySelectorAll('.cal-choice-prod');
@@ -12,7 +12,6 @@
         const finishingBadgeText = document.getElementById('calendarFinishingBadgeText');
         const pkgButtons = document.querySelectorAll('.cal-pkg-btn');
         const quantityInput = document.getElementById('calendarQuantityInput');
-        const qtyMeta = document.getElementById('calendarQtyMeta');
 
         const loadingIndicator = document.getElementById('calendarEstimateLoading');
         const summaryType = document.getElementById('calendarSummaryType');
@@ -22,7 +21,9 @@
         const summaryFinishing = document.getElementById('calendarSummaryFinishing');
         const summaryQty = document.getElementById('calendarSummaryQty');
         const summaryUnitPrice = document.getElementById('calendarSummaryUnitPrice');
+        const activeItemSubtotalText = document.getElementById('calendarActiveItemSubtotal');
         const grandTotalText = document.getElementById('calendarEstimateGrandTotal');
+        const grandTotalTitle = document.getElementById('calendarGrandTotalTitle');
         const noteText = document.getElementById('calendarEstimateNote');
 
         const methodBadge = document.getElementById('calendarMethodBadge');
@@ -31,6 +32,7 @@
         const methodDesc = document.getElementById('calendarMethodDesc');
         const continueBtn = document.getElementById('calendarContinueOrderButton');
         const continueBtnText = document.getElementById('calendarContinueBtnText');
+        const addQueueBtn = document.getElementById('btnAddUserCalendarItemToQueue');
         const whatsappNumber = '6285212821022';
         let latestEstimationMessage = '';
         const csrfToken = @json(csrf_token());
@@ -42,17 +44,21 @@
         const promoStatus = document.getElementById('calendarPromoCodeStatus');
 
         const discountSection = document.getElementById('calendarDiscountSummarySection');
-        const subtotalRow = document.getElementById('calendarEstimateSubtotalRow');
         const subtotalText = document.getElementById('calendarEstimateSubtotal');
-        const discountRow = document.getElementById('calendarEstimateDiscountRow');
         const discountLabel = document.getElementById('calendarEstimateDiscountLabel');
         const discountAmountText = document.getElementById('calendarEstimateDiscountAmount');
         const roundingRow = document.getElementById('calendarEstimateRoundingRow');
         const roundingAmountText = document.getElementById('calendarEstimateRoundingAmount');
 
         let appliedPromoCode = '';
+        let activePromoMeta = null;
 
-        // State Variables
+        // Multi-Item Queue State (Khusus Kategori Kalender)
+        let latestActiveCalendarPayload = null;
+        let calendarQueue = [];
+        let calendarQueueSeq = 1;
+
+        // State Variables Item Aktif
         let selectedCalendarType = 'dinding';
         let selectedProductId = 0;
         let selectedProductName = '';
@@ -66,12 +72,32 @@
         let selectedFinishing = 'auto';
         let selectedSupportType = 'printing_fc';
         let selectedBoardType = 'boot_30';
-        let currentQty = parseInt(quantityInput?.value || 300);
+        let currentQty = parseInt(quantityInput?.value || 300, 10);
         let debounceTimer = null;
+
+        const leafDescMap = {
+            1: '1 Lembar (Poster 1 Muka)',
+            2: '2 Lembar (6 Bulanan / Semester)',
+            3: '3 Lembar (4 Bulanan / Triwulan)',
+            4: '4 Lembar (3 Bulanan / Caturwulan)',
+            6: '6 Lembar (2 Bulanan Tanpa Cover)',
+            7: '7 Lembar (2 Bulanan + Cover Depan)',
+            12: '12 Lembar (1 Bulanan Tanpa Cover)',
+            13: '13 Lembar (1 Bulanan + Cover Depan)'
+        };
 
         function formatRupiah(number) {
             if (number === null || number === undefined || isNaN(number)) return 'Rp 0';
             return 'Rp ' + Math.round(number).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         // 1. Filter Ukuran Berdasarkan Kategori (Dinding / Meja)
@@ -91,7 +117,7 @@
             if (firstMatched) {
                 productButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
                 firstMatched.setAttribute('aria-checked', 'true');
-                selectedProductId = parseInt(firstMatched.getAttribute('data-product-id'));
+                selectedProductId = parseInt(firstMatched.getAttribute('data-product-id'), 10);
                 selectedProductName = firstMatched.getAttribute('data-product-name');
                 selectedSizeLabel = firstMatched.getAttribute('data-size');
                 selectedCalWidth = parseFloat(firstMatched.getAttribute('data-width')) || 30;
@@ -99,17 +125,14 @@
             }
         }
 
-        // Helper untuk switch rekomendasi bahan kertas secara otomatis & friendly
         function autoSelectMaterialForType(type) {
             let targetMatBtn = null;
             if (type === 'meja') {
-                // Untuk meja, pilih Art Carton 230 gsm (ID 4) atau 260 gsm (ID 5) jika saat ini masih Art Paper
                 if (selectedMaterialId === 1 || selectedMaterialId === 2) {
                     targetMatBtn = document.querySelector('.cal-choice-mat[data-material-id="4"]') ||
                                    document.querySelector('.cal-choice-mat[data-material-id="5"]');
                 }
             } else {
-                // Untuk dinding, pilih Art Paper 150 gsm (ID 2) jika saat ini Art Carton tebal
                 if (selectedMaterialId > 2) {
                     targetMatBtn = document.querySelector('.cal-choice-mat[data-material-id="2"]') ||
                                    document.querySelector('.cal-choice-mat[data-material-id="1"]');
@@ -119,7 +142,7 @@
             if (targetMatBtn) {
                 materialButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
                 targetMatBtn.setAttribute('aria-checked', 'true');
-                selectedMaterialId = parseInt(targetMatBtn.getAttribute('data-material-id'));
+                selectedMaterialId = parseInt(targetMatBtn.getAttribute('data-material-id'), 10);
                 selectedMaterialName = targetMatBtn.getAttribute('data-material-name');
             }
         }
@@ -135,7 +158,6 @@
                     if (supportSection) supportSection.style.display = 'block';
                     if (finishingSection) finishingSection.style.display = 'none';
                     document.querySelectorAll('.leaf-dinding-only').forEach(el => el.style.display = 'none');
-                    // Meja tidak mendukung format 1 lembar poster atau 2 lembar semester. Jika sebelumnya 1 atau 2 lembar, switch ke 13 lembar.
                     if (selectedLeafCount === 1 || selectedLeafCount === 2) {
                         selectedLeafCount = 13;
                         leafButtons.forEach(b => b.setAttribute('aria-checked', b.getAttribute('data-leaf') === '13' ? 'true' : 'false'));
@@ -158,7 +180,7 @@
             btn.addEventListener('click', function() {
                 productButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
                 this.setAttribute('aria-checked', 'true');
-                selectedProductId = parseInt(this.getAttribute('data-product-id'));
+                selectedProductId = parseInt(this.getAttribute('data-product-id'), 10);
                 selectedProductName = this.getAttribute('data-product-name');
                 selectedSizeLabel = this.getAttribute('data-size');
                 selectedCalWidth = parseFloat(this.getAttribute('data-width')) || 30;
@@ -173,7 +195,7 @@
             btn.addEventListener('click', function() {
                 materialButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
                 this.setAttribute('aria-checked', 'true');
-                selectedMaterialId = parseInt(this.getAttribute('data-material-id'));
+                selectedMaterialId = parseInt(this.getAttribute('data-material-id'), 10);
                 selectedMaterialName = this.getAttribute('data-material-name');
                 calculateCalendar();
             });
@@ -184,7 +206,7 @@
             btn.addEventListener('click', function() {
                 leafButtons.forEach(b => b.setAttribute('aria-checked', 'false'));
                 this.setAttribute('aria-checked', 'true');
-                selectedLeafCount = parseInt(this.getAttribute('data-leaf'));
+                selectedLeafCount = parseInt(this.getAttribute('data-leaf'), 10);
                 userCalPreviewPage = 0;
                 updateUserCalendarLayoutPreview();
                 calculateCalendar();
@@ -223,27 +245,27 @@
             });
         });
 
-        // 7. Event: Quick Package QTY
+        // 8. Event: Quick Package QTY
         pkgButtons.forEach(btn => {
             btn.addEventListener('click', function() {
                 pkgButtons.forEach(b => b.classList.remove('is-active'));
                 this.classList.add('is-active');
 
-                const qty = parseInt(this.getAttribute('data-qty'));
+                const qty = parseInt(this.getAttribute('data-qty'), 10);
                 currentQty = qty;
                 if (quantityInput) quantityInput.value = qty;
                 calculateCalendar();
             });
         });
 
-        // 8. Event: Input Kuantitas Manual
+        // 9. Event: Input Kuantitas Manual
         if (quantityInput) {
             quantityInput.addEventListener('input', function() {
-                const val = parseInt(this.value);
+                const val = parseInt(this.value, 10);
                 if (val && val >= 1) {
                     currentQty = val;
                     pkgButtons.forEach(b => {
-                        b.classList.toggle('is-active', parseInt(b.getAttribute('data-qty')) === val);
+                        b.classList.toggle('is-active', parseInt(b.getAttribute('data-qty'), 10) === val);
                     });
                     clearTimeout(debounceTimer);
                     debounceTimer = setTimeout(() => {
@@ -253,11 +275,38 @@
             });
         }
 
-        // 9. Promo Code Handlers
+        // 10. Promo Code Handlers
         function setPromoStatus(msg, isError = false) {
             if (!promoStatus) return;
             promoStatus.textContent = msg;
-            promoStatus.className = 'mt-2 text-xs ' + (isError ? 'text-red-500 font-medium' : 'text-zinc-500 dark:text-zinc-400');
+            promoStatus.className = 'mt-2 text-xs ' + (isError
+                ? 'text-red-500 font-medium'
+                : (appliedPromoCode ? 'text-emerald-600 dark:text-emerald-400 font-medium' : 'text-zinc-500 dark:text-zinc-400'));
+        }
+
+        if (promoCodeInput) {
+            promoCodeInput.addEventListener('input', function() {
+                const start = this.selectionStart;
+                const end = this.selectionEnd;
+                this.value = this.value.toUpperCase();
+                this.setSelectionRange(start, end);
+                appliedPromoCode = '';
+                activePromoMeta = null;
+                if (this.value) {
+                    if (removePromoBtn) removePromoBtn.removeAttribute('hidden');
+                } else {
+                    if (removePromoBtn) removePromoBtn.setAttribute('hidden', '');
+                }
+                setPromoStatus('Klik Terapkan untuk memeriksa kode promo.', false);
+                refreshCalendarSummaryTotals();
+            });
+
+            promoCodeInput.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    if (applyPromoBtn) applyPromoBtn.click();
+                }
+            });
         }
 
         if (applyPromoBtn) {
@@ -280,16 +329,298 @@
             removePromoBtn.addEventListener('click', function() {
                 if (promoCodeInput) promoCodeInput.value = '';
                 appliedPromoCode = '';
+                activePromoMeta = null;
                 this.setAttribute('hidden', '');
                 setPromoStatus('Kode promo dihapus.', false);
                 calculateCalendar();
             });
         }
 
-        // 10. Kalkulasi AJAX Kalender
+        /* =====================================================================
+           MULTI-ITEM QUEUE (KALENDER DINDING & MEJA)
+           ===================================================================== */
+        function buildCalendarQueueItem(payload) {
+            const {
+                data,
+                method,
+                calendarType,
+                productName,
+                sizeLabel,
+                calWidth,
+                calHeight,
+                materialName,
+                leafCount,
+                lamination,
+                finishing,
+                supportType,
+                qty
+            } = payload;
+
+            const typeLabel = calendarType === 'meja' ? 'Kalender Meja' : 'Kalender Dinding';
+            const leafDisplay = leafDescMap[leafCount] || `${leafCount} Lembar`;
+            const lamLabel = lamination === 'none' ? 'Tanpa Laminasi' : `Laminasi ${lamination.toUpperCase()}`;
+            const finDisplay = calendarType === 'meja'
+                ? `Spiral Kawat + Dudukan ${supportType === 'printing_fc' ? 'Print FC' : 'Hardcover'}`
+                : (data.finishing_detail?.name || 'Jepit Klem Seng (Auto)');
+            const routeLabel = method === 'digital' ? 'Digital A3+' : 'Offset SM52';
+            const itemSubtotal = Number(data.totals?.subtotal ?? data.recommended_total_offer) || 0;
+            const unitPrice = qty > 0 ? Math.round(itemSubtotal / qty) : Number(data.recommended_price_pcs || 0);
+
+            return {
+                queueId: calendarQueueSeq++,
+                calendarType,
+                typeLabel,
+                productName,
+                sizeLabel: data.size_label || sizeLabel,
+                materialName,
+                leafCount,
+                leafDisplay,
+                lamination,
+                lamLabel,
+                finishing,
+                finDisplay,
+                supportType,
+                qty,
+                method,
+                routeLabel,
+                subtotal: itemSubtotal,
+                unitPrice,
+                specsSummary: `${materialName} · ${leafCount} Lbr · ${lamLabel} · ${finDisplay} · ${qty.toLocaleString('id-ID')} pcs (${routeLabel})`,
+                mockupSnapshot: {
+                    calendarType,
+                    productName,
+                    sizeLabel: data.size_label || sizeLabel,
+                    calWidth,
+                    calHeight,
+                    materialName,
+                    leafCount,
+                    finishing,
+                    supportType,
+                    calcData: JSON.parse(JSON.stringify(data))
+                }
+            };
+        }
+
+        function refreshCalendarSummaryTotals() {
+            const hasQueue = calendarQueue.length > 0;
+            const queuePanel = document.getElementById('calendarUserQueuePanel');
+            const queueListEl = document.getElementById('calendarUserQueueList');
+
+            if (!hasQueue && !latestActiveCalendarPayload) {
+                if (queuePanel) queuePanel.hidden = true;
+                if (discountSection) discountSection.style.display = 'none';
+                if (grandTotalText) grandTotalText.textContent = 'Rp -';
+                if (noteText) noteText.textContent = '';
+                if (continueBtn) continueBtn.disabled = true;
+                latestEstimationMessage = '';
+                return;
+            }
+
+            let baseSubtotal = 0;
+            let totalPcsAll = 0;
+
+            if (hasQueue) {
+                if (queuePanel) queuePanel.hidden = false;
+                baseSubtotal = calendarQueue.reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0);
+                totalPcsAll = calendarQueue.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+
+                const countBadge = document.getElementById('calendarUserQueueCountBadge');
+                const totalPcsEl = document.getElementById('calendarUserQueueTotalPcs');
+                const queueSubEl = document.getElementById('calendarUserQueueSubtotal');
+                if (countBadge) countBadge.textContent = `${calendarQueue.length} Item`;
+                if (totalPcsEl) totalPcsEl.textContent = `${totalPcsAll.toLocaleString('id-ID')} Pcs`;
+                if (queueSubEl) queueSubEl.textContent = formatRupiah(baseSubtotal);
+                if (grandTotalTitle) grandTotalTitle.textContent = `Total Estimasi Gabungan (${calendarQueue.length} Item)`;
+                if (continueBtnText) continueBtnText.textContent = `Lanjutkan Pesanan (${calendarQueue.length} Item) via WhatsApp`;
+
+                if (queueListEl) {
+                    queueListEl.innerHTML = calendarQueue.map((it, idx) => `
+                        <div class="p-3 rounded-xl border border-zinc-200 dark:border-white/10 bg-zinc-50/90 dark:bg-white/[0.04] space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent/15 text-accent shrink-0">#${idx + 1}</span>
+                                    <span class="text-xs font-bold text-zinc-900 dark:text-white leading-snug break-words">${escapeHtml(it.typeLabel)} · ${escapeHtml(it.productName)}</span>
+                                </div>
+                                <button type="button" data-remove-cal-queue-id="${it.queueId}" title="Hapus item"
+                                    class="p-1 rounded-md text-zinc-400 hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer shrink-0">
+                                    <i class="bi bi-trash3 text-xs"></i>
+                                </button>
+                            </div>
+
+                            <p class="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed break-words">
+                                ${escapeHtml(it.specsSummary)}
+                            </p>
+
+                            <div class="pt-2 border-t border-dashed border-zinc-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-accent whitespace-nowrap">${formatRupiah(it.subtotal)}</span>
+                                <button type="button" data-preview-cal-queue-id="${it.queueId}" title="Lihat Mockup Halaman Item #${idx + 1}"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:border-accent dark:hover:border-accent text-zinc-700 dark:text-white text-[11px] font-semibold transition cursor-pointer shrink-0 whitespace-nowrap">
+                                    <i class="bi bi-calendar3 text-accent"></i>
+                                    <span>Mockup</span>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } else {
+                if (queuePanel) queuePanel.hidden = true;
+                const d = latestActiveCalendarPayload.data;
+                baseSubtotal = Number(d.totals?.subtotal ?? d.recommended_total_offer) || 0;
+                totalPcsAll = Number(latestActiveCalendarPayload.qty) || 0;
+                if (grandTotalTitle) grandTotalTitle.textContent = 'Total Estimasi Harga';
+                if (continueBtnText) continueBtnText.textContent = 'Lanjutkan Pesanan via WhatsApp';
+            }
+
+            // Hitung Diskon Promo & Pembulatan Global
+            let discountAmount = 0;
+            let roundingAmount = 0;
+            let grandTotal = baseSubtotal;
+
+            if (activePromoMeta && Number(activePromoMeta.percentage) > 0) {
+                discountAmount = Math.round(baseSubtotal * (Number(activePromoMeta.percentage) / 100));
+                const afterDiscount = Math.max(0, baseSubtotal - discountAmount);
+                grandTotal = Math.ceil(afterDiscount / 1000) * 1000;
+                roundingAmount = Math.max(0, grandTotal - afterDiscount);
+            }
+
+            if (discountAmount > 0 && activePromoMeta) {
+                if (discountSection) discountSection.style.display = 'block';
+                if (subtotalText) subtotalText.textContent = formatRupiah(baseSubtotal);
+                if (discountLabel) discountLabel.textContent = `Diskon (${activePromoMeta.code} - ${activePromoMeta.percentage}%):`;
+                if (discountAmountText) discountAmountText.textContent = `- ${formatRupiah(discountAmount)}`;
+                if (roundingAmount > 0) {
+                    if (roundingRow) roundingRow.style.display = 'flex';
+                    if (roundingAmountText) roundingAmountText.textContent = `+ ${formatRupiah(roundingAmount)}`;
+                } else if (roundingRow) {
+                    roundingRow.style.display = 'none';
+                }
+            } else if (discountSection) {
+                discountSection.style.display = 'none';
+            }
+
+            if (grandTotalText) grandTotalText.textContent = formatRupiah(grandTotal);
+            if (noteText) {
+                noteText.textContent = hasQueue
+                    ? `Total gabungan dari ${calendarQueue.length} item (${totalPcsAll.toLocaleString('id-ID')} pcs)`
+                    : '';
+            }
+
+            // Susun Pesan WhatsApp (Multi-Item vs Single Item)
+            if (hasQueue) {
+                const itemBlocks = calendarQueue.map((it, idx) =>
+                    `*${idx + 1}. ${it.typeLabel} — ${it.productName} (${it.sizeLabel})*\n` +
+                    `   • Bahan & Isi: ${it.materialName} · ${it.leafDisplay}\n` +
+                    `   • Laminasi & Finishing: ${it.lamLabel} · ${it.finDisplay}\n` +
+                    `   • Jumlah & Jalur: ${it.qty.toLocaleString('id-ID')} pcs (${it.routeLabel})\n` +
+                    `   • Subtotal: ${formatRupiah(it.subtotal)}`
+                ).join('\n\n');
+
+                let promoWaLine = '';
+                if (discountAmount > 0 && activePromoMeta) {
+                    promoWaLine = `• Subtotal Gabungan: ${formatRupiah(baseSubtotal)}\n` +
+                        `• Diskon Promo: ${activePromoMeta.name} (${activePromoMeta.code} - ${activePromoMeta.percentage}%)\n` +
+                        `• Hemat Diskon: - ${formatRupiah(discountAmount)}\n` +
+                        (roundingAmount > 0 ? `• Pembulatan ke atas: + ${formatRupiah(roundingAmount)}\n` : '');
+                }
+
+                latestEstimationMessage = `Halo Cipta Grafika, saya ingin memesan Cetak Kalender (${calendarQueue.length} item):\n\n` +
+                    `${itemBlocks}\n\n` +
+                    promoWaLine +
+                    `• Total Estimasi: *${formatRupiah(grandTotal)}* (Total ${totalPcsAll.toLocaleString('id-ID')} pcs)\n\n` +
+                    `Mohon dibantu info pengiriman dan proses pemesanannya. Terima kasih!`;
+            } else if (latestActiveCalendarPayload) {
+                const {
+                    data: d,
+                    method,
+                    calendarType,
+                    productName,
+                    sizeLabel,
+                    materialName,
+                    leafCount,
+                    lamination,
+                    supportType,
+                    qty
+                } = latestActiveCalendarPayload;
+                const typeLabel = calendarType === 'meja' ? 'Kalender Meja' : 'Kalender Dinding';
+                const leafDisplay = leafDescMap[leafCount] || `${leafCount} Lembar`;
+                const lamLabel = lamination === 'none' ? 'Tanpa Laminasi' : `Laminasi ${lamination.toUpperCase()}`;
+                const unitPrice = qty > 0 ? Math.round(grandTotal / qty) : 0;
+                let supportStr = '';
+                if (calendarType === 'meja') {
+                    supportStr = `\n• Model Dudukan: ${supportType === 'printing_fc' ? 'Printing Full Color' : 'Hardcover Polos Linen'}`;
+                }
+
+                let promoWaLine = '';
+                if (discountAmount > 0 && activePromoMeta) {
+                    promoWaLine = `• Subtotal: ${formatRupiah(baseSubtotal)}\n` +
+                        `• Diskon Promo: ${activePromoMeta.name} (${activePromoMeta.code} - ${activePromoMeta.percentage}%)\n` +
+                        `• Hemat Diskon: - ${formatRupiah(discountAmount)}\n`;
+                }
+
+                latestEstimationMessage = `Halo Cipta Grafika, saya ingin memesan Cetak ${typeLabel}:\n\n` +
+                    `• Jenis: ${typeLabel}\n` +
+                    `• Ukuran: ${productName} (${d.size_label || sizeLabel})\n` +
+                    `• Bahan Kertas: ${materialName}\n` +
+                    `• Lembar Isi: ${leafDisplay}\n` +
+                    `• Laminasi: ${lamLabel}` +
+                    supportStr + `\n` +
+                    `• Finishing: ${calendarType === 'meja' ? 'Spiral Kawat Duduk' : (d.finishing_detail?.name || 'Jepit Klem Seng')}\n` +
+                    `• Jumlah: ${qty.toLocaleString('id-ID')} pcs\n` +
+                    promoWaLine +
+                    `• Total Estimasi: ${formatRupiah(grandTotal)} (${formatRupiah(unitPrice)} / pcs)\n` +
+                    `• Rekomendasi Jalur: ${method === 'digital' ? 'Digital Print A3+' : 'Mesin Offset SM52'}\n\n` +
+                    `Mohon dibantu info pengiriman dan proses pemesanannya. Terima kasih!`;
+            }
+
+            if (continueBtn) continueBtn.disabled = false;
+        }
+
+        if (addQueueBtn) {
+            addQueueBtn.addEventListener('click', function() {
+                if (!latestActiveCalendarPayload) return;
+                const qItem = buildCalendarQueueItem(latestActiveCalendarPayload);
+                calendarQueue.push(qItem);
+                refreshCalendarSummaryTotals();
+
+                const origHtml = addQueueBtn.innerHTML;
+                addQueueBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i> <span>Ditambahkan ke Daftar!</span>';
+                setTimeout(() => {
+                    addQueueBtn.innerHTML = origHtml;
+                }, 1400);
+            });
+        }
+
+        document.getElementById('calendarUserQueueList')?.addEventListener('click', function(e) {
+            const previewBtn = e.target.closest('[data-preview-cal-queue-id]');
+            if (previewBtn) {
+                const qId = parseInt(previewBtn.getAttribute('data-preview-cal-queue-id'), 10);
+                const idx = calendarQueue.findIndex(it => it.queueId === qId);
+                if (idx !== -1 && calendarQueue[idx].mockupSnapshot) {
+                    openUserCalendarMockupModal(
+                        calendarQueue[idx].mockupSnapshot,
+                        `Preview Halaman Item #${idx + 1} · ${calendarQueue[idx].productName}`
+                    );
+                }
+                return;
+            }
+
+            const removeBtn = e.target.closest('[data-remove-cal-queue-id]');
+            if (!removeBtn) return;
+            const id = parseInt(removeBtn.getAttribute('data-remove-cal-queue-id'), 10);
+            calendarQueue = calendarQueue.filter(it => it.queueId !== id);
+            refreshCalendarSummaryTotals();
+        });
+
+        document.getElementById('btnClearUserCalendarQueue')?.addEventListener('click', function() {
+            calendarQueue = [];
+            refreshCalendarSummaryTotals();
+        });
+
+        // 11. Kalkulasi AJAX Kalender
         async function calculateCalendar() {
             if (!selectedProductId || !selectedMaterialId) return;
             if (loadingIndicator) loadingIndicator.style.display = 'flex';
+            if (addQueueBtn) addQueueBtn.disabled = true;
             if (continueBtn) {
                 continueBtn.disabled = true;
                 if (continueBtnText) {
@@ -326,41 +657,43 @@
                     res = JSON.parse(rawText);
                 } catch (parseErr) {
                     console.error('Server returned non-JSON response:', rawText);
-                    if (continueBtn) {
-                        continueBtn.disabled = true;
-                        if (continueBtnText) continueBtnText.textContent = 'Gagal memuat estimasi';
-                    }
+                    refreshCalendarSummaryTotals();
                     return;
                 }
 
                 if (!res.success) {
                     console.error('Calculation Error:', res.message);
                     if (appliedPromoCode) {
+                        activePromoMeta = null;
                         setPromoStatus(res.message || 'Kode promo tidak valid.', true);
                     }
-                    if (continueBtn) {
-                        continueBtn.disabled = true;
-                        if (continueBtnText) continueBtnText.textContent = 'Lengkapi Pilihan Spesifikasi';
-                    }
+                    refreshCalendarSummaryTotals();
                     return;
                 }
 
                 const d = res.data;
-                const method = res.method; // 'digital' atau 'offset'
+                const method = res.method;
+                activePromoMeta = d.promo || null;
 
-                const leafDescMap = {
-                    1: '1 Lembar (Poster 1 Muka)',
-                    2: '2 Lembar (6 Bulanan / Semester)',
-                    3: '3 Lembar (4 Bulanan / Triwulan)',
-                    4: '4 Lembar (3 Bulanan / Caturwulan)',
-                    6: '6 Lembar (2 Bulanan Tanpa Cover)',
-                    7: '7 Lembar (2 Bulanan + Cover)',
-                    12: '12 Lembar (1 Bulanan Tanpa Cover)',
-                    13: '13 Lembar (1 Bulanan + Cover)'
+                latestActiveCalendarPayload = {
+                    data: d,
+                    method,
+                    calendarType: selectedCalendarType,
+                    productName: selectedProductName,
+                    sizeLabel: selectedSizeLabel,
+                    calWidth: selectedCalWidth,
+                    calHeight: selectedCalHeight,
+                    materialName: selectedMaterialName,
+                    leafCount: selectedLeafCount,
+                    lamination: selectedLamination,
+                    finishing: selectedFinishing,
+                    supportType: selectedSupportType,
+                    qty: currentQty
                 };
+
                 const leafDisplay = leafDescMap[selectedLeafCount] || `${selectedLeafCount} Lembar`;
 
-                // Update Summary Info
+                // Update Summary Info Item Aktif
                 if (summaryType) summaryType.textContent = selectedCalendarType === 'meja' ? 'Kalender Meja (Desk)' : 'Kalender Dinding (Wall)';
                 if (summarySize) summarySize.textContent = `${selectedProductName} (${d.size_label || selectedSizeLabel})`;
                 if (summaryMaterial) summaryMaterial.textContent = selectedMaterialName;
@@ -377,27 +710,16 @@
                 }
                 if (summaryQty) summaryQty.textContent = `${currentQty.toLocaleString('id-ID')} pcs`;
 
-                const unitPrice = d.totals?.selling_price_per_pcs || d.recommended_price_pcs;
+                const itemSubtotal = Number(d.totals?.subtotal ?? d.recommended_total_offer) || 0;
+                const unitPrice = currentQty > 0 ? Math.round(itemSubtotal / currentQty) : Number(d.recommended_price_pcs || 0);
                 if (summaryUnitPrice) summaryUnitPrice.textContent = formatRupiah(unitPrice) + ' / pcs';
+                if (activeItemSubtotalText) activeItemSubtotalText.textContent = formatRupiah(itemSubtotal);
+                if (addQueueBtn) addQueueBtn.disabled = false;
 
-                const grandTotal = d.totals?.total_selling_price || d.recommended_total_offer;
-                if (grandTotalText) grandTotalText.textContent = formatRupiah(grandTotal);
-
-                // Diskon Section
                 if (d.promo && d.totals?.discount_amount > 0) {
-                    if (discountSection) discountSection.style.display = 'block';
-                    if (subtotalText) subtotalText.textContent = formatRupiah(d.totals.subtotal);
-                    if (discountLabel) discountLabel.textContent = `Diskon (${d.promo.code} - ${d.promo.percentage}%):`;
-                    if (discountAmountText) discountAmountText.textContent = '- ' + formatRupiah(d.totals.discount_amount);
-                    if (d.totals.rounding_amount > 0) {
-                        if (roundingRow) roundingRow.style.display = 'flex';
-                        if (roundingAmountText) roundingAmountText.textContent = '+ ' + formatRupiah(d.totals.rounding_amount);
-                    } else {
-                        if (roundingRow) roundingRow.style.display = 'none';
-                    }
                     setPromoStatus(`Kode promo ${d.promo.code} diterapkan (-${d.promo.percentage}%).`, false);
-                } else {
-                    if (discountSection) discountSection.style.display = 'none';
+                } else if (!appliedPromoCode) {
+                    setPromoStatus(promoCodeInput?.value ? 'Klik Terapkan untuk memeriksa kode promo.' : 'Diskon otomatis dihitung setelah kode promo diterapkan.', false);
                 }
 
                 // Update Smart Method Badge
@@ -413,56 +735,19 @@
                     }
                 }
 
-                // WhatsApp Draft Message
-                const typeLabel = selectedCalendarType === 'meja' ? 'Kalender Meja' : 'Kalender Dinding';
-                const lamLabel = selectedLamination === 'none' ? 'Tanpa Laminasi' : `Laminasi ${selectedLamination.toUpperCase()}`;
-                let supportStr = '';
-                if (selectedCalendarType === 'meja') {
-                    supportStr = `\n• Model Dudukan: ${selectedSupportType === 'printing_fc' ? 'Printing Full Color' : 'Hardcover Polos Linen'}`;
-                }
-
-                let promoWaLine = '';
-                if (d.promo && d.totals?.discount_amount > 0) {
-                    promoWaLine = `• Diskon Promo: ${d.promo.name} (${d.promo.code} - ${d.promo.percentage}%)\n` +
-                        `• Hemat Diskon: - ${formatRupiah(d.totals.discount_amount)}\n`;
-                }
-
-                latestEstimationMessage = `Halo Cipta Grafika, saya ingin memesan Cetak ${typeLabel}:\n\n` +
-                    `• Jenis: ${typeLabel}\n` +
-                    `• Ukuran: ${selectedProductName} (${d.size_label || selectedSizeLabel})\n` +
-                    `• Bahan Kertas: ${selectedMaterialName}\n` +
-                    `• Lembar Isi: ${leafDisplay}\n` +
-                    `• Laminasi: ${lamLabel}` +
-                    supportStr + `\n` +
-                    `• Finishing: ${selectedCalendarType === 'meja' ? 'Spiral Kawat Duduk' : (d.finishing_detail?.name || 'Jepit Klem Seng')}\n` +
-                    `• Jumlah: ${currentQty.toLocaleString('id-ID')} pcs\n` +
-                    (promoWaLine ? `• Subtotal: ${formatRupiah(d.totals.subtotal)}\n` + promoWaLine : '') +
-                    `• Total Estimasi: ${formatRupiah(grandTotal)} (${formatRupiah(unitPrice)} / pcs)\n` +
-                    `• Rekomendasi Jalur: ${method === 'digital' ? 'Digital Print A3+' : 'Mesin Offset SM52'}\n\n` +
-                    `Mohon dibantu info pengiriman dan proses pemesanannya. Terima kasih!`;
-
-                if (continueBtn) {
-                    continueBtn.disabled = false;
-                    if (continueBtnText) {
-                        continueBtnText.textContent = 'Lanjutkan Pesanan via WhatsApp';
-                    }
-                }
-
                 updateUserCalendarLayoutPreview(d);
+                refreshCalendarSummaryTotals();
 
             } catch (err) {
                 console.error('AJAX Error:', err);
-                if (continueBtn) {
-                    continueBtn.disabled = true;
-                    if (continueBtnText) continueBtnText.textContent = 'Gagal memuat estimasi';
-                }
+                refreshCalendarSummaryTotals();
             } finally {
                 if (loadingIndicator) loadingIndicator.style.display = 'none';
             }
         }
 
         /* =====================================================================
-           PREVIEW VISUALISASI STRUKTUR HALAMAN KALENDER (USER - DARK & LIGHT)
+           PREVIEW VISUALISASI STRUKTUR HALAMAN KALENDER (ITEM AKTIF & DAFTAR)
            ===================================================================== */
         const CAL_MONTHS = [
             'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
@@ -471,6 +756,7 @@
         const CAL_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
         let userCalPreviewPage = 0;
         let lastCalCalcData = null;
+        let activeModalCalSnapshot = null;
 
         function getCalendarSheetsStructure(leafCount) {
             const n = parseInt(leafCount, 10) || 7;
@@ -526,32 +812,38 @@
             return map[leafCount] || `${leafCount} Lembar`;
         }
 
-        function resolveEffectiveCalFinishing() {
-            if (selectedCalendarType === 'meja') {
+        function resolveEffectiveCalFinishingFor(snap) {
+            const calType = snap ? snap.calendarType : selectedCalendarType;
+            const supType = snap ? snap.supportType : selectedSupportType;
+            const finType = snap ? snap.finishing : selectedFinishing;
+            const matName = snap ? snap.materialName : selectedMaterialName;
+            const calcRef = snap ? snap.calcData : lastCalCalcData;
+
+            if (calType === 'meja') {
                 return {
                     key: 'spiral_meja',
-                    label: selectedSupportType === 'printing_fc'
+                    label: supType === 'printing_fc'
                         ? 'Spiral Wire-O + Dudukan Print Full Color'
                         : 'Spiral Wire-O + Dudukan Hardcover Linen'
                 };
             }
-            if (selectedFinishing === 'spiral_hanger') {
+            if (finType === 'spiral_hanger') {
                 return { key: 'spiral_hanger', label: 'Spiral Wire + Hanger' };
             }
-            if (selectedFinishing === 'mata_itik') {
+            if (finType === 'mata_itik') {
                 return { key: 'mata_itik', label: 'Mata Itik / Eyelet' };
             }
-            if (selectedFinishing === 'jepit_kaleng') {
+            if (finType === 'jepit_kaleng') {
                 return { key: 'jepit_kaleng', label: 'Jepit Kaleng / Seng' };
             }
-            const detailName = String(lastCalCalcData?.finishing_detail?.name || '').toLowerCase();
+            const detailName = String(calcRef?.finishing_detail?.name || '').toLowerCase();
             if (detailName.includes('spiral')) {
                 return { key: 'spiral_hanger', label: 'Spiral Wire + Hanger (Auto)' };
             }
             if (detailName.includes('mata')) {
                 return { key: 'mata_itik', label: 'Mata Itik (Auto)' };
             }
-            const matLower = String(selectedMaterialName || '').toLowerCase();
+            const matLower = String(matName || '').toLowerCase();
             if (matLower.includes('carton') || matLower.includes('260') || matLower.includes('310')) {
                 return { key: 'spiral_hanger', label: 'Spiral Wire + Hanger (Auto)' };
             }
@@ -574,7 +866,6 @@
                     <span class="w-3.5 h-3.5 rounded-full border-[3px] border-zinc-400 dark:border-[#9fb0d0] inline-block"></span>
                 </div>`;
             }
-            // jepit_kaleng
             return `<div class="relative z-10 mx-2 -mb-1 flex flex-col items-center">
                 <div class="w-4 h-2.5 border-2 border-b-0 border-zinc-400 dark:border-[#9fb0d0] rounded-t-full"></div>
                 <div class="w-full h-3 rounded-t-md border border-zinc-400 dark:border-[#9fb0d0] bg-zinc-200/70 dark:bg-[#2e4c84]/80 flex items-center justify-center">
@@ -603,34 +894,38 @@
             </div>`;
         }
 
-        function renderCalendarMockup() {
+        function renderCalendarMockupFromSnapshot(snap, customTitle) {
             const canvas = document.getElementById('userCalMockupCanvas');
-            if (!canvas) return;
+            if (!canvas || !snap) return;
 
-            const sheets = getCalendarSheetsStructure(selectedLeafCount);
+            const sheets = getCalendarSheetsStructure(snap.leafCount);
             userCalPreviewPage = Math.max(0, Math.min(sheets.length - 1, userCalPreviewPage));
             const sheet = sheets[userCalPreviewPage];
-            const fin = resolveEffectiveCalFinishing();
-            const isDesk = selectedCalendarType === 'meja';
-            const calW = Math.max(10, Number(selectedCalWidth) || 30);
-            const calH = Math.max(10, Number(selectedCalHeight) || 42);
+            const fin = resolveEffectiveCalFinishingFor(snap);
+            const isDesk = snap.calendarType === 'meja';
+            const calW = Math.max(10, Number(snap.calWidth) || 30);
+            const calH = Math.max(10, Number(snap.calHeight) || 42);
             const fitScale = Math.min(420 / calW, 460 / calH);
             const mockupW = Math.round(calW * fitScale);
             canvas.style.width = `min(100%, ${mockupW}px)`;
             canvas.style.maxWidth = `${mockupW}px`;
 
+            const titleEl = document.getElementById('userCalendarPreviewModalTitle');
             const pageLabel = document.getElementById('userCalPreviewPageLabel');
             const roleLabel = document.getElementById('userCalPreviewSheetRole');
             const prevBtn = document.getElementById('btnUserCalPreviewPrev');
             const nextBtn = document.getElementById('btnUserCalPreviewNext');
             const subtitleEl = document.getElementById('userCalendarPreviewModalSubtitle');
 
+            if (titleEl) {
+                titleEl.textContent = customTitle || `Preview Susunan Lembar · ${snap.productName}`;
+            }
             if (pageLabel) pageLabel.textContent = `Lembar ${userCalPreviewPage + 1} dari ${sheets.length}`;
             if (roleLabel) roleLabel.textContent = sheet.title;
             if (prevBtn) prevBtn.disabled = userCalPreviewPage <= 0;
             if (nextBtn) nextBtn.disabled = userCalPreviewPage >= sheets.length - 1;
             if (subtitleEl) {
-                subtitleEl.textContent = `${isDesk ? 'Kalender Meja' : 'Kalender Dinding'} · ${selectedProductName} · ${fin.label}`;
+                subtitleEl.textContent = `${isDesk ? 'Kalender Meja' : 'Kalender Dinding'} · ${snap.productName} · ${fin.label}`;
             }
 
             let innerBodyHtml = '';
@@ -686,11 +981,11 @@
 
             const deskStandHtml = isDesk ? `
                 <div class="mx-auto w-[92%]">
-                    <div class="h-7 rounded-b-xl border border-t-0 ${selectedSupportType === 'hardcover_polos'
+                    <div class="h-7 rounded-b-xl border border-t-0 ${snap.supportType === 'hardcover_polos'
                         ? 'border-zinc-700 bg-zinc-900 text-zinc-200 dark:border-[#4b6ba8] dark:bg-[#0b162c]'
                         : 'border-accent/50 bg-accent/15 text-zinc-800 dark:text-white'} flex items-center justify-center px-3">
                         <span class="text-[10px] font-bold tracking-wide truncate">
-                            ${selectedSupportType === 'hardcover_polos'
+                            ${snap.supportType === 'hardcover_polos'
                                 ? 'Dudukan Hardcover · Linen Hitam Polos'
                                 : 'Dudukan Karton Boot · Printing Full Color'}
                         </span>
@@ -709,7 +1004,6 @@
                 </div>
             `;
 
-            // Quick jump pills
             const quickNav = document.getElementById('userCalSheetQuickNav');
             if (quickNav) {
                 quickNav.innerHTML = sheets.map((s, idx) => {
@@ -723,17 +1017,43 @@
                 quickNav.querySelectorAll('[data-cal-jump]').forEach(btn => {
                     btn.addEventListener('click', function() {
                         userCalPreviewPage = parseInt(this.getAttribute('data-cal-jump'), 10) || 0;
-                        renderCalendarMockup();
+                        renderCalendarMockupFromSnapshot(activeModalCalSnapshot?.snap, activeModalCalSnapshot?.customTitle);
                     });
                 });
             }
+        }
+
+        function openUserCalendarMockupModal(snap, customTitle) {
+            const modal = document.getElementById('modalUserCalendarLayoutPreview');
+            if (!modal || !snap) return;
+            activeModalCalSnapshot = { snap, customTitle };
+            userCalPreviewPage = 0;
+            renderCalendarMockupFromSnapshot(snap, customTitle);
+            modal.style.display = 'flex';
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function getCurrentActiveCalendarSnapshot() {
+            return {
+                calendarType: selectedCalendarType,
+                productName: selectedProductName,
+                sizeLabel: selectedSizeLabel,
+                calWidth: selectedCalWidth,
+                calHeight: selectedCalHeight,
+                materialName: selectedMaterialName,
+                leafCount: selectedLeafCount,
+                finishing: selectedFinishing,
+                supportType: selectedSupportType,
+                calcData: lastCalCalcData
+            };
         }
 
         function updateUserCalendarLayoutPreview(calcData) {
             if (calcData) lastCalCalcData = calcData;
             const sheets = getCalendarSheetsStructure(selectedLeafCount);
             const hasCover = sheets[0]?.isCover;
-            const fin = resolveEffectiveCalFinishing();
+            const fin = resolveEffectiveCalFinishingFor(null);
 
             const metaEl = document.getElementById('userCalendarLayoutPreviewMeta');
             const titleEl = document.getElementById('userCalendarLayoutPreviewTitle');
@@ -781,8 +1101,8 @@
             }
 
             const modal = document.getElementById('modalUserCalendarLayoutPreview');
-            if (modal && modal.style.display === 'flex') {
-                renderCalendarMockup();
+            if (modal && modal.style.display === 'flex' && activeModalCalSnapshot) {
+                renderCalendarMockupFromSnapshot(activeModalCalSnapshot.snap, activeModalCalSnapshot.customTitle);
             }
         }
 
@@ -798,11 +1118,11 @@
             }
 
             openBtn.addEventListener('click', function() {
-                userCalPreviewPage = 0;
-                renderCalendarMockup();
-                modal.style.display = 'flex';
-                modal.setAttribute('aria-hidden', 'false');
-                document.body.style.overflow = 'hidden';
+                const activeSnap = getCurrentActiveCalendarSnapshot();
+                openUserCalendarMockupModal(
+                    activeSnap,
+                    `Preview Halaman Item Aktif · ${activeSnap.productName}`
+                );
             });
 
             modal.addEventListener('click', function(e) {
@@ -818,19 +1138,19 @@
             document.getElementById('btnUserCalPreviewPrev')?.addEventListener('click', function() {
                 if (userCalPreviewPage > 0) {
                     userCalPreviewPage--;
-                    renderCalendarMockup();
+                    renderCalendarMockupFromSnapshot(activeModalCalSnapshot?.snap, activeModalCalSnapshot?.customTitle);
                 }
             });
             document.getElementById('btnUserCalPreviewNext')?.addEventListener('click', function() {
-                const total = getCalendarSheetsStructure(selectedLeafCount).length;
+                const total = getCalendarSheetsStructure(activeModalCalSnapshot?.snap?.leafCount || selectedLeafCount).length;
                 if (userCalPreviewPage < total - 1) {
                     userCalPreviewPage++;
-                    renderCalendarMockup();
+                    renderCalendarMockupFromSnapshot(activeModalCalSnapshot?.snap, activeModalCalSnapshot?.customTitle);
                 }
             });
         })();
 
-        // WhatsApp Order Button Event (Responsive & Interactive)
+        // WhatsApp Order Button Event
         if (continueBtn) {
             continueBtn.addEventListener('click', function(e) {
                 if (this.disabled || !latestEstimationMessage) {
@@ -846,7 +1166,7 @@
         filterProductsByCategory(selectedCalendarType);
         const activeMat = document.querySelector('.cal-choice-mat[aria-checked="true"]') || materialButtons[0];
         if (activeMat) {
-            selectedMaterialId = parseInt(activeMat.getAttribute('data-material-id'));
+            selectedMaterialId = parseInt(activeMat.getAttribute('data-material-id'), 10);
             selectedMaterialName = activeMat.getAttribute('data-material-name');
         }
         updateUserCalendarLayoutPreview();

@@ -1209,12 +1209,33 @@ summary
         :class="sc ? 'bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md shadow-sm shadow-black/5' : ''">
         <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="Main navigation">
             @if (request()->routeIs('user_home'))
-                <a href="#hero" class="relative z-10 inline-flex shrink-0 items-center" aria-label="Cipta Grafika">
-                    <img :src="dark
-                        ?
-                        '{{ asset('images/user-logo-dark.png') }}' :
-                        '{{ asset('images/user-logo-light.png') }}'"
-                        alt="Cipta Grafika" class="h-auto w-[40px] sm:w-[55px]">
+                <a href="#hero" class="relative z-10 inline-flex shrink-0 items-center justify-center w-[40px] sm:w-[55px] h-[32px] sm:h-[44px]" aria-label="Cipta Grafika"
+                    x-data="{ logoLoaded: false }"
+                    x-init="
+                        const checkLogo = () => {
+                            if ($refs.logoImg && $refs.logoImg.complete && $refs.logoImg.naturalWidth > 0) {
+                                logoLoaded = true;
+                            }
+                        };
+                        $nextTick(checkLogo);
+                        setTimeout(checkLogo, 120);
+                        $watch('dark', () => {
+                            logoLoaded = false;
+                            setTimeout(checkLogo, 60);
+                        });
+                    ">
+                    <span x-show="!logoLoaded"
+                        class="absolute inset-0 rounded-lg bg-zinc-200/80 dark:bg-white/10 skeleton-wave pointer-events-none"></span>
+                    <img x-ref="logoImg"
+                        :src="dark
+                            ? '{{ asset('images/user-logo-dark.png') }}'
+                            : '{{ asset('images/user-logo-light.png') }}'"
+                        decoding="async"
+                        x-on:load="if ($el.naturalWidth > 0) logoLoaded = true"
+                        x-on:error="logoLoaded = true"
+                        alt="Cipta Grafika"
+                        class="h-auto w-[40px] sm:w-[55px] opacity-0 transition-all duration-500 ease-out"
+                        :class="logoLoaded ? '!opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'">
                 </a>
 
                 <ul class="hidden md:flex items-center gap-8 text-sm" role="list">
@@ -1267,7 +1288,7 @@ summary
                     </a>
                     <!-- hamburger -->
                     <button @click="mm=!mm"
-                        class="md:hidden w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800"
+                        class="nav-action md:hidden"
                         :aria-expanded="mm" aria-label="Toggle menu">
                         <svg x-show="!mm" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor" aria-hidden="true">
@@ -1282,13 +1303,34 @@ summary
                     </button>
                 </div>
             @else
-                <a href="{{ route('user_home') }}" class="relative z-10 inline-flex shrink-0 items-center"
-                    aria-label="Cipta Grafika">
-                    <img :src="dark
-                        ?
-                        '{{ asset('images/user-logo-dark.png') }}' :
-                        '{{ asset('images/user-logo-light.png') }}'"
-                        alt="Cipta Grafika" class="h-auto w-[40px] sm:w-[55px]">
+                <a href="{{ route('user_home') }}" class="relative z-10 inline-flex shrink-0 items-center justify-center w-[40px] sm:w-[55px] h-[32px] sm:h-[44px]"
+                    aria-label="Cipta Grafika"
+                    x-data="{ logoLoaded: false }"
+                    x-init="
+                        const checkLogo = () => {
+                            if ($refs.logoImg && $refs.logoImg.complete && $refs.logoImg.naturalWidth > 0) {
+                                logoLoaded = true;
+                            }
+                        };
+                        $nextTick(checkLogo);
+                        setTimeout(checkLogo, 120);
+                        $watch('dark', () => {
+                            logoLoaded = false;
+                            setTimeout(checkLogo, 60);
+                        });
+                    ">
+                    <span x-show="!logoLoaded"
+                        class="absolute inset-0 rounded-lg bg-zinc-200/80 dark:bg-white/10 skeleton-wave pointer-events-none"></span>
+                    <img x-ref="logoImg"
+                        :src="dark
+                            ? '{{ asset('images/user-logo-dark.png') }}'
+                            : '{{ asset('images/user-logo-light.png') }}'"
+                        decoding="async"
+                        x-on:load="if ($el.naturalWidth > 0) logoLoaded = true"
+                        x-on:error="logoLoaded = true"
+                        alt="Cipta Grafika"
+                        class="h-auto w-[40px] sm:w-[55px] opacity-0 transition-all duration-500 ease-out"
+                        :class="logoLoaded ? '!opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'">
                 </a>
 
                 <ul class="hidden md:flex items-center gap-8 text-sm font-medium" role="list">
@@ -1334,7 +1376,7 @@ summary
                         class="hidden md:inline-flex items-center gap-2 btn-primary bg-accent text-white text-sm font-medium px-5 py-2 rounded-full hover:bg-accent-light transition-colors"><i
                             class="bi bi-whatsapp"></i> Chat Admin</a>
                     <button @click="mm=!mm"
-                        class="md:hidden w-9 h-9 flex items-center justify-center rounded-full border border-zinc-200 dark:border-zinc-800"
+                        class="nav-action md:hidden"
                         aria-label="Toggle menu">
 
                         <svg x-show="!mm" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
