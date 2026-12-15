@@ -204,7 +204,7 @@
                 <button type="button" @click="toggleTheme()"
                     :title="dark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap'"
                     :aria-label="dark ? 'Light mode' : 'Dark mode'"
-                    class="w-10 h-10 rounded-full border border-slate-200 dark:border-white/15 bg-slate-100/90 dark:bg-white/[0.06] hover:border-accent dark:hover:border-accent flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-accent dark:hover:text-white transition cursor-pointer">
+                    class="w-10 h-10 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-100 dark:bg-white/5 hover:border-accent dark:hover:border-accent flex items-center justify-center text-slate-700 dark:text-white transition cursor-pointer">
                     <svg x-show="!dark" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
