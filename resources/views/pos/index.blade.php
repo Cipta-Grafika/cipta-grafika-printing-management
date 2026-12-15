@@ -1766,6 +1766,53 @@
                         <p class="text-center text-[10px] text-slate-400 dark:text-slate-400 pt-1.5">Terima kasih telah memesan di Cipta Grafika!</p>
                     </div>
                 </div>
+
+                <!-- Metode Pembayaran (Hanya Tampil di Detail Popup, Tidak Ikut Tercetak di Struk) -->
+                <div class="no-print rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/90 dark:bg-[#0f1d38]/80 p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-accent/15 text-accent flex items-center justify-center text-xs shrink-0">
+                                <i class="bi bi-bank"></i>
+                            </span>
+                            <div>
+                                <p class="text-xs font-extrabold text-slate-900 dark:text-white leading-tight">Metode Pembayaran</p>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400">Transfer Mobile Banking Resmi Cipta Grafika</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                            Mobile Banking
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#16294d]/90 px-3 py-2">
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">BCA</p>
+                                <p class="text-xs font-extrabold text-slate-900 dark:text-white tracking-wide">109 2483929</p>
+                            </div>
+                            <button type="button" @click="copyBankNumber('bca', '1092483929')"
+                                class="shrink-0 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] hover:border-accent text-[10px] font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                <span x-text="copiedBank === 'bca' ? 'Tersalin' : 'Salin'"></span>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#16294d]/90 px-3 py-2">
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">Mandiri</p>
+                                <p class="text-xs font-extrabold text-slate-900 dark:text-white tracking-wide">132 0004681954</p>
+                            </div>
+                            <button type="button" @click="copyBankNumber('mandiri', '1320004681954')"
+                                class="shrink-0 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] hover:border-accent text-[10px] font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                <span x-text="copiedBank === 'mandiri' ? 'Tersalin' : 'Salin'"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 rounded-xl border border-dashed border-slate-300/80 dark:border-white/15 bg-white/70 dark:bg-[#16294d]/50 px-3 py-1.5 text-[11px]">
+                        <span class="text-slate-500 dark:text-slate-400 font-medium">Atas Nama Rekening</span>
+                        <span class="font-extrabold text-slate-900 dark:text-white">Fathi Bawazier</span>
+                    </div>
+                </div>
             </div>
 
             <div class="no-print px-5 py-3.5 border-t border-slate-200 dark:border-white/10 space-y-2 shrink-0">
@@ -2106,6 +2153,7 @@
                 posA3Page: 0,
                 guestName: '',
                 guestPhone: '',
+                copiedBank: '',
                 receiptCode: '#POS-' + String(Math.floor(100 + Math.random() * 900)),
                 merchPricing: @json($merchPricing ?? []),
                 displayMaster: @json($displayMasterData ?? []),
@@ -2205,8 +2253,27 @@
                 products: @json($posProducts ?? []),
 
                 initApp() {
+                    this.restoreOrderState();
                     this.syncTheme();
                     this.updateClock();
+                    this.$watch('cart', () => this.saveOrderState());
+                    this.$watch('receiptCode', () => this.saveOrderState());
+                    this.$watch('guestName', () => this.saveOrderState());
+                    this.$watch('guestPhone', () => this.saveOrderState());
+                    window.addEventListener('pagehide', () => this.saveOrderState());
+                    window.addEventListener('beforeunload', () => this.saveOrderState());
+                    window.addEventListener('storage', (e) => {
+                        if (e.key === 'pos_kiosk_order_state_v1') {
+                            if (!e.newValue) {
+                                this.cart = [];
+                                this.cartSeq = 1;
+                                this.guestName = '';
+                                this.guestPhone = '';
+                            } else {
+                                this.restoreOrderState();
+                            }
+                        }
+                    });
                     setInterval(() => this.updateClock(), 30000);
                     setInterval(() => {
                         this.filteredProducts.forEach(p => {
@@ -2216,6 +2283,55 @@
                             }
                         });
                     }, 3500);
+                },
+
+                copyBankNumber(bank, number) {
+                    const markCopied = () => {
+                        this.copiedBank = bank;
+                        setTimeout(() => {
+                            if (this.copiedBank === bank) this.copiedBank = '';
+                        }, 1800);
+                    };
+                    if (navigator.clipboard?.writeText) {
+                        navigator.clipboard.writeText(number).then(markCopied).catch(markCopied);
+                    } else {
+                        markCopied();
+                    }
+                },
+
+                saveOrderState() {
+                    try {
+                        localStorage.setItem('pos_kiosk_order_state_v1', JSON.stringify({
+                            cart: this.cart,
+                            cartSeq: this.cartSeq,
+                            receiptCode: this.receiptCode,
+                            guestName: this.guestName,
+                            guestPhone: this.guestPhone
+                        }));
+                    } catch (e) {}
+                },
+
+                restoreOrderState() {
+                    try {
+                        const raw = localStorage.getItem('pos_kiosk_order_state_v1');
+                        if (!raw) return;
+                        const data = JSON.parse(raw);
+                        if (!data || typeof data !== 'object') return;
+                        if (Array.isArray(data.cart)) {
+                            this.cart = data.cart;
+                            const maxUid = data.cart.reduce((m, it) => Math.max(m, Number(it?.uid) || 0), 0);
+                            this.cartSeq = Math.max(Number(data.cartSeq) || 1, maxUid + 1);
+                        }
+                        if (typeof data.receiptCode === 'string' && data.receiptCode.trim()) {
+                            this.receiptCode = data.receiptCode;
+                        }
+                        if (typeof data.guestName === 'string') {
+                            this.guestName = data.guestName;
+                        }
+                        if (typeof data.guestPhone === 'string') {
+                            this.guestPhone = data.guestPhone;
+                        }
+                    } catch (e) {}
                 },
 
                 getSlideIndex(prod) {
@@ -3157,6 +3273,7 @@
                         subtotal: this.displayCalc.subtotal,
                         previewPayload: this.displayCalc.previewPayload ? JSON.parse(JSON.stringify(this.displayCalc.previewPayload)) : null
                     });
+                    this.saveOrderState();
                     this.selectedProduct = null;
                 },
 
@@ -3683,11 +3800,13 @@
                         unit: calc.unit,
                         subtotal: calc.subtotal
                     });
+                    this.saveOrderState();
                     this.selectedProduct = null;
                 },
 
                 removeCartItem(uid) {
                     this.cart = this.cart.filter(it => it.uid !== uid);
+                    this.saveOrderState();
                 },
 
                 openZoomModal(idx) {
@@ -3715,6 +3834,7 @@
 
                 resetOrder() {
                     this.cart = [];
+                    this.cartSeq = 1;
                     this.guestName = '';
                     this.guestPhone = '';
                     this.receiptCode = '#POS-' + String(Math.floor(100 + Math.random() * 900));
@@ -3723,6 +3843,9 @@
                     this.selectedProduct = null;
                     this.zoomOpen = false;
                     this.showReceiptModal = false;
+                    try {
+                        localStorage.removeItem('pos_kiosk_order_state_v1');
+                    } catch (e) {}
                 },
 
                 formatRp(val) {
