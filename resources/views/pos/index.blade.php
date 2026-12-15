@@ -37,25 +37,33 @@
     <style>
         [x-cloak] { display: none !important; }
         body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
-        /* Custom solid scrollbars without default arrows for Light & Dark themes */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+        /* Custom sleek scrollbars without default arrows for Light & Dark themes */
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-button,
+        ::-webkit-scrollbar-button:single-button,
+        ::-webkit-scrollbar-button:vertical:decrement,
+        ::-webkit-scrollbar-button:vertical:increment {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
         ::-webkit-scrollbar-track {
-            background: #e2e8f0;
+            background: #f1f5f9;
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb {
-            background: #94a3b8;
+            background: #cbd5e1;
             border-radius: 9999px;
+            transition: background-color 0.2s ease;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
+            background: #94a3b8;
         }
         html.dark ::-webkit-scrollbar-track {
-            background: #0f1d38;
+            background: #132445;
         }
         html.dark ::-webkit-scrollbar-thumb {
-            background: #2b4574;
+            background: #2a4475;
         }
         html.dark ::-webkit-scrollbar-thumb:hover {
             background: #c2a857;
@@ -232,62 +240,64 @@
         </div>
     </header>
 
-    <!-- MAIN 3-PANEL KIOSK WORKSPACE -->
-    <main class="no-print max-w-[1600px] mx-auto px-4 sm:px-6 py-4 sm:py-5 lg:h-[calc(100dvh-4.125rem)] lg:overflow-hidden">
+    <!-- MAIN 2-PANEL KIOSK WORKSPACE (POSPAY-INSPIRED LAYOUT) -->
+    <main class="no-print max-w-[1600px] mx-auto px-4 sm:px-6 py-4 sm:py-5 pb-24 lg:pb-5 lg:h-[calc(100dvh-4.125rem)] lg:overflow-hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:h-full">
 
-            <!-- LEFT PANEL: KATEGORI SENTUH (2 COLS) -->
-            <aside class="lg:col-span-3 xl:col-span-2 flex flex-col bg-white/90 dark:bg-[#16294d]/80 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-4 sm:p-5 lg:h-full lg:overflow-hidden transition-colors duration-200">
-                <div class="flex items-center justify-between mb-3.5 px-0.5">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-300/80">
-                        Kategori Cetak
-                    </span>
-                    <span class="text-[11px] font-semibold text-accent" x-text="categories.length + ' Menu'"></span>
-                </div>
+            <!-- LEFT / CENTER PANEL: KATEGORI TOOLBAR + 4-COLUMN PRODUCT GRID -->
+            <section class="lg:col-span-8 xl:col-span-9 flex flex-col bg-white/95 dark:bg-[#16294d]/85 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-4 sm:p-5 lg:h-full lg:overflow-hidden transition-colors duration-200">
+                <!-- Header + Search + Wrapping Category Pills Toolbar -->
+                <div class="flex flex-col gap-3 pb-3.5 border-b border-slate-200/70 dark:border-white/[0.08]">
+                    <!-- Row 1: Active Category Summary + Search & Reset -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight truncate"
+                                x-text="categories.find(c => c.id === activeCategory)?.name || 'Semua Produk'"></h2>
+                            <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-white/[0.07] text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/[0.08]"
+                                x-text="filteredProducts.length + ' produk'"></span>
+                        </div>
 
-                <div class="flex lg:flex-col gap-2.5 overflow-x-auto lg:overflow-y-auto pos-scroll pb-1 lg:pb-0 lg:pr-1 snap-x">
-                    <template x-for="cat in categories" :key="cat.id">
-                        <button type="button" @click="activeCategory = cat.id"
-                            class="snap-start shrink-0 lg:shrink flex items-center gap-3 px-3.5 py-3 rounded-xl border text-left transition-all duration-200 cursor-pointer"
-                            :class="activeCategory === cat.id
-                                ? 'bg-gradient-to-r from-accent to-[#d4ba68] text-white border-accent shadow-md shadow-accent/25 font-bold'
-                                : 'bg-slate-50/90 dark:bg-white/[0.04] border-slate-200/60 dark:border-white/[0.07] text-slate-700 dark:text-slate-200 hover:border-accent/50 hover:bg-white dark:hover:bg-white/[0.08] font-semibold'">
-                            <span class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 text-base"
-                                :class="activeCategory === cat.id ? 'bg-white/20 text-white' : 'bg-accent/15 text-accent'">
-                                <i class="bi" :class="cat.icon"></i>
-                            </span>
-                            <span class="min-w-0 flex-1">
-                                <span class="block text-xs sm:text-[13px] leading-snug truncate" x-text="cat.name"></span>
-                                <span class="block text-[10px] opacity-75 font-medium" x-text="getCategoryCount(cat.id) + ' produk'"></span>
-                            </span>
-                        </button>
-                    </template>
-                </div>
-            </aside>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" x-show="activeCategory !== 'all' || searchQuery.length > 0"
+                                @click="activeCategory = 'all'; searchQuery = ''"
+                                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] hover:border-accent text-xs font-bold text-slate-600 dark:text-slate-200 transition cursor-pointer shrink-0">
+                                <i class="bi bi-arrow-clockwise"></i>
+                                <span>Reset</span>
+                            </button>
 
-            <!-- CENTER PANEL: DAFTAR PRODUK (6/7 COLS) -->
-            <section class="lg:col-span-5 xl:col-span-7 flex flex-col bg-white/90 dark:bg-[#16294d]/80 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-4 sm:p-5 lg:h-full lg:overflow-hidden transition-colors duration-200">
-                <!-- Search + Active Category Header -->
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/60 dark:border-white/[0.08]">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white" x-text="activeCategoryName"></h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-300/75" x-text="'Menampilkan ' + filteredProducts.length + ' produk siap pesan'"></p>
+                            <div class="relative w-full sm:w-64 md:w-72">
+                                <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" x-model="searchQuery" autocomplete="off"
+                                    placeholder="Cari produk cetak..."
+                                    class="w-full pl-9 pr-8 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 focus:bg-white dark:bg-[#0f1d38]/90 dark:focus:bg-[#0f1d38] border border-slate-200/80 dark:border-white/[0.08] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/80 transition-colors duration-200">
+                                <button type="button" x-show="searchQuery.length > 0" @click="searchQuery = ''"
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-white text-[10px] flex items-center justify-center cursor-pointer">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="relative w-full sm:w-72">
-                        <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="text" x-model="searchQuery" autocomplete="off"
-                            placeholder="Cari produk cetak..."
-                            class="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm bg-slate-100/70 focus:bg-white dark:bg-white/[0.05] dark:hover:bg-white/[0.07] dark:focus:bg-white/[0.08] border border-slate-200/80 dark:border-white/[0.08] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/80 focus:outline-none focus:border-accent transition-colors duration-200">
-                        <button type="button" x-show="searchQuery.length > 0" @click="searchQuery = ''"
-                            class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-white text-xs flex items-center justify-center cursor-pointer">
-                            <i class="bi bi-x"></i>
-                        </button>
+                    <!-- Row 2: Full-width Wrapping Category Pills (No Horizontal Scrollbar) -->
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <template x-for="cat in categories" :key="cat.id">
+                            <button type="button" @click="activeCategory = cat.id"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs transition-all duration-150 cursor-pointer"
+                                :class="activeCategory === cat.id
+                                    ? 'bg-slate-900 dark:bg-accent text-white border-slate-900 dark:border-accent font-bold shadow-sm'
+                                    : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 hover:border-accent/60 font-semibold'">
+                                <i class="bi text-[11px]" :class="cat.icon"></i>
+                                <span class="whitespace-nowrap" x-text="cat.name"></span>
+                                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold"
+                                    :class="activeCategory === cat.id ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300'"
+                                    x-text="getCategoryCount(cat.id)"></span>
+                            </button>
+                        </template>
                     </div>
                 </div>
 
                 <!-- Product Grid -->
-                <div class="mt-3 pt-1.5 flex-1 overflow-y-auto pos-scroll pr-2.5">
+                <div class="mt-3.5 pt-0.5 flex-1 overflow-y-auto pos-scroll pr-2 sm:pr-2.5">
                     <div x-show="filteredProducts.length === 0" class="h-full min-h-[260px] flex flex-col items-center justify-center text-center p-6">
                         <span class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-white/5 text-slate-400 flex items-center justify-center text-2xl mb-3">
                             <i class="bi bi-inbox"></i>
@@ -296,7 +306,7 @@
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Coba kata kunci lain atau pilih kategori Semua Produk.</p>
                     </div>
 
-                    <div x-show="filteredProducts.length > 0" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 pb-2">
+                    <div x-show="filteredProducts.length > 0" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-4 pb-2">
                         <template x-for="prod in filteredProducts" :key="prod.id">
                             <div role="button" tabindex="0"
                                 @click="openProductModal(prod)"
@@ -304,10 +314,10 @@
                                 @mouseenter="hoveredId = prod.id"
                                 @mouseleave="if (hoveredId === prod.id) hoveredId = null"
                                 x-data="{ loaded: false }"
-                                class="pos-card group flex flex-col text-left rounded-2xl overflow-hidden border border-slate-200/70 dark:border-white/[0.08] bg-gradient-to-b from-white to-slate-50/80 dark:from-[#1b3157]/75 dark:to-[#0f1d38]/90 hover:border-accent/65 dark:hover:border-accent/65 hover:-translate-y-0.5 pos-card-shadow transition-transform duration-200 cursor-pointer">
+                                class="pos-card group flex flex-col h-full text-left rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#0f1d38]/85 hover:border-accent/70 dark:hover:border-accent/70 hover:-translate-y-0.5 pos-card-shadow transition-all duration-200 cursor-pointer">
 
-                                <!-- LIGHTWEIGHT AUTO-SLIDE SAMPLE IMAGE AREA (SINGLE IMG PER CARD) -->
-                                <div class="relative w-full h-44 overflow-hidden bg-slate-100 dark:bg-[#0b162c]/80 shrink-0">
+                                <!-- IMAGE AREA -->
+                                <div class="relative w-full h-40 overflow-hidden bg-slate-100 dark:bg-[#0b162c]/90 shrink-0">
                                     <template x-if="prod.images && prod.images.length > 0">
                                         <div class="relative w-full h-full">
                                             <div x-show="!loaded" class="absolute inset-0 bg-slate-200/80 dark:bg-white/5 pos-skeleton-wave"></div>
@@ -326,47 +336,50 @@
                                         </div>
                                     </template>
 
-                                    <div class="absolute inset-0 bg-gradient-to-t from-[#0b162c]/70 via-transparent to-[#0b162c]/10 pointer-events-none z-[2]"></div>
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#0b162c]/55 via-transparent to-transparent pointer-events-none z-[2]"></div>
 
-                                    <!-- Category / Engine Pill -->
-                                    <span class="absolute top-2.5 left-2.5 z-[3] max-w-[70%] truncate rounded-full border border-white/15 bg-[#0b162c]/75 px-2.5 py-1 text-[10px] font-semibold text-white"
-                                        x-text="prod.tag"></span>
-
-                                    <!-- Slide Counter Badge (only when >1 sample image) -->
-                                    <span x-show="prod.images && prod.images.length > 1"
-                                        class="absolute top-2.5 right-2.5 z-[3] inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0b162c]/75 px-2 py-0.5 text-[10px] font-bold text-white"
-                                        x-text="(getSlideIndex(prod) + 1) + '/' + (prod.images ? prod.images.length : 1)"></span>
+                                    <!-- Status Pill (Top-Right, Pospay-style) -->
+                                    <span class="absolute top-2.5 right-2.5 z-[3] inline-flex items-center gap-1.5 rounded-full bg-white/95 dark:bg-[#0b162c]/85 border border-slate-200/70 dark:border-white/15 px-2.5 py-0.5 text-[10px] font-bold text-slate-800 dark:text-white shadow-sm">
+                                        <span class="w-1.5 h-1.5 rounded-full"
+                                            :class="(prod.merch_type || prod.display_engine_type) ? 'bg-emerald-500' : 'bg-amber-400'"></span>
+                                        <span x-text="(prod.merch_type || prod.display_engine_type) ? 'Hitung Instan' : 'Sample'"></span>
+                                    </span>
 
                                     <!-- Auto-Slide Dot Indicators -->
                                     <div x-show="prod.images && prod.images.length > 1"
-                                        class="absolute bottom-2.5 inset-x-0 z-[3] flex items-center justify-center gap-1.5 px-3">
+                                        class="absolute bottom-2 inset-x-0 z-[3] flex items-center justify-center gap-1.5 px-3">
                                         <template x-for="(imgUrl, dotIdx) in prod.images" :key="'dot-' + dotIdx">
                                             <button type="button" @click.stop="setSlideIndex(prod.id, dotIdx)"
                                                 :aria-label="'Slide ' + (dotIdx + 1)"
                                                 class="h-1.5 rounded-full transition-all duration-300 cursor-pointer"
-                                                :class="getSlideIndex(prod) === dotIdx ? 'w-4 bg-accent' : 'w-1.5 bg-white/50 hover:bg-white/80'"></button>
+                                                :class="getSlideIndex(prod) === dotIdx ? 'w-4 bg-accent' : 'w-1.5 bg-white/60 hover:bg-white'"></button>
                                         </template>
                                     </div>
                                 </div>
 
                                 <!-- CARD BODY -->
-                                <div class="flex flex-1 flex-col p-4">
-                                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white group-hover:text-accent transition-colors leading-snug line-clamp-2"
+                                <div class="flex flex-1 flex-col p-3.5">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <span class="text-[10px] font-bold uppercase tracking-wider text-accent truncate"
+                                            x-text="prod.tag"></span>
+                                        <span x-show="prod.images && prod.images.length > 1"
+                                            class="text-[10px] font-semibold text-slate-400 shrink-0"
+                                            x-text="(getSlideIndex(prod) + 1) + '/' + prod.images.length"></span>
+                                    </div>
+
+                                    <h3 class="text-[13px] sm:text-sm font-extrabold text-slate-900 dark:text-white group-hover:text-accent transition-colors leading-snug line-clamp-2 min-h-[2.4rem]"
                                         x-text="prod.name"></h3>
-                                    <p class="text-xs text-slate-500 dark:text-slate-300/75 mt-1 line-clamp-2 flex-1"
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-300/75 mt-1 line-clamp-2 min-h-[2rem] flex-1"
                                         x-text="prod.desc"></p>
 
-                                    <div class="mt-3.5 pt-3 border-t border-slate-200/70 dark:border-white/[0.08] flex items-center justify-between gap-2">
-                                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold"
-                                            :class="(prod.merch_type || prod.display_engine_type) ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-400'">
-                                            <i class="bi" :class="(prod.merch_type || prod.display_engine_type) ? 'bi-lightning-charge-fill' : 'bi-clock'"></i>
-                                            <span x-text="(prod.merch_type || prod.display_engine_type) ? 'Hitung Instan' : ((prod.images && prod.images.length > 0) ? prod.images.length + ' foto sample' : 'Segera hadir')"></span>
-                                        </span>
-                                        <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-accent text-white text-xs font-bold group-hover:opacity-90 transition">
-                                            <span x-text="(prod.merch_type || prod.display_engine_type) ? 'Hitung' : 'Lihat'"></span>
-                                            <i class="bi" :class="(prod.merch_type || prod.display_engine_type) ? 'bi-calculator' : 'bi-arrow-right'"></i>
-                                        </span>
-                                    </div>
+                                    <button type="button" tabindex="-1"
+                                        class="mt-3 w-full py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition"
+                                        :class="getProductCartCount(prod.id) > 0
+                                            ? 'border border-accent/50 bg-accent/10 text-accent hover:bg-accent hover:text-white'
+                                            : 'bg-slate-900 dark:bg-accent text-white group-hover:opacity-90'">
+                                        <i class="bi" :class="getProductCartCount(prod.id) > 0 ? 'bi-plus-circle-fill' : ((prod.merch_type || prod.display_engine_type) ? 'bi-plus-lg' : 'bi-eye')"></i>
+                                        <span x-text="getProductCartCount(prod.id) > 0 ? ('Tambah Lagi (' + getProductCartCount(prod.id) + ')') : ((prod.merch_type || prod.display_engine_type) ? 'Pilih & Hitung' : 'Lihat Sample')"></span>
+                                    </button>
                                 </div>
                             </div>
                         </template>
@@ -374,60 +387,68 @@
                 </div>
             </section>
 
-            <!-- RIGHT PANEL: KERANJANG PESANAN POS (4/3 COLS) -->
-            <aside class="lg:col-span-4 xl:col-span-3 flex flex-col bg-white/90 dark:bg-[#16294d]/80 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-4 sm:p-5 lg:h-full lg:overflow-hidden transition-colors duration-200">
-                <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-200/60 dark:border-white/[0.08]">
-                    <div class="flex items-center gap-2">
-                        <span class="w-8 h-8 rounded-xl bg-accent/15 text-accent flex items-center justify-center">
-                            <i class="bi bi-bag-check-fill"></i>
-                        </span>
-                        <div>
-                            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Pesanan Anda</h2>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-300/75" x-text="cart.length + ' item dipilih'"></p>
-                        </div>
+            <!-- RIGHT PANEL: ORDER SUMMARY / PESANAN ANDA -->
+            <aside class="lg:col-span-4 xl:col-span-3 flex flex-col bg-white/95 dark:bg-[#16294d]/85 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-4 sm:p-5 lg:h-full lg:overflow-hidden transition-colors duration-200">
+                <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-200/70 dark:border-white/[0.08]">
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Pesanan Anda</h2>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-300/75" x-text="cart.length + ' item dipilih'"></p>
                     </div>
 
-                    <button type="button" x-show="cart.length > 0" @click="resetOrder()"
-                        class="text-xs font-bold text-red-500 hover:underline cursor-pointer">
-                        Kosongkan
-                    </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2 py-1 rounded-lg bg-slate-100 dark:bg-white/[0.06] border border-slate-200/70 dark:border-white/10 text-[11px] font-bold text-slate-700 dark:text-accent"
+                            x-text="receiptCode"></span>
+                        <button type="button" x-show="cart.length > 0" @click="resetOrder()" title="Kosongkan Pesanan"
+                            class="text-[11px] font-bold text-red-500 hover:underline cursor-pointer">
+                            Reset
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Cart Items -->
-                <div class="flex-1 overflow-y-auto pos-scroll py-3 space-y-2.5 min-h-[180px]">
+                <div class="flex-1 overflow-y-auto pos-scroll py-3 space-y-2.5 min-h-[180px] pr-1">
                     <div x-show="cart.length === 0" class="h-full flex flex-col items-center justify-center text-center py-8 px-4">
                         <span class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-white/5 text-slate-400 flex items-center justify-center text-2xl mb-3">
                             <i class="bi bi-cart3"></i>
                         </span>
                         <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-white">Belum ada item pesanan</p>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                            Sentuh produk di panel tengah untuk memilih spesifikasi &amp; melihat estimasi harga.
+                            Sentuh produk di panel kiri untuk memilih spesifikasi &amp; melihat estimasi harga.
                         </p>
                     </div>
 
                     <template x-for="(item, idx) in cart" :key="item.uid">
-                        <div class="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] p-3 space-y-2">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent/15 text-accent" x-text="'#' + (idx + 1) + ' · ' + item.tag"></span>
-                                    <h4 class="text-xs font-extrabold text-slate-900 dark:text-white mt-1 leading-snug" x-text="item.name"></h4>
-                                    <p class="text-[11px] text-slate-500 dark:text-slate-300/80 mt-0.5" x-text="item.specs"></p>
-                                </div>
-                                <button type="button" @click="removeCartItem(item.uid)"
-                                    class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer">
-                                    <i class="bi bi-trash3 text-xs"></i>
-                                </button>
+                        <div class="rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.04] p-2.5 flex items-start gap-2.5">
+                            <div class="w-12 h-12 rounded-lg overflow-hidden bg-slate-200/70 dark:bg-[#0b162c] border border-slate-200/60 dark:border-white/10 shrink-0 flex items-center justify-center">
+                                <template x-if="item.image">
+                                    <img :src="item.image" :alt="item.name" class="w-full h-full object-cover">
+                                </template>
+                                <template x-if="!item.image">
+                                    <i class="bi bi-box-seam text-accent text-base"></i>
+                                </template>
                             </div>
-                            <div class="flex items-center justify-between pt-2 border-t border-dashed border-slate-200 dark:border-white/10">
-                                <span class="text-[11px] text-slate-500 dark:text-slate-300/75" x-text="item.qty + ' ' + item.unit"></span>
-                                <div class="flex items-center gap-2">
-                                    <button type="button" x-show="item.previewPayload"
-                                        @click="openPosLayoutPreview(item.previewPayload, item.name + ' (#' + (idx + 1) + ')')"
-                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:border-accent text-[10px] font-bold text-slate-700 dark:text-white transition cursor-pointer">
-                                        <i class="bi" :class="item.previewPayload?.kind === 'calendar' ? 'bi-calendar3' : 'bi-grid-1x2'"></i>
-                                        <span x-text="item.previewPayload?.kind === 'calendar' ? 'Mockup' : 'Layout'"></span>
+
+                            <div class="min-w-0 flex-1 space-y-1">
+                                <div class="flex items-start justify-between gap-1.5">
+                                    <h4 class="text-xs font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-1"
+                                        x-text="(idx + 1) + '. ' + item.name"></h4>
+                                    <button type="button" @click="removeCartItem(item.uid)" title="Hapus item"
+                                        class="p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer shrink-0">
+                                        <i class="bi bi-trash3 text-[11px]"></i>
                                     </button>
-                                    <strong class="text-xs font-extrabold text-slate-900 dark:text-white" x-text="formatRp(item.subtotal)"></strong>
+                                </div>
+                                <p class="text-[10.5px] text-slate-500 dark:text-slate-300/80 line-clamp-2 leading-snug" x-text="item.specs"></p>
+                                <div class="flex items-center justify-between gap-2 pt-1">
+                                    <span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300" x-text="item.qty + ' ' + item.unit"></span>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" x-show="item.previewPayload"
+                                            @click="openPosLayoutPreview(item.previewPayload, item.name + ' (#' + (idx + 1) + ')')"
+                                            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:border-accent text-[10px] font-bold text-slate-700 dark:text-white transition cursor-pointer">
+                                            <i class="bi" :class="item.previewPayload?.kind === 'calendar' ? 'bi-calendar3' : 'bi-grid-1x2'"></i>
+                                            <span x-text="item.previewPayload?.kind === 'calendar' ? 'Mockup' : 'Layout'"></span>
+                                        </button>
+                                        <strong class="text-xs font-extrabold text-slate-900 dark:text-white whitespace-nowrap" x-text="formatRp(item.subtotal)"></strong>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -435,14 +456,18 @@
                 </div>
 
                 <!-- Cart Footer -->
-                <div class="pt-3 border-t border-slate-200 dark:border-white/10 space-y-3">
-                    <div class="flex items-baseline justify-between gap-2">
-                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Total Estimasi</span>
-                        <span class="text-xl sm:text-2xl font-extrabold text-accent" x-text="formatRp(cartTotal)"></span>
+                <div class="pt-3 border-t border-slate-200 dark:border-white/10 space-y-2.5">
+                    <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-300">
+                        <span>Total Item</span>
+                        <span class="font-bold text-slate-700 dark:text-slate-200" x-text="cart.length + ' item (' + cartTotalQty + ' qty)'"></span>
+                    </div>
+                    <div class="flex items-baseline justify-between gap-2 pb-1 border-b border-dashed border-slate-200 dark:border-white/10">
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Total Estimasi</span>
+                        <span class="text-xl font-extrabold text-accent" x-text="formatRp(cartTotal)"></span>
                     </div>
 
                     <button type="button" :disabled="cart.length === 0" @click="showReceiptModal = true"
-                        class="w-full py-3.5 px-4 rounded-xl bg-accent hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-accent/20 transition cursor-pointer">
+                        class="w-full py-3.5 px-4 rounded-xl bg-slate-900 dark:bg-accent hover:opacity-95 disabled:opacity-45 disabled:cursor-not-allowed text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-slate-900/10 dark:shadow-accent/20 transition cursor-pointer">
                         <i class="bi bi-receipt-cutoff"></i>
                         <span>Selesai &amp; Lihat Struk</span>
                     </button>
@@ -451,6 +476,20 @@
 
         </div>
     </main>
+
+    <!-- MOBILE STICKY CART BAR (< lg) -->
+    <div x-show="cart.length > 0" x-cloak
+        class="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 dark:border-white/10 bg-white/95 dark:bg-[#0f1d38]/95 backdrop-blur-md px-4 py-3 flex items-center justify-between gap-3 shadow-2xl">
+        <div class="min-w-0">
+            <span class="block text-[11px] font-semibold text-slate-500 dark:text-slate-300" x-text="cart.length + ' item dipilih'"></span>
+            <strong class="block text-base font-extrabold text-accent truncate" x-text="formatRp(cartTotal)"></strong>
+        </div>
+        <button type="button" @click="showReceiptModal = true"
+            class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-accent text-white text-xs font-extrabold flex items-center gap-1.5 shrink-0 cursor-pointer">
+            <i class="bi bi-receipt-cutoff"></i>
+            <span>Lihat Struk</span>
+        </button>
+    </div>
 
     <!-- MODAL: KONFIGURATOR MERCHANDISE REAL-TIME & MULTI-ITEM -->
     <div x-show="selectedProduct !== null" x-cloak
@@ -2411,6 +2450,10 @@
                     return { unitPrice: 0, subtotal: 0, unit: 'pcs', tierLabel: '', specs: '', extraInfo: '' };
                 },
 
+                getProductCartCount(prodId) {
+                    return this.cart.filter(it => it.productId === prodId).length;
+                },
+
                 get cartTotalQty() {
                     return this.cart.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
                 },
@@ -3104,6 +3147,8 @@
                     const noteStr = this.displayForm.notes.trim();
                     this.cart.push({
                         uid: this.cartSeq++,
+                        productId: p.id,
+                        image: (p.images && p.images.length > 0) ? p.images[0] : null,
                         name: p.name,
                         tag: p.tag,
                         specs: (this.displayCalc.specs || p.desc) + (noteStr ? ` · Catatan: ${noteStr}` : ''),
@@ -3629,6 +3674,8 @@
                     const noteStr = this.merchForm.notes.trim();
                     this.cart.push({
                         uid: this.cartSeq++,
+                        productId: p.id,
+                        image: (p.images && p.images.length > 0) ? p.images[0] : null,
                         name: p.name,
                         tag: p.tag,
                         specs: calc.specs + (noteStr ? ` · Catatan: ${noteStr}` : ''),
