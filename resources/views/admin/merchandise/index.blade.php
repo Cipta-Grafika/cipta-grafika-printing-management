@@ -445,7 +445,7 @@
                             <i class="bi bi-shield-shaded"></i>
                         </div>
                         <div>
-                            <div style="font-size: 11px; color: var(--t-muted); font-weight: 600;">AKRILIK UV (2 MUKA)</div>
+                            <div style="font-size: 11px; color: var(--t-muted); font-weight: 600;">AKRILIK UV &amp; GANCI</div>
                             <div id="statTotalAkrilikUv" style="font-size: 22px; font-weight: 800; color: var(--t-base);">
                                 {{ $totalAkrilikUv }} Varian</div>
                         </div>
@@ -488,7 +488,7 @@
                     </button>
                     <button type="button" class="calendar-tab-btn" id="tabBtnAkrilikUv" onclick="switchMerchTab('akrilikuv')">
                         <i class="bi bi-shield-shaded"></i>
-                        <span>7. Bahan Akrilik UV</span>
+                        <span>7. Akrilik UV &amp; Gantungan Kunci</span>
                         <span id="badgeCountAkrilikUv" class="cal-badge-counter">{{ $totalAkrilikUv }}</span>
                     </button>
                 </div>
@@ -1971,8 +1971,22 @@
                             <input type="text" name="spec_label" class="input" value="2 Muka (1 Lapis Akrilik)" required>
                         </div>
                         <div class="field">
-                            <label class="field-label">Ketebalan Akrilik <span class="req">*</span></label>
+                            <label class="field-label">Ketebalan / Bahan <span class="req">*</span></label>
                             <input type="text" name="thickness" class="input" value="3mm" required>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                        <div class="field">
+                            <label class="field-label">Label Tier Qty</label>
+                            <input type="text" name="tier_label" class="input" placeholder="1 - 12 pcs">
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Min Qty</label>
+                            <input type="number" name="min_qty" class="input" value="1" min="1">
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Max Qty</label>
+                            <input type="number" name="max_qty" class="input" placeholder="Kosong = ∞" min="1">
                         </div>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
@@ -2062,8 +2076,22 @@
                             <input type="text" id="editAkrilikUvSpec" name="spec_label" class="input" required>
                         </div>
                         <div class="field">
-                            <label class="field-label">Ketebalan Akrilik <span class="req">*</span></label>
+                            <label class="field-label">Ketebalan / Bahan <span class="req">*</span></label>
                             <input type="text" id="editAkrilikUvThickness" name="thickness" class="input" required>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px;">
+                        <div class="field">
+                            <label class="field-label">Label Tier Qty</label>
+                            <input type="text" id="editAkrilikUvTierLabel" name="tier_label" class="input" placeholder="1 - 12 pcs">
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Min Qty</label>
+                            <input type="number" id="editAkrilikUvMinQty" name="min_qty" class="input" min="1">
+                        </div>
+                        <div class="field">
+                            <label class="field-label">Max Qty</label>
+                            <input type="number" id="editAkrilikUvMaxQty" name="max_qty" class="input" placeholder="Kosong = ∞" min="1">
                         </div>
                     </div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
@@ -3772,7 +3800,9 @@
                 html += makeDetailSectionTitle('SPESIFIKASI AKRILIK UV');
                 html += makeDetailRow('Nama Produk', akr.name || '-');
                 html += makeDetailRow('Spesifikasi Cetak', '<span class="badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-weight: 700;">' + (akr.spec_label || '-') + '</span>');
-                html += makeDetailRow('Ketebalan Akrilik', akr.thickness || '-');
+                html += makeDetailRow('Ketebalan / Bahan', akr.thickness || '-');
+                html += makeDetailRow('Tier Kuantiti', akr.tier_label || 'Semua Qty');
+                html += makeDetailRow('Rentang Qty', (akr.min_qty || 1) + ' - ' + (akr.max_qty ? akr.max_qty + ' pcs' : '∞'));
                 html += makeDetailRow('Min. Pemesanan', (akr.min_order_qty || 1) + ' pcs');
 
                 html += makeDetailSectionTitle('TARIF & HARGA JUAL');
@@ -3808,6 +3838,9 @@
             $('#editAkrilikUvName').val(akr.name);
             $('#editAkrilikUvSpec').val(akr.spec_label);
             $('#editAkrilikUvThickness').val(akr.thickness);
+            $('#editAkrilikUvTierLabel').val(akr.tier_label || '');
+            $('#editAkrilikUvMinQty').val(akr.min_qty || 1);
+            $('#editAkrilikUvMaxQty').val(akr.max_qty || '');
             $('#editAkrilikUvMin').val(akr.min_order_qty || 1);
             $('#editAkrilikUvPrice').val(formatRupiahDisplay(akr.price));
             $('#editAkrilikUvStatus').val(akr.status || 'active').trigger('change');

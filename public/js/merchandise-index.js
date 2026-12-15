@@ -74,6 +74,7 @@ $(function () {
             nameColumn('name', 'Akrilik UV'),
             textColumn('spec_label'),
             textColumn('thickness'),
+            textColumn('tier_label'),
             qtyColumn('min_order_qty'), moneyColumn
         ]
     };

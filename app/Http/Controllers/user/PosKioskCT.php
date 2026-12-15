@@ -115,7 +115,7 @@ class PosKioskCT extends Controller
                 $merchType = 'mug';
             } elseif (str_contains($nameLower, 'pvc') || str_contains($nameLower, 'kta')) {
                 $merchType = 'pvccard';
-            } elseif (str_contains($nameLower, 'akrilik') && str_contains($nameLower, 'uv')) {
+            } elseif ((str_contains($nameLower, 'akrilik') && str_contains($nameLower, 'uv')) || str_contains($nameLower, 'gantungan kunci')) {
                 $merchType = 'akrilikuv';
             } elseif ($posCat === 'display') {
                 if (str_contains($nameLower, 'brosur') || str_contains($nameLower, 'flyer')) {
@@ -274,6 +274,7 @@ class PosKioskCT extends Controller
                 ->get(),
             'akrilikuv' => DB::table('m_akrilik_uv_pricings')
                 ->where('status', 'active')
+                ->orderBy('min_qty', 'asc')
                 ->orderBy('id', 'asc')
                 ->get(),
         ];

@@ -1536,17 +1536,18 @@
                     </div>
                 </template>
 
-                <!-- 7. BAHAN AKRILIK UV -->
+                <!-- 7. AKRILIK UV & GANTUNGAN KUNCI -->
                 <template x-if="selectedProduct?.merch_type === 'akrilikuv'">
                     <div class="space-y-3">
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pilih Varian Akrilik UV (2 Muka 3 mm)</label>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pilih Varian Akrilik UV &amp; Gantungan Kunci</label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <template x-for="(av, avIdx) in merchPricing.akrilikuv" :key="av.id || avIdx">
-                                <button type="button" @click="merchForm.akrilikIndex = avIdx"
+                            <template x-for="av in akrilikVariantOptions" :key="av.key">
+                                <button type="button" @click="merchForm.akrilikVariant = av.key"
                                     class="p-3 rounded-xl border text-left transition cursor-pointer"
-                                    :class="merchForm.akrilikIndex === avIdx ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
-                                    <span class="block text-xs sm:text-sm font-bold" x-text="av.name"></span>
-                                    <span class="block text-[11px] text-accent font-bold mt-0.5" x-text="formatRp(av.price) + ' / pcs'"></span>
+                                    :class="merchForm.akrilikVariant === av.key ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                    <span class="block text-xs sm:text-sm font-bold" x-text="av.title"></span>
+                                    <span class="block text-[10.5px] opacity-75 mt-0.5 leading-snug" x-text="av.sub"></span>
+                                    <span class="block text-[11px] text-accent font-bold mt-1" x-text="av.priceRange"></span>
                                 </button>
                             </template>
                         </div>
@@ -2157,7 +2158,7 @@
                     pvcType: 'ID Card Karyawan',
                     pvcHole: 'Tanpa Lubang',
                     pvcSide: '2 Sisi Bolak-Balik',
-                    akrilikIndex: 0
+                    akrilikVariant: 'gantungan_1muka'
                 },
 
                 categories: @json($posCategories ?? []),
@@ -2230,6 +2231,35 @@
                     return this.cart.reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0);
                 },
 
+                getAkrilikVariantKey(name) {
+                    const n = String(name || '').toLowerCase();
+                    if (n.includes('standee')) return 'standee';
+                    if (n.includes('plastik')) return 'gantungan_plastik';
+                    if (n.includes('1 muka')) return 'gantungan_1muka';
+                    return 'gantungan_2muka';
+                },
+
+                get akrilikVariantOptions() {
+                    const list = this.merchPricing.akrilikuv || [];
+                    const defs = [
+                        { key: 'gantungan_1muka', title: 'Gantungan Kunci Acrylic 1 Muka', sub: '1 Muka Akrilik 2 mm · Min. Order 12 pcs', fallback: 'Rp 8.000 – Rp 8.500 / pcs' },
+                        { key: 'gantungan_2muka', title: 'Gantungan Kunci Acrylic 2 Muka', sub: '2 Muka Akrilik 2 mm · Min. Order 12 pcs', fallback: 'Rp 8.500 – Rp 10.000 / pcs' },
+                        { key: 'gantungan_plastik', title: 'Gantungan Kunci Bahan Plastik', sub: 'Bahan Plastik Custom · Min. Order 12 pcs', fallback: 'Rp 6.500 – Rp 7.500 / pcs' },
+                        { key: 'standee', title: 'Standee Mini Akrilik UV', sub: '2 Muka Akrilik 3 mm + Dudukan Meja', fallback: 'Rp 20.000 / pcs' }
+                    ];
+                    return defs.map(d => {
+                        const rows = list.filter(r => this.getAkrilikVariantKey(r.name) === d.key);
+                        let priceRange = d.fallback;
+                        if (rows.length > 0) {
+                            const prices = rows.map(r => Number(r.price) || 0);
+                            const minP = Math.min(...prices);
+                            const maxP = Math.max(...prices);
+                            priceRange = minP === maxP ? `${this.formatRp(minP)} / pcs` : `${this.formatRp(minP)} – ${this.formatRp(maxP)} / pcs`;
+                        }
+                        return { ...d, priceRange };
+                    });
+                },
+
                 get activeMerchPresets() {
                     const t = this.selectedProduct?.merch_type;
                     if (t === 'lanyard') return [5, 10, 25, 50, 100];
@@ -2238,7 +2268,7 @@
                     if (t === 'nota') return [1, 2, 3, 5, 10];
                     if (t === 'mug') return [1, 6, 12, 24, 50];
                     if (t === 'pvccard') return [1, 5, 15, 50, 100];
-                    if (t === 'akrilikuv') return [1, 5, 10, 25, 50];
+                    if (t === 'akrilikuv') return this.merchForm.akrilikVariant === 'standee' ? [1, 5, 10, 25, 50] : [12, 13, 24, 25, 50, 100];
                     return [1, 5, 10, 25];
                 },
 
@@ -2359,15 +2389,22 @@
 
                     if (t === 'akrilikuv') {
                         const list = this.merchPricing.akrilikuv || [];
-                        const item = list[this.merchForm.akrilikIndex] || list[0];
-                        const price = item ? Number(item.price) : 20000;
+                        const candidates = list.filter(r => this.getAkrilikVariantKey(r.name) === this.merchForm.akrilikVariant);
+                        const item = candidates.find(r => {
+                            const min = parseInt(r.min_qty ?? 1, 10);
+                            const max = (r.max_qty !== null && r.max_qty !== undefined && r.max_qty !== '') ? parseInt(r.max_qty, 10) : Infinity;
+                            return qty >= min && qty <= max;
+                        }) || candidates[candidates.length - 1] || list[0];
+                        const price = item ? Number(item.price) : 8000;
+                        const minOrder = item ? (parseInt(item.min_order_qty ?? 1, 10) || 1) : 12;
+                        const tierStr = item?.tier_label || item?.spec_label || '';
                         return {
                             unitPrice: price,
                             subtotal: price * qty,
                             unit: 'pcs',
-                            tierLabel: '',
-                            specs: item?.name || 'Akrilik UV 2 Muka 3 mm',
-                            extraInfo: ''
+                            tierLabel: tierStr,
+                            specs: `${item?.name || 'Akrilik UV & Gantungan Kunci'}${tierStr ? ' · ' + tierStr : ''}`,
+                            extraInfo: minOrder > 1 ? `Min. Order ${minOrder} pcs` : ''
                         };
                     }
 
@@ -3537,7 +3574,10 @@
                     else if (t === 'nota') this.merchForm.qty = 1;
                     else if (t === 'mug') this.merchForm.qty = 12;
                     else if (t === 'pvccard') this.merchForm.qty = 20;
-                    else if (t === 'akrilikuv') this.merchForm.qty = 10;
+                    else if (t === 'akrilikuv') {
+                        this.merchForm.akrilikVariant = 'gantungan_1muka';
+                        this.merchForm.qty = 12;
+                    }
 
                     const dt = prod.display_engine_type;
                     if (dt === 'brochure') {

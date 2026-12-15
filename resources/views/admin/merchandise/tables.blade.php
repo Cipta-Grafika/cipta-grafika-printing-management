@@ -43,12 +43,12 @@
             'variants' => [],
             'columns' => ['Rentang Kuantiti (Tier)', 'Min Qty', 'Max Qty', 'Harga Satuan', 'Status']],
         ['suffix' => 'AkrilikUv', 'pane' => 'AkrilikUv', 'type' => 'akrilikuv', 'name' => 'name',
-            'icon' => 'bi-shield-shaded', 'title' => 'Daftar Bahan Akrilik UV (2 Muka 1 Lapis)',
-            'desc' => 'Varian merchandise cetak akrilik UV 2 muka 1 lapis dengan potong custom presisi.',
+            'icon' => 'bi-shield-shaded', 'title' => 'Daftar Akrilik UV & Gantungan Kunci',
+            'desc' => 'Varian gantungan kunci akrilik/plastik & standee mini akrilik UV dengan harga bertahap.',
             'entity' => 'Akrilik UV', 'add' => 'Tambah Varian Akrilik UV', 'modal' => 'AkrilikUv', 'order' => 2,
             'badge' => 'badgeCountAkrilikUv', 'stat' => 'statTotalAkrilikUv', 'unit' => 'Varian',
             'variants' => [],
-            'columns' => ['Nama Produk Akrilik UV', 'Spesifikasi Lapisan', 'Ketebalan', 'Min. Order', 'Harga Satuan', 'Status']],
+            'columns' => ['Nama Produk', 'Spesifikasi', 'Ketebalan', 'Tier Qty', 'Min. Order', 'Harga Satuan', 'Status']],
     ];
 @endphp
 @foreach ($merchTabs as $tab)

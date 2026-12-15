@@ -148,23 +148,147 @@ class MerchandiseAdditionalMasterSeeder extends Seeder
         $this->command?->info('✓ Master Tier Kartu PVC ID Card & KTA (7 Tier) berhasil disimpan.');
 
         // =========================================================================
-        // 3. SEED DATA BAHAN AKRILIK UV (2 MUKA 1 LAPIS)
+        // 3. SEED DATA AKRILIK UV & GANTUNGAN KUNCI (BERTAHAP / TIERED)
         // =========================================================================
+        DB::table('m_akrilik_uv_pricings')
+            ->where('name', 'Gantungan Kunci / Merchandise Akrilik UV 2 Muka')
+            ->delete();
+        DB::table('m_akrilik_uv_pricings')
+            ->where('name', 'Standee / Plakat Mini Akrilik UV 2 Muka')
+            ->whereNull('tier_label')
+            ->delete();
+
         $akrilikItems = [
+            // Gantungan Kunci Acrylic 2 Muka
             [
-                'name'          => 'Gantungan Kunci / Merchandise Akrilik UV 2 Muka',
-                'spec_label'    => '2 Muka (1 Lapis Akrilik 3mm)',
-                'thickness'     => '3mm',
-                'min_order_qty' => 1,
-                'price'         => 20000.00,
+                'name'          => 'Gantungan Kunci Acrylic 2 Muka',
+                'spec_label'    => '2 Muka (1 Lapis Akrilik 2mm)',
+                'material_type' => 'akrilik',
+                'thickness'     => '2mm',
+                'tier_label'    => '1 - 12 pcs',
+                'min_order_qty' => 12,
+                'min_qty'       => 1,
+                'max_qty'       => 12,
+                'price'         => 10000.00,
                 'status'        => 'active',
-                'description'   => 'Cetak UV 2 muka bolak-balik langsung di atas 1 lapis akrilik bening 3mm dengan mesin UV flatbed Jepang. Potong laser presisi sesuai bentuk pola desain (cutting custom). Termasuk ring gantungan kunci kuat.',
+                'description'   => 'Gantungan kunci akrilik bening 2mm cetak UV 2 muka bolak-balik. Minimal order 12 pcs (1–12 pcs Rp 10.000/pcs).',
             ],
+            [
+                'name'          => 'Gantungan Kunci Acrylic 2 Muka',
+                'spec_label'    => '2 Muka (1 Lapis Akrilik 2mm)',
+                'material_type' => 'akrilik',
+                'thickness'     => '2mm',
+                'tier_label'    => '13 - 24 pcs',
+                'min_order_qty' => 12,
+                'min_qty'       => 13,
+                'max_qty'       => 24,
+                'price'         => 9000.00,
+                'status'        => 'active',
+                'description'   => 'Gantungan kunci akrilik bening 2mm cetak UV 2 muka bolak-balik. Tier 13–24 pcs (Rp 9.000/pcs).',
+            ],
+            [
+                'name'          => 'Gantungan Kunci Acrylic 2 Muka',
+                'spec_label'    => '2 Muka (1 Lapis Akrilik 2mm)',
+                'material_type' => 'akrilik',
+                'thickness'     => '2mm',
+                'tier_label'    => '25 - 50+ pcs',
+                'min_order_qty' => 12,
+                'min_qty'       => 25,
+                'max_qty'       => null,
+                'price'         => 8500.00,
+                'status'        => 'active',
+                'description'   => 'Gantungan kunci akrilik bening 2mm cetak UV 2 muka bolak-balik. Tier 25–50+ pcs (Rp 8.500/pcs).',
+            ],
+            // Gantungan Kunci Acrylic 1 Muka
+            [
+                'name'          => 'Gantungan Kunci Acrylic 1 Muka',
+                'spec_label'    => '1 Muka (1 Lapis Akrilik 2mm)',
+                'material_type' => 'akrilik',
+                'thickness'     => '2mm',
+                'tier_label'    => '1 - 12 pcs',
+                'min_order_qty' => 12,
+                'min_qty'       => 1,
+                'max_qty'       => 12,
+                'price'         => 8000.00,
+                'status'        => 'active',
+                'description'   => 'Gantungan kunci akrilik bening 2mm cetak UV 1 muka. Minimal order 12 pcs (1–12 pcs Rp 8.000/pcs).',
+            ],
+            [
+                'name'          => 'Gantungan Kunci Acrylic 1 Muka',
+                'spec_label'    => '1 Muka (1 Lapis Akrilik 2mm)',
+                'material_type' => 'akrilik',
+                'thickness'     => '2mm',
+                'tier_label'    => '13 - 24 pcs',
+                'min_order_qty' => 12,
+                'min_qty'       => 13,
+                'max_qty'       => 24,
+                'price'         => 8500.00,
+                'status'        => 'active',
+                'description'   => 'Gantungan kunci akrilik bening 2mm cetak UV 1 muka. Tier 13–24 pcs (Rp 8.500/pcs).',
+            ],
+            [
+                'name'          => 'Gantungan Kunci Acrylic 1 Muka',
+                'spec_label'    => '1 Muka (1 Lapis Akrilik 2mm)',
+                'material_type' => 'akrilik',
+                'thickness'     => '2mm',
+                'tier_label'    => '25 - 50+ pcs',
+                'min_order_qty' => 12,
+                'min_qty'       => 25,
+                'max_qty'       => null,
+                'price'         => 8000.00,
+                'status'        => 'active',
+                'description'   => 'Gantungan kunci akrilik bening 2mm cetak UV 1 muka. Tier 25–50+ pcs (Rp 8.000/pcs).',
+            ],
+            // Gantungan Kunci Bahan Plastik
+            [
+                'name'          => 'Gantungan Kunci Bahan Plastik',
+                'spec_label'    => 'Bahan Plastik Custom',
+                'material_type' => 'plastik',
+                'thickness'     => 'Standar',
+                'tier_label'    => '1 - 12 pcs',
+                'min_order_qty' => 12,
+                'min_qty'       => 1,
+                'max_qty'       => 12,
+                'price'         => 7500.00,
+                'status'        => 'active',
+                'description'   => 'Gantungan kunci bahan plastik custom. Minimal order 12 pcs (1–12 pcs Rp 7.500/pcs).',
+            ],
+            [
+                'name'          => 'Gantungan Kunci Bahan Plastik',
+                'spec_label'    => 'Bahan Plastik Custom',
+                'material_type' => 'plastik',
+                'thickness'     => 'Standar',
+                'tier_label'    => '13 - 24 pcs',
+                'min_order_qty' => 12,
+                'min_qty'       => 13,
+                'max_qty'       => 24,
+                'price'         => 7000.00,
+                'status'        => 'active',
+                'description'   => 'Gantungan kunci bahan plastik custom. Tier 13–24 pcs (Rp 7.000/pcs).',
+            ],
+            [
+                'name'          => 'Gantungan Kunci Bahan Plastik',
+                'spec_label'    => 'Bahan Plastik Custom',
+                'material_type' => 'plastik',
+                'thickness'     => 'Standar',
+                'tier_label'    => '25 - 50+ pcs',
+                'min_order_qty' => 12,
+                'min_qty'       => 25,
+                'max_qty'       => null,
+                'price'         => 6500.00,
+                'status'        => 'active',
+                'description'   => 'Gantungan kunci bahan plastik custom. Tier 25–50+ pcs (Rp 6.500/pcs).',
+            ],
+            // Standee Mini Akrilik UV (tetap)
             [
                 'name'          => 'Standee / Plakat Mini Akrilik UV 2 Muka',
                 'spec_label'    => '2 Muka (1 Lapis Akrilik 3mm + Dudukan)',
+                'material_type' => 'akrilik',
                 'thickness'     => '3mm',
+                'tier_label'    => 'Semua Qty',
                 'min_order_qty' => 1,
+                'min_qty'       => 1,
+                'max_qty'       => null,
                 'price'         => 20000.00,
                 'status'        => 'active',
                 'description'   => 'Merchandise standee karakter / display meja mini 2 muka bolak-balik akrilik 3mm, sudah termasuk dudukan alas tancap akrilik bening.',
@@ -173,11 +297,15 @@ class MerchandiseAdditionalMasterSeeder extends Seeder
 
         foreach ($akrilikItems as $item) {
             DB::table('m_akrilik_uv_pricings')->updateOrInsert(
-                ['name' => $item['name']],
+                ['name' => $item['name'], 'tier_label' => $item['tier_label']],
                 [
                     'spec_label'    => $item['spec_label'],
+                    'material_type' => $item['material_type'],
                     'thickness'     => $item['thickness'],
+                    'tier_label'    => $item['tier_label'],
                     'min_order_qty' => $item['min_order_qty'],
+                    'min_qty'       => $item['min_qty'],
+                    'max_qty'       => $item['max_qty'],
                     'price'         => $item['price'],
                     'status'        => $item['status'],
                     'description'   => $item['description'],
@@ -206,6 +334,14 @@ class MerchandiseAdditionalMasterSeeder extends Seeder
 
         $location = DB::table('m_locations')->first();
 
+        DB::table('m_display_products')
+            ->whereRaw('LOWER(display_name) = ?', ['merchandise akrilik uv custom (2 muka)'])
+            ->update([
+                'display_name' => 'Akrilik UV & Gantungan Kunci Custom',
+                'updated_by'   => 'Administrator',
+                'updated_at'   => $now,
+            ]);
+
         $displayProducts = [
             [
                 'name'   => 'Mug Sublimasi Keramik Custom',
@@ -220,7 +356,7 @@ class MerchandiseAdditionalMasterSeeder extends Seeder
                 'img'    => 'images/display/display_idcard_pvc_01.webp',
             ],
             [
-                'name'   => 'Merchandise Akrilik UV Custom (2 Muka)',
+                'name'   => 'Akrilik UV & Gantungan Kunci Custom',
                 'length' => 7.00,
                 'width'  => 5.00,
                 'img'    => 'images/display/display_akrilik_uv_01.webp',

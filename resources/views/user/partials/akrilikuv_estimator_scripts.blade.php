@@ -4,7 +4,10 @@
         const quickQtyButtons = document.querySelectorAll('.akrilik-quick-qty');
         const quantityInput = document.getElementById('akrilikUvQuantityInput');
 
+        const summaryMaterial = document.getElementById('akrilikUvSummaryMaterial');
         const summaryVariant = document.getElementById('akrilikUvSummaryVariant');
+        const summarySpec = document.getElementById('akrilikUvSummarySpec');
+        const minOrderBadge = document.getElementById('akrilikUvMinOrderBadge');
         const summaryQty = document.getElementById('akrilikUvSummaryQty');
         const summaryUnitPrice = document.getElementById('akrilikUvSummaryUnitPrice');
         const grandTotalText = document.getElementById('akrilikUvEstimateGrandTotal');
@@ -15,41 +18,49 @@
         const akrilikQueue = typeof window.initMerchandiseUserQueue === 'function'
             ? window.initMerchandiseUserQueue({
                 prefix: 'akrilikUv',
-                productLabel: 'Merchandise Akrilik UV',
+                productLabel: 'Akrilik UV & Gantungan Kunci',
                 whatsappNumber: whatsappNumber,
                 grandTotalEl: grandTotalText,
                 onMessageChange: (msg) => { latestEstimationMessage = msg; }
             })
             : null;
 
-        // Master Data dari Database (m_akrilik_uv_pricings)
+        // Master Data Dinamis dari Database (m_akrilik_uv_pricings) - tanpa bergantung pada ID lokal
         const dbItems = @json($akrilikUvItems ?? []);
-        let akrilikItems = {
-            'gantungan': { name: 'Gantungan Kunci Akrilik UV (2 Muka 1 Lapis)', price: 20000, spec: '2 Muka 1 Lapis Akrilik Bening 3 mm' },
-            'standee': { name: 'Standee Mini Akrilik UV (2 Muka 1 Lapis)', price: 20000, spec: '2 Muka 1 Lapis Akrilik Bening 3 mm + Base Meja' }
-        };
 
-        if (Array.isArray(dbItems) && dbItems.length > 0) {
-            dbItems.forEach(item => {
-                const nameLower = (item.name || '').toLowerCase();
-                if (nameLower.includes('standee')) {
-                    akrilikItems['standee'] = {
-                        name: item.name,
-                        price: parseFloat(item.price) || 20000,
-                        spec: `${item.spec_label || '2 Muka 1 Lapis'} · ${item.thickness || '3 mm'}`
-                    };
-                } else {
-                    akrilikItems['gantungan'] = {
-                        name: item.name,
-                        price: parseFloat(item.price) || 20000,
-                        spec: `${item.spec_label || '2 Muka 1 Lapis'} · ${item.thickness || '3 mm'}`
-                    };
-                }
-            });
+        function getAkrilikVariantKey(name) {
+            const n = String(name || '').toLowerCase();
+            if (n.includes('standee')) return 'standee';
+            if (n.includes('plastik')) return 'gantungan_plastik';
+            if (n.includes('1 muka')) return 'gantungan_1muka';
+            return 'gantungan_2muka';
         }
 
-        let selectedVariant = 'gantungan';
-        let currentQty = parseInt(quantityInput?.value || 10);
+        function resolveAkrilikUvTier(variantKey, qty) {
+            const candidates = Array.isArray(dbItems)
+                ? dbItems.filter(i => getAkrilikVariantKey(i.name) === variantKey)
+                : [];
+            if (candidates.length > 0) {
+                const q = Math.max(1, parseInt(qty, 10) || 1);
+                return candidates.find(t => {
+                    const min = parseInt(t.min_qty ?? 1, 10);
+                    const max = (t.max_qty !== null && t.max_qty !== undefined && t.max_qty !== '')
+                        ? parseInt(t.max_qty, 10)
+                        : Infinity;
+                    return q >= min && q <= max;
+                }) || candidates[candidates.length - 1];
+            }
+            const fallbacks = {
+                'gantungan_1muka': { name: 'Gantungan Kunci Acrylic 1 Muka', spec_label: '1 Muka (1 Lapis Akrilik 3mm)', tier_label: '1 - 12 pcs', min_order_qty: 12, price: 8000 },
+                'gantungan_2muka': { name: 'Gantungan Kunci Acrylic 2 Muka', spec_label: '2 Muka (1 Lapis Akrilik 3mm)', tier_label: '1 - 12 pcs', min_order_qty: 12, price: 10000 },
+                'gantungan_plastik': { name: 'Gantungan Kunci Bahan Plastik', spec_label: 'Bahan Plastik Custom', tier_label: '1 - 12 pcs', min_order_qty: 12, price: 7500 },
+                'standee': { name: 'Standee / Plakat Mini Akrilik UV 2 Muka', spec_label: '2 Muka (1 Lapis Akrilik 3mm + Dudukan)', tier_label: 'Semua Qty', min_order_qty: 1, price: 20000 }
+            };
+            return fallbacks[variantKey] || fallbacks['gantungan_1muka'];
+        }
+
+        let selectedVariant = 'gantungan_1muka';
+        let currentQty = parseInt(quantityInput?.value || 12);
 
         function formatRupiah(number) {
             return new Intl.NumberFormat('id-ID', {
@@ -62,22 +73,28 @@
         function calculateEstimation() {
             if (isNaN(currentQty) || currentQty < 1) currentQty = 1;
 
-            const currentItem = akrilikItems[selectedVariant] || akrilikItems['gantungan'];
-            const unitPrice = currentItem.price;
+            const currentItem = resolveAkrilikUvTier(selectedVariant, currentQty);
+            const unitPrice = parseFloat(currentItem.price) || 0;
             const grandTotal = unitPrice * currentQty;
+            const matLabel = selectedVariant === 'gantungan_plastik' ? 'Bahan Plastik Custom' : 'Akrilik Bening 3 mm';
+            const tierOrSpec = currentItem.tier_label ? `${currentItem.tier_label} · ${currentItem.spec_label || ''}` : (currentItem.spec_label || 'Standar');
+            const minOrder = parseInt(currentItem.min_order_qty ?? 1, 10) || 1;
 
             // Update UI
+            if (summaryMaterial) summaryMaterial.textContent = matLabel;
             if (summaryVariant) summaryVariant.textContent = currentItem.name;
+            if (summarySpec) summarySpec.textContent = tierOrSpec;
+            if (minOrderBadge) minOrderBadge.textContent = `Min. Order: ${minOrder} pcs`;
             if (summaryQty) summaryQty.textContent = `${currentQty} pcs`;
             if (summaryUnitPrice) summaryUnitPrice.textContent = `${formatRupiah(unitPrice)} / pcs`;
             if (grandTotalText) grandTotalText.textContent = formatRupiah(grandTotal);
 
             // Siapkan Pesan WhatsApp & Multi-Item Queue
             const singleMsg =
-                `Halo Cipta Grafika, saya ingin konsultasi dan pesan Merchandise Akrilik UV:\n\n` +
+                `Halo Cipta Grafika, saya ingin konsultasi dan pesan Akrilik UV & Gantungan Kunci:\n\n` +
                 `*Rincian Estimasi Pesanan:*\n` +
                 `• Produk: ${currentItem.name}\n` +
-                `• Spesifikasi: Akrilik Bening 3 mm · Flatbed UV 2 Muka · 1 Lapis Akrilik Solid\n` +
+                `• Material & Spesifikasi: ${matLabel} · ${tierOrSpec}\n` +
                 `• Jumlah Pesanan: ${currentQty} pcs\n` +
                 `• Harga Satuan: ${formatRupiah(unitPrice)} / pcs\n` +
                 `• Total Estimasi: *${formatRupiah(grandTotal)}*\n\n` +
@@ -86,7 +103,7 @@
             if (akrilikQueue) {
                 akrilikQueue.syncActiveItem({
                     title: currentItem.name,
-                    specsSummary: `${currentItem.spec || 'Akrilik Bening 3 mm · UV 2 Muka'} · ${currentQty} pcs · ${formatRupiah(unitPrice)}/pcs`,
+                    specsSummary: `${matLabel} · ${currentItem.tier_label || currentItem.spec_label || ''} · ${currentQty} pcs · ${formatRupiah(unitPrice)}/pcs`,
                     subtotal: grandTotal,
                     singleWhatsappMessage: singleMsg
                 });

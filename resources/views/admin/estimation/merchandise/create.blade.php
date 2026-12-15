@@ -1784,8 +1784,8 @@
                             <span class="tab-badge">7 Tier</span>
                         </button>
                         <button type="button" class="merch-tab-btn" data-tab="akrilikuv">
-                            <span class="tab-label">Bahan Akrilik UV (2 Muka)</span>
-                            <span class="tab-badge">2 Varian</span>
+                            <span class="tab-label">Akrilik UV &amp; Gantungan Kunci</span>
+                            <span class="tab-badge">4 Varian</span>
                         </button>
                     </div>
                 </div>
@@ -2696,45 +2696,56 @@
                                         </div>
                                     </div>
 
-                                    {{-- G. PANEL BAHAN AKRILIK UV --}}
+                                    {{-- G. PANEL AKRILIK UV & GANTUNGAN KUNCI --}}
                                     <div id="panelAkrilikUv" class="tab-panel"
                                         style="display: none; padding: 20px 22px; border-bottom: 1px solid var(--border);">
                                         <div class="form-section-head" style="margin-bottom: 18px;">
                                             <span class="eyebrow"
                                                 style="font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 6px;">
-                                                <i class="bi bi-gem"></i> 7. SPESIFIKASI BAHAN AKRILIK UV (2 MUKA 1 LAPIS)
+                                                <i class="bi bi-gem"></i> 7. SPESIFIKASI AKRILIK UV &amp; GANTUNGAN KUNCI
                                             </span>
                                             <p style="margin: 4px 0 0; font-size: 13px; color: var(--t-muted);">
-                                                Cetak langsung di atas akrilik bening (Direct-to-Acrylic Flatbed UV) 2 muka
-                                                / double sided dengan 1 lapis akrilik solid.
+                                                Pilih varian Gantungan Kunci (Acrylic 1 Muka, Acrylic 2 Muka, atau Bahan Plastik) dengan harga bertahap, maupun Standee Mini Akrilik UV.
                                             </p>
                                         </div>
 
-                                        {{-- Varian Produk Akrilik UV --}}
+                                        {{-- Varian Produk Akrilik UV & Gantungan Kunci --}}
                                         <div class="field" style="margin-bottom: 20px;">
-                                            <label class="field-label">Pilihan Varian Produk Akrilik UV <span
+                                            <label class="field-label">Pilihan Varian Produk <span
                                                     class="req">*</span></label>
                                             <div class="choice-cards-grid">
-                                                <label class="choice-card active" id="cardAkrilikGantungan">
-                                                    <input type="radio" name="akrilik_variant" value="gantungan"
+                                                <label class="choice-card active" id="cardAkrilikGantungan1Muka">
+                                                    <input type="radio" name="akrilik_variant" value="gantungan_1muka"
                                                         checked style="display:none;">
-                                                    <div class="choice-title">Gantungan Kunci Akrilik UV</div>
-                                                    <div class="choice-sub">2 Muka 1 Lapis Akrilik Bening 3 mm + Ring
-                                                        Gantungan Kunci Kuat.</div>
-                                                    <div class="choice-price">Rp 20.000 / pcs</div>
+                                                    <div class="choice-title">Gantungan Kunci Acrylic 1 Muka</div>
+                                                    <div class="choice-sub">1 Muka 1 Lapis Akrilik Bening 2 mm · Min. Order 12 pcs (Tier 1–12 / 13–24 / 25–50+ pcs).</div>
+                                                    <div class="choice-price">Rp 8.000 – Rp 8.500 / pcs</div>
+                                                </label>
+                                                <label class="choice-card" id="cardAkrilikGantungan2Muka">
+                                                    <input type="radio" name="akrilik_variant" value="gantungan_2muka"
+                                                        style="display:none;">
+                                                    <div class="choice-title">Gantungan Kunci Acrylic 2 Muka</div>
+                                                    <div class="choice-sub">2 Muka 1 Lapis Akrilik Bening 2 mm · Min. Order 12 pcs (Tier 1–12 / 13–24 / 25–50+ pcs).</div>
+                                                    <div class="choice-price">Rp 8.500 – Rp 10.000 / pcs</div>
+                                                </label>
+                                                <label class="choice-card" id="cardAkrilikGantunganPlastik">
+                                                    <input type="radio" name="akrilik_variant" value="gantungan_plastik"
+                                                        style="display:none;">
+                                                    <div class="choice-title">Gantungan Kunci Bahan Plastik</div>
+                                                    <div class="choice-sub">Bahan Plastik Custom · Min. Order 12 pcs (Tier 1–12 / 13–24 / 25–50+ pcs).</div>
+                                                    <div class="choice-price">Rp 6.500 – Rp 7.500 / pcs</div>
                                                 </label>
                                                 <label class="choice-card" id="cardAkrilikStandee">
                                                     <input type="radio" name="akrilik_variant" value="standee"
                                                         style="display:none;">
                                                     <div class="choice-title">Standee Mini Akrilik UV</div>
-                                                    <div class="choice-sub">2 Muka 1 Lapis Akrilik Bening 3 mm + Dudukan
-                                                        Akrilik Mini Meja.</div>
+                                                    <div class="choice-sub">2 Muka 1 Lapis Akrilik Bening 3 mm + Dudukan Akrilik Mini Meja.</div>
                                                     <div class="choice-price">Rp 20.000 / pcs</div>
                                                 </label>
                                             </div>
                                         </div>
 
-                                        {{-- Kuantitas Pesanan Akrilik UV --}}
+                                        {{-- Kuantitas Pesanan Akrilik UV & Gantungan Kunci --}}
                                         <div class="field">
                                             <label class="field-label">Jumlah Pesanan (Pcs) <span
                                                     class="req">*</span></label>
@@ -2743,16 +2754,16 @@
                                                     <button type="button" class="qty-btn"
                                                         id="btnAkrilikUvQtyMinus">-</button>
                                                     <input type="number" id="akrilikUvQtyInput" class="input qty-input"
-                                                        value="10" min="1" step="1">
+                                                        value="12" min="1" step="1">
                                                     <button type="button" class="qty-btn"
                                                         id="btnAkrilikUvQtyPlus">+</button>
                                                 </div>
                                                 <div class="quick-qty-group">
-                                                    <button type="button" class="quick-qty-btn" data-qty="1">1
+                                                    <button type="button" class="quick-qty-btn active" data-qty="12">12
                                                         pcs</button>
-                                                    <button type="button" class="quick-qty-btn" data-qty="5">5
+                                                    <button type="button" class="quick-qty-btn" data-qty="13">13
                                                         pcs</button>
-                                                    <button type="button" class="quick-qty-btn active" data-qty="10">10
+                                                    <button type="button" class="quick-qty-btn" data-qty="24">24
                                                         pcs</button>
                                                     <button type="button" class="quick-qty-btn" data-qty="25">25
                                                         pcs</button>
@@ -3854,9 +3865,28 @@
             // State Kartu PVC
             let pvcCardQty = 20;
 
-            // State Akrilik UV
-            let akrilikVariant = 'gantungan';
-            let akrilikUvQty = 10;
+            // State Akrilik UV & Gantungan Kunci
+            let akrilikVariant = 'gantungan_1muka';
+            let akrilikUvQty = 12;
+
+            function getAkrilikVariantKey(name) {
+                const n = String(name || '').toLowerCase();
+                if (n.includes('standee')) return 'standee';
+                if (n.includes('plastik')) return 'gantungan_plastik';
+                if (n.includes('1 muka')) return 'gantungan_1muka';
+                return 'gantungan_2muka';
+            }
+
+            function resolveAkrilikUvTier(variantKey, qty) {
+                const candidates = dbAkrilikUvItems.filter(i => getAkrilikVariantKey(i.name) === variantKey);
+                if (!candidates.length) return dbAkrilikUvItems[0] || null;
+                const q = Math.max(1, parseInt(qty, 10) || 1);
+                return candidates.find(t => {
+                    const min = parseInt(t.min_qty ?? 1, 10);
+                    const max = (t.max_qty !== null && t.max_qty !== undefined && t.max_qty !== '') ? parseInt(t.max_qty, 10) : Infinity;
+                    return q >= min && q <= max;
+                }) || candidates[candidates.length - 1];
+            }
 
             // State Pagination & Filter Matrix
             let matrixCurrentPage = 1;
@@ -4411,7 +4441,7 @@
             document.querySelectorAll('input[name="akrilik_variant"]').forEach(r => {
                 r.addEventListener('change', function() {
                     akrilikVariant = this.value;
-                    document.querySelectorAll('#cardAkrilikGantungan, #cardAkrilikStandee').forEach(
+                    document.querySelectorAll('#cardAkrilikGantungan2Muka, #cardAkrilikGantungan1Muka, #cardAkrilikGantunganPlastik, #cardAkrilikStandee').forEach(
                         c => c.classList.remove('active'));
                     this.closest('.choice-card')?.classList.add('active');
                     updateCalculation();
@@ -4679,25 +4709,20 @@
                     });
 
                 } else if (activeTab === 'akrilikuv') {
-                    categoryBadge.textContent = 'BAHAN AKRILIK UV (2 MUKA)';
-                    const item = dbAkrilikUvItems.find(i => {
-                        if (akrilikVariant === 'standee') {
-                            return i.name.toLowerCase().includes('standee');
-                        }
-                        return i.name.toLowerCase().includes('gantungan');
-                    }) || dbAkrilikUvItems[0];
+                    categoryBadge.textContent = 'AKRILIK UV & GANTUNGAN KUNCI';
+                    const item = resolveAkrilikUvTier(akrilikVariant, akrilikUvQty);
 
-                    const itemName = item ? item.name : (akrilikVariant === 'standee' ? 'Standee Mini Akrilik UV' :
-                        'Gantungan Kunci Akrilik UV');
-                    productTitle.textContent = `${itemName} (2 Muka 1 Lapis)`;
+                    const itemName = item ? item.name : 'Gantungan Kunci Acrylic 2 Muka';
+                    productTitle.textContent = itemName;
 
-                    unit = item ? parseFloat(item.price) : 20000;
+                    unit = item ? parseFloat(item.price) : 10000;
                     total = unit * akrilikUvQty;
 
+                    const matLabel = akrilikVariant === 'gantungan_plastik' ? 'Bahan Plastik Custom' : 'Akrilik Bening 3 mm';
                     specsDesc.textContent =
-                        `Bahan Akrilik Bening 3 mm · Flatbed UV 2 Muka · 1 Lapis Akrilik Solid · Min. Order ${item?.min_order_qty || 1} pcs`;
+                        `${matLabel} · ${item?.spec_label || 'Custom'} · Min. Order ${item?.min_order_qty || 1} pcs`;
                     qtyVal.textContent = `${akrilikUvQty} pcs`;
-                    tierVal.textContent = item?.spec_label || '2 Muka 1 Lapis';
+                    tierVal.textContent = item?.tier_label || item?.spec_label || 'Standar';
                     unitPriceLabel.textContent = 'Harga Satuan:';
                     unitPriceVal.textContent = `${formatRp(unit)} / pcs`;
                     if (rowExtra) rowExtra.style.display = 'none';
@@ -4733,7 +4758,7 @@
                     merchMatName = 'PVC Standard ATM 0.76 mm';
                 } else if (activeTab === 'akrilikuv') {
                     merchItemQty = akrilikUvQty;
-                    merchMatName = 'Akrilik Bening 3 mm';
+                    merchMatName = (akrilikVariant === 'gantungan_plastik') ? 'Bahan Plastik Custom' : 'Akrilik Bening 3 mm';
                 }
 
                 latestMerchCalculation = {
@@ -4998,14 +5023,14 @@
                     });
 
                 } else if (activeTab === 'akrilikuv') {
-                    title.textContent = 'Daftar Harga Bahan Akrilik UV 2 Muka (2 Varian)';
-                    if (catBadge) catBadge.textContent = 'Bahan Akrilik UV · 2 Data';
+                    title.textContent = 'Daftar Harga Akrilik UV & Gantungan Kunci';
+                    if (catBadge) catBadge.textContent = `Akrilik UV & Ganci · ${dbAkrilikUvItems.length} Data`;
                     thead.innerHTML = `
                         <tr>
                             <th style="width: 55px; text-align: center;">No</th>
-                            <th>Nama Produk Akrilik</th>
-                            <th>Spesifikasi Cetak</th>
-                            <th>Ketebalan</th>
+                            <th>Nama Produk</th>
+                            <th>Spesifikasi</th>
+                            <th>Tier Qty</th>
                             <th>Min. Order</th>
                             <th style="text-align: right;">Harga Satuan</th>
                             <th style="text-align: center; width: 110px;">Aksi</th>
@@ -5015,8 +5040,8 @@
                     filtered = dbAkrilikUvItems.filter(i => {
                         if (!query) return true;
                         return i.name.toLowerCase().includes(query) ||
-                            i.spec_label.toLowerCase().includes(query) ||
-                            i.thickness.toLowerCase().includes(query) ||
+                            (i.spec_label || '').toLowerCase().includes(query) ||
+                            (i.tier_label || '').toLowerCase().includes(query) ||
                             i.price.toString().includes(query);
                     });
                 }
@@ -5215,10 +5240,10 @@
                         `;
 
                     } else if (activeTab === 'akrilikuv') {
-                        const isGantungan = row.name.toLowerCase().includes('gantungan');
-                        const isStandee = row.name.toLowerCase().includes('standee');
-                        const isCurrentActive = (akrilikVariant === 'standee' && isStandee) || (
-                            akrilikVariant === 'gantungan' && isGantungan);
+                        const rowVarKey = getAkrilikVariantKey(row.name);
+                        const min = parseInt(row.min_qty ?? 1, 10);
+                        const max = (row.max_qty !== null && row.max_qty !== undefined && row.max_qty !== '') ? parseInt(row.max_qty, 10) : Infinity;
+                        const isCurrentActive = (akrilikVariant === rowVarKey) && (akrilikUvQty >= min && akrilikUvQty <= max);
                         if (isCurrentActive) tr.className = 'row-active';
 
                         tr.innerHTML = `
@@ -5228,11 +5253,11 @@
                                 ${isCurrentActive ? '<span class="badge" style="background: var(--primary); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-left: 6px;"><i class="bi bi-check2"></i> Dipilih</span>' : ''}
                             </td>
                             <td><span style="font-weight: 600;">${row.spec_label}</span></td>
-                            <td>${row.thickness}</td>
+                            <td><span style="display: inline-block; padding: 3px 8px; border-radius: 6px; background: var(--bg-muted); font-weight: 600; font-size: 12px;">${row.tier_label || 'Semua Qty'}</span></td>
                             <td>${row.min_order_qty || 1} pcs</td>
                             <td style="text-align: right; font-weight: 700; color: var(--primary);">${formatRp(parseFloat(row.price))} / pcs</td>
                             <td style="text-align: center;">
-                                <button type="button" class="btn-table-pick" data-pick-akrilikuv="${row.id}" data-variant="${isStandee ? 'standee' : 'gantungan'}">
+                                <button type="button" class="btn-table-pick" data-pick-akrilikuv="${row.id}" data-variant="${rowVarKey}" data-min="${min}">
                                     Pilih
                                 </button>
                             </td>
@@ -5428,16 +5453,23 @@
 
                         } else if (this.hasAttribute('data-pick-akrilikuv')) {
                             const variant = this.getAttribute('data-variant');
+                            const minPick = parseInt(this.getAttribute('data-min'), 10) || 1;
                             akrilikVariant = variant;
+                            akrilikUvQty = minPick;
+                            if (akrilikUvQtyInput) akrilikUvQtyInput.value = akrilikUvQty;
                             const radVariant = document.querySelector(
                                 `input[name="akrilik_variant"][value="${variant}"]`);
                             if (radVariant) {
                                 radVariant.checked = true;
                                 document.querySelectorAll(
-                                    '#cardAkrilikGantungan, #cardAkrilikStandee').forEach(c => c
+                                    '#cardAkrilikGantungan2Muka, #cardAkrilikGantungan1Muka, #cardAkrilikGantunganPlastik, #cardAkrilikStandee').forEach(c => c
                                     .classList.remove('active'));
                                 radVariant.closest('.choice-card')?.classList.add('active');
                             }
+                            document.querySelectorAll('#panelAkrilikUv .quick-qty-btn').forEach(b => {
+                                const q = parseInt(b.getAttribute('data-qty'));
+                                b.classList.toggle('active', q === akrilikUvQty);
+                            });
                         }
 
                         // Update kalkulasi & re-render tabel secara langsung

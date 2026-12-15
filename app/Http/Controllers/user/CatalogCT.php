@@ -703,7 +703,8 @@ class CatalogCT extends Controller
             $isNota = str_contains(strtolower($displayProduct->display_name), 'nota');
             $isMug = str_contains(strtolower($displayProduct->display_name), 'mug');
             $isPvcCard = str_contains(strtolower($displayProduct->display_name), 'pvc') || str_contains(strtolower($displayProduct->display_name), 'kta') || str_contains(strtolower($displayProduct->display_name), 'id card');
-            $isAkrilikUv = str_contains(strtolower($displayProduct->display_name), 'akrilik');
+            $isAkrilikUv = str_contains(strtolower($displayProduct->display_name), 'akrilik') ||
+                str_contains(strtolower($displayProduct->display_name), 'gantungan kunci');
 
             $isCustomMerchandise = $isLanyard || $isNameTag || $isPlakat || $isNota || $isMug || $isPvcCard || $isAkrilikUv;
             $isLargeFormat = !$isBrochure && !$isCalendar && !$isCustomMerchandise && (strtolower(trim($engineName)) === 'large format');
@@ -711,7 +712,7 @@ class CatalogCT extends Controller
 
             $estimator = [
                 'type'             => 'display',
-                'engineName'       => $isCalendar ? 'Cetak Kalender (Dinding & Meja)' : ($isBrochure ? 'Cetak Brosur & Flyer' : ($isLanyard ? 'Tali Lanyard & ID Card' : ($isNameTag ? 'Papan Nama (Name Tag Dada)' : ($isPlakat ? 'Plakat Akrilik UV & Kayu' : ($isNota ? 'Buku Nota (NCR & HVS)' : ($isMug ? 'Mug Sublimasi Keramik' : ($isPvcCard ? 'Cetak Kartu PVC (ID Card & KTA)' : ($isAkrilikUv ? 'Merchandise Akrilik UV (2 Muka)' : $engineName)))))))),
+                'engineName'       => $isCalendar ? 'Cetak Kalender (Dinding & Meja)' : ($isBrochure ? 'Cetak Brosur & Flyer' : ($isLanyard ? 'Tali Lanyard & ID Card' : ($isNameTag ? 'Papan Nama (Name Tag Dada)' : ($isPlakat ? 'Plakat Akrilik UV & Kayu' : ($isNota ? 'Buku Nota (NCR & HVS)' : ($isMug ? 'Mug Sublimasi Keramik' : ($isPvcCard ? 'Cetak Kartu PVC (ID Card & KTA)' : ($isAkrilikUv ? 'Akrilik UV & Gantungan Kunci' : $engineName)))))))),
                 'isLargeFormat'    => $isLargeFormat,
                 'isA3Plus'         => $isA3Plus,
                 'isBrochure'       => $isBrochure,
@@ -846,6 +847,7 @@ class CatalogCT extends Controller
             $akrilikUvData = $isAkrilikUv ? [
                 'akrilikUvItems' => DB::table('m_akrilik_uv_pricings')
                     ->where('status', 'active')
+                    ->orderBy('min_qty', 'asc')
                     ->orderBy('id', 'asc')
                     ->get()
             ] : [

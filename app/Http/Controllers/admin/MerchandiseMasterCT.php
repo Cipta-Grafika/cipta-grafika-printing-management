@@ -62,8 +62,8 @@ class MerchandiseMasterCT extends Controller
         ],
         'akrilikuv' => [
             'table' => 'm_akrilik_uv_pricings', 'label' => 'akrilik uv',
-            'columns' => ['name', 'spec_label', 'thickness', 'min_order_qty', 'price', 'status'],
-            'search' => ['name', 'spec_label', 'thickness', 'min_order_qty', 'price', 'description', 'status'],
+            'columns' => ['name', 'spec_label', 'thickness', 'tier_label', 'min_order_qty', 'price', 'status'],
+            'search' => ['name', 'spec_label', 'thickness', 'tier_label', 'min_order_qty', 'price', 'description', 'status'],
             'order' => ['name'],
             'filters' => [],
             'aliases' => [],
@@ -953,8 +953,12 @@ class MerchandiseMasterCT extends Controller
         $validated = $request->validate([
             'name'          => 'required|string|max:150',
             'spec_label'    => 'required|string|max:100',
+            'material_type' => 'nullable|string|max:40',
             'thickness'     => 'required|string|max:30',
+            'tier_label'    => 'nullable|string|max:60',
             'min_order_qty' => 'nullable|integer|min:1',
+            'min_qty'       => 'nullable|integer|min:1',
+            'max_qty'       => 'nullable|integer|min:1',
             'price'         => 'required|numeric|min:0',
             'description'   => 'nullable|string',
             'status'        => 'nullable|string|in:active,inactive',
@@ -963,8 +967,12 @@ class MerchandiseMasterCT extends Controller
         $id = DB::table('m_akrilik_uv_pricings')->insertGetId([
             'name'          => $validated['name'],
             'spec_label'    => $validated['spec_label'],
+            'material_type' => $validated['material_type'] ?? (str_contains(strtolower($validated['name']), 'plastik') ? 'plastik' : 'akrilik'),
             'thickness'     => $validated['thickness'],
+            'tier_label'    => $validated['tier_label'] ?? null,
             'min_order_qty' => !empty($validated['min_order_qty']) ? (int) $validated['min_order_qty'] : 1,
+            'min_qty'       => !empty($validated['min_qty']) ? (int) $validated['min_qty'] : 1,
+            'max_qty'       => !empty($validated['max_qty']) ? (int) $validated['max_qty'] : null,
             'price'         => (float) $validated['price'],
             'description'   => $validated['description'] ?? null,
             'status'        => $validated['status'] ?? 'active',
@@ -990,8 +998,12 @@ class MerchandiseMasterCT extends Controller
         $validated = $request->validate([
             'name'          => 'nullable|string|max:150',
             'spec_label'    => 'nullable|string|max:100',
+            'material_type' => 'nullable|string|max:40',
             'thickness'     => 'nullable|string|max:30',
+            'tier_label'    => 'nullable|string|max:60',
             'min_order_qty' => 'nullable|integer|min:1',
+            'min_qty'       => 'nullable|integer|min:1',
+            'max_qty'       => 'nullable|integer|min:1',
             'price'         => 'required|numeric|min:0',
             'description'   => 'nullable|string',
             'status'        => 'nullable|string|in:active,inactive',
@@ -1005,8 +1017,12 @@ class MerchandiseMasterCT extends Controller
 
         if (!empty($validated['name'])) $updateData['name'] = $validated['name'];
         if (!empty($validated['spec_label'])) $updateData['spec_label'] = $validated['spec_label'];
+        if (!empty($validated['material_type'])) $updateData['material_type'] = $validated['material_type'];
         if (!empty($validated['thickness'])) $updateData['thickness'] = $validated['thickness'];
+        if (array_key_exists('tier_label', $validated)) $updateData['tier_label'] = $validated['tier_label'];
         if (isset($validated['min_order_qty'])) $updateData['min_order_qty'] = (int) $validated['min_order_qty'];
+        if (isset($validated['min_qty'])) $updateData['min_qty'] = (int) $validated['min_qty'];
+        if (array_key_exists('max_qty', $validated)) $updateData['max_qty'] = !empty($validated['max_qty']) ? (int) $validated['max_qty'] : null;
         if (array_key_exists('description', $validated)) $updateData['description'] = $validated['description'];
         if (!empty($validated['status'])) $updateData['status'] = $validated['status'];
 
