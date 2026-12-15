@@ -1,0 +1,3648 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>POS Self-Order · Cipta Grafika</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        accent: '#c2a857',
+                        navy: {
+                            950: '#0b162c',
+                            900: '#16294d',
+                            800: '#1b3157',
+                            700: '#243f6e',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+        /* Custom solid scrollbars without default arrows for Light & Dark themes */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        html.dark ::-webkit-scrollbar-track {
+            background: #0f1d38;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #2b4574;
+        }
+        html.dark ::-webkit-scrollbar-thumb:hover {
+            background: #c2a857;
+        }
+        @keyframes posSkeletonWave {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        .pos-skeleton-wave { position: relative; overflow: hidden; }
+        .pos-skeleton-wave::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            transform: translateX(-100%);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+            animation: posSkeletonWave 1.5s infinite;
+        }
+        html.dark .pos-skeleton-wave::after {
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+        }
+        /* Eliminate browser-default form spinners & native focus outlines */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        html:not(.dark) input,
+        html:not(.dark) select,
+        html:not(.dark) textarea {
+            color-scheme: light;
+        }
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            color-scheme: dark;
+        }
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #c2a857 !important;
+            box-shadow: 0 0 0 2px rgba(194, 168, 87, 0.22);
+        }
+        .pos-card {
+            content-visibility: auto;
+            contain-intrinsic-size: 290px;
+        }
+        .pos-card-shadow {
+            box-shadow: none;
+        }
+        .pos-card-shadow:hover {
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+        html.dark .pos-card-shadow:hover {
+            box-shadow: 0 4px 12px rgba(4, 10, 24, 0.16);
+        }
+        @media print {
+            @page { margin: 8mm; }
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                min-height: auto !important;
+            }
+            .no-print { display: none !important; }
+            #posReceiptModalWrap {
+                position: static !important;
+                inset: auto !important;
+                background: transparent !important;
+                backdrop-filter: none !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            #posReceiptCard {
+                max-width: 100% !important;
+                width: 100% !important;
+                max-height: none !important;
+                overflow: visible !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+            }
+            #posReceiptBody {
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+            #posPrintableReceipt {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                border: 1px dashed #94a3b8 !important;
+                max-width: 96mm;
+                margin: 0 auto;
+                padding: 14px !important;
+            }
+            #posPrintableReceipt * {
+                color: #0f172a !important;
+            }
+            .pos-receipt-item {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="relative min-h-screen bg-gradient-to-br from-slate-50 via-[#f8fafc] to-amber-50/35 text-slate-900 dark:from-[#0b162c] dark:via-[#112242] dark:to-[#16294d] dark:text-white antialiased selection:bg-accent/30 transition-colors duration-200"
+    x-data="posKioskApp()"
+    x-init="initApp()"
+    @keydown.escape.window="handleEscapeKey()">
+
+    <!-- LIGHTWEIGHT RADIAL GRADIENT ACCENT (NO HEAVY BLUR) -->
+    <div class="no-print pointer-events-none fixed inset-0 -z-10" aria-hidden="true"
+        style="background: radial-gradient(600px circle at 92% 6%, rgba(194, 168, 87, 0.09), transparent 65%), radial-gradient(500px circle at 8% 94%, rgba(56, 189, 248, 0.06), transparent 65%);"></div>
+
+    <!-- TOP KIOSK BAR -->
+    <header class="no-print sticky top-0 z-30 border-b border-slate-200/70 dark:border-white/[0.07] bg-white/95 dark:bg-[#0f1d38]/95 transition-colors duration-200">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="relative inline-flex items-center justify-center w-[42px] h-[34px] shrink-0">
+                    <img :src="dark ? '{{ asset('images/user-logo-dark.png') }}' : '{{ asset('images/user-logo-light.png') }}'"
+                        alt="Cipta Grafika" class="h-auto w-[42px]">
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
+                            Cipta Grafika · Kiosk Pemesanan
+                        </h1>
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/12 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20 shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            Siap Melayani
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-300/75 truncate">
+                        Pilih produk cetak, atur spesifikasi, dan dapatkan estimasi harga instan.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300"
+                    x-text="clockText"></span>
+
+                <button type="button" @click="toggleTheme()"
+                    :title="dark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap'"
+                    :aria-label="dark ? 'Light mode' : 'Dark mode'"
+                    class="w-10 h-10 rounded-full border border-slate-200 dark:border-white/15 bg-slate-100/90 dark:bg-white/[0.06] hover:border-accent dark:hover:border-accent flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-accent dark:hover:text-white transition cursor-pointer">
+                    <svg x-show="!dark" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+                    </svg>
+                    <svg x-show="dark" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707M17.657 17.657l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z" />
+                    </svg>
+                </button>
+
+                <button type="button" @click="toggleFullscreen()"
+                    title="Layar Penuh (Kiosk)"
+                    class="hidden sm:flex w-10 h-10 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-100 dark:bg-white/5 hover:border-accent dark:hover:border-accent items-center justify-center text-slate-700 dark:text-white transition cursor-pointer">
+                    <i class="bi bi-arrows-fullscreen text-sm"></i>
+                </button>
+
+                <button type="button" @click="resetOrder()"
+                    class="inline-flex items-center gap-1.5 px-3.5 h-10 rounded-xl border border-red-500/25 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 text-xs font-bold transition cursor-pointer">
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    <span class="hidden sm:inline">Pesanan Baru</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN 3-PANEL KIOSK WORKSPACE -->
+    <main class="no-print max-w-[1600px] mx-auto px-4 sm:px-6 py-4 sm:py-5 lg:h-[calc(100dvh-4.125rem)] lg:overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:h-full">
+
+            <!-- LEFT PANEL: KATEGORI SENTUH (2 COLS) -->
+            <aside class="lg:col-span-3 xl:col-span-2 flex flex-col bg-white/90 dark:bg-[#16294d]/80 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-4 sm:p-5 lg:h-full lg:overflow-hidden transition-colors duration-200">
+                <div class="flex items-center justify-between mb-3.5 px-0.5">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-300/80">
+                        Kategori Cetak
+                    </span>
+                    <span class="text-[11px] font-semibold text-accent" x-text="categories.length + ' Menu'"></span>
+                </div>
+
+                <div class="flex lg:flex-col gap-2.5 overflow-x-auto lg:overflow-y-auto pos-scroll pb-1 lg:pb-0 lg:pr-1 snap-x">
+                    <template x-for="cat in categories" :key="cat.id">
+                        <button type="button" @click="activeCategory = cat.id"
+                            class="snap-start shrink-0 lg:shrink flex items-center gap-3 px-3.5 py-3 rounded-xl border text-left transition-all duration-200 cursor-pointer"
+                            :class="activeCategory === cat.id
+                                ? 'bg-gradient-to-r from-accent to-[#d4ba68] text-white border-accent shadow-md shadow-accent/25 font-bold'
+                                : 'bg-slate-50/90 dark:bg-white/[0.04] border-slate-200/60 dark:border-white/[0.07] text-slate-700 dark:text-slate-200 hover:border-accent/50 hover:bg-white dark:hover:bg-white/[0.08] font-semibold'">
+                            <span class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 text-base"
+                                :class="activeCategory === cat.id ? 'bg-white/20 text-white' : 'bg-accent/15 text-accent'">
+                                <i class="bi" :class="cat.icon"></i>
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="block text-xs sm:text-[13px] leading-snug truncate" x-text="cat.name"></span>
+                                <span class="block text-[10px] opacity-75 font-medium" x-text="getCategoryCount(cat.id) + ' produk'"></span>
+                            </span>
+                        </button>
+                    </template>
+                </div>
+            </aside>
+
+            <!-- CENTER PANEL: DAFTAR PRODUK (6/7 COLS) -->
+            <section class="lg:col-span-5 xl:col-span-7 flex flex-col bg-white/90 dark:bg-[#16294d]/80 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-4 sm:p-5 lg:h-full lg:overflow-hidden transition-colors duration-200">
+                <!-- Search + Active Category Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/60 dark:border-white/[0.08]">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white" x-text="activeCategoryName"></h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-300/75" x-text="'Menampilkan ' + filteredProducts.length + ' produk siap pesan'"></p>
+                    </div>
+
+                    <div class="relative w-full sm:w-72">
+                        <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" x-model="searchQuery" autocomplete="off"
+                            placeholder="Cari produk cetak..."
+                            class="w-full pl-10 pr-9 py-2.5 rounded-xl text-sm bg-slate-100/70 focus:bg-white dark:bg-white/[0.05] dark:hover:bg-white/[0.07] dark:focus:bg-white/[0.08] border border-slate-200/80 dark:border-white/[0.08] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/80 focus:outline-none focus:border-accent transition-colors duration-200">
+                        <button type="button" x-show="searchQuery.length > 0" @click="searchQuery = ''"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-white text-xs flex items-center justify-center cursor-pointer">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="mt-3 pt-1.5 flex-1 overflow-y-auto pos-scroll pr-2.5">
+                    <div x-show="filteredProducts.length === 0" class="h-full min-h-[260px] flex flex-col items-center justify-center text-center p-6">
+                        <span class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-white/5 text-slate-400 flex items-center justify-center text-2xl mb-3">
+                            <i class="bi bi-inbox"></i>
+                        </span>
+                        <p class="text-sm font-bold text-slate-700 dark:text-white">Produk tidak ditemukan</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Coba kata kunci lain atau pilih kategori Semua Produk.</p>
+                    </div>
+
+                    <div x-show="filteredProducts.length > 0" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 pb-2">
+                        <template x-for="prod in filteredProducts" :key="prod.id">
+                            <div role="button" tabindex="0"
+                                @click="openProductModal(prod)"
+                                @keydown.enter.prevent="openProductModal(prod)"
+                                @mouseenter="hoveredId = prod.id"
+                                @mouseleave="if (hoveredId === prod.id) hoveredId = null"
+                                x-data="{ loaded: false }"
+                                class="pos-card group flex flex-col text-left rounded-2xl overflow-hidden border border-slate-200/70 dark:border-white/[0.08] bg-gradient-to-b from-white to-slate-50/80 dark:from-[#1b3157]/75 dark:to-[#0f1d38]/90 hover:border-accent/65 dark:hover:border-accent/65 hover:-translate-y-0.5 pos-card-shadow transition-transform duration-200 cursor-pointer">
+
+                                <!-- LIGHTWEIGHT AUTO-SLIDE SAMPLE IMAGE AREA (SINGLE IMG PER CARD) -->
+                                <div class="relative w-full h-44 overflow-hidden bg-slate-100 dark:bg-[#0b162c]/80 shrink-0">
+                                    <template x-if="prod.images && prod.images.length > 0">
+                                        <div class="relative w-full h-full">
+                                            <div x-show="!loaded" class="absolute inset-0 bg-slate-200/80 dark:bg-white/5 pos-skeleton-wave"></div>
+                                            <img :src="prod.images[getSlideIndex(prod)]" :alt="prod.name" loading="lazy" decoding="async"
+                                                x-on:load="if ($el.naturalWidth > 0) loaded = true"
+                                                x-on:error="loaded = true"
+                                                class="w-full h-full object-cover transition-opacity duration-500 group-hover:scale-[1.03]"
+                                                :class="loaded ? 'opacity-100' : 'opacity-0'">
+                                        </div>
+                                    </template>
+
+                                    <template x-if="!prod.images || prod.images.length === 0">
+                                        <div class="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-400">
+                                            <i class="bi text-3xl text-accent/70" :class="prod.icon"></i>
+                                            <span class="text-[11px] font-medium">Sample segera tersedia</span>
+                                        </div>
+                                    </template>
+
+                                    <div class="absolute inset-0 bg-gradient-to-t from-[#0b162c]/70 via-transparent to-[#0b162c]/10 pointer-events-none z-[2]"></div>
+
+                                    <!-- Category / Engine Pill -->
+                                    <span class="absolute top-2.5 left-2.5 z-[3] max-w-[70%] truncate rounded-full border border-white/15 bg-[#0b162c]/75 px-2.5 py-1 text-[10px] font-semibold text-white"
+                                        x-text="prod.tag"></span>
+
+                                    <!-- Slide Counter Badge (only when >1 sample image) -->
+                                    <span x-show="prod.images && prod.images.length > 1"
+                                        class="absolute top-2.5 right-2.5 z-[3] inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#0b162c]/75 px-2 py-0.5 text-[10px] font-bold text-white"
+                                        x-text="(getSlideIndex(prod) + 1) + '/' + (prod.images ? prod.images.length : 1)"></span>
+
+                                    <!-- Auto-Slide Dot Indicators -->
+                                    <div x-show="prod.images && prod.images.length > 1"
+                                        class="absolute bottom-2.5 inset-x-0 z-[3] flex items-center justify-center gap-1.5 px-3">
+                                        <template x-for="(imgUrl, dotIdx) in prod.images" :key="'dot-' + dotIdx">
+                                            <button type="button" @click.stop="setSlideIndex(prod.id, dotIdx)"
+                                                :aria-label="'Slide ' + (dotIdx + 1)"
+                                                class="h-1.5 rounded-full transition-all duration-300 cursor-pointer"
+                                                :class="getSlideIndex(prod) === dotIdx ? 'w-4 bg-accent' : 'w-1.5 bg-white/50 hover:bg-white/80'"></button>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <!-- CARD BODY -->
+                                <div class="flex flex-1 flex-col p-4">
+                                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white group-hover:text-accent transition-colors leading-snug line-clamp-2"
+                                        x-text="prod.name"></h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-300/75 mt-1 line-clamp-2 flex-1"
+                                        x-text="prod.desc"></p>
+
+                                    <div class="mt-3.5 pt-3 border-t border-slate-200/70 dark:border-white/[0.08] flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold"
+                                            :class="(prod.merch_type || prod.display_engine_type) ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-400'">
+                                            <i class="bi" :class="(prod.merch_type || prod.display_engine_type) ? 'bi-lightning-charge-fill' : 'bi-clock'"></i>
+                                            <span x-text="(prod.merch_type || prod.display_engine_type) ? 'Hitung Instan' : ((prod.images && prod.images.length > 0) ? prod.images.length + ' foto sample' : 'Segera hadir')"></span>
+                                        </span>
+                                        <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-accent text-white text-xs font-bold group-hover:opacity-90 transition">
+                                            <span x-text="(prod.merch_type || prod.display_engine_type) ? 'Hitung' : 'Lihat'"></span>
+                                            <i class="bi" :class="(prod.merch_type || prod.display_engine_type) ? 'bi-calculator' : 'bi-arrow-right'"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: KERANJANG PESANAN POS (4/3 COLS) -->
+            <aside class="lg:col-span-4 xl:col-span-3 flex flex-col bg-white/90 dark:bg-[#16294d]/80 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-4 sm:p-5 lg:h-full lg:overflow-hidden transition-colors duration-200">
+                <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-200/60 dark:border-white/[0.08]">
+                    <div class="flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-accent/15 text-accent flex items-center justify-center">
+                            <i class="bi bi-bag-check-fill"></i>
+                        </span>
+                        <div>
+                            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Pesanan Anda</h2>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-300/75" x-text="cart.length + ' item dipilih'"></p>
+                        </div>
+                    </div>
+
+                    <button type="button" x-show="cart.length > 0" @click="resetOrder()"
+                        class="text-xs font-bold text-red-500 hover:underline cursor-pointer">
+                        Kosongkan
+                    </button>
+                </div>
+
+                <!-- Cart Items -->
+                <div class="flex-1 overflow-y-auto pos-scroll py-3 space-y-2.5 min-h-[180px]">
+                    <div x-show="cart.length === 0" class="h-full flex flex-col items-center justify-center text-center py-8 px-4">
+                        <span class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-white/5 text-slate-400 flex items-center justify-center text-2xl mb-3">
+                            <i class="bi bi-cart3"></i>
+                        </span>
+                        <p class="text-xs sm:text-sm font-bold text-slate-700 dark:text-white">Belum ada item pesanan</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                            Sentuh produk di panel tengah untuk memilih spesifikasi &amp; melihat estimasi harga.
+                        </p>
+                    </div>
+
+                    <template x-for="(item, idx) in cart" :key="item.uid">
+                        <div class="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] p-3 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-accent/15 text-accent" x-text="'#' + (idx + 1) + ' · ' + item.tag"></span>
+                                    <h4 class="text-xs font-extrabold text-slate-900 dark:text-white mt-1 leading-snug" x-text="item.name"></h4>
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-300/80 mt-0.5" x-text="item.specs"></p>
+                                </div>
+                                <button type="button" @click="removeCartItem(item.uid)"
+                                    class="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer">
+                                    <i class="bi bi-trash3 text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between pt-2 border-t border-dashed border-slate-200 dark:border-white/10">
+                                <span class="text-[11px] text-slate-500 dark:text-slate-300/75" x-text="item.qty + ' ' + item.unit"></span>
+                                <div class="flex items-center gap-2">
+                                    <button type="button" x-show="item.previewPayload"
+                                        @click="openPosLayoutPreview(item.previewPayload, item.name + ' (#' + (idx + 1) + ')')"
+                                        class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:border-accent text-[10px] font-bold text-slate-700 dark:text-white transition cursor-pointer">
+                                        <i class="bi" :class="item.previewPayload?.kind === 'calendar' ? 'bi-calendar3' : 'bi-grid-1x2'"></i>
+                                        <span x-text="item.previewPayload?.kind === 'calendar' ? 'Mockup' : 'Layout'"></span>
+                                    </button>
+                                    <strong class="text-xs font-extrabold text-slate-900 dark:text-white" x-text="formatRp(item.subtotal)"></strong>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Cart Footer -->
+                <div class="pt-3 border-t border-slate-200 dark:border-white/10 space-y-3">
+                    <div class="flex items-baseline justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-500 dark:text-slate-300">Total Estimasi</span>
+                        <span class="text-xl sm:text-2xl font-extrabold text-accent" x-text="formatRp(cartTotal)"></span>
+                    </div>
+
+                    <button type="button" :disabled="cart.length === 0" @click="showReceiptModal = true"
+                        class="w-full py-3.5 px-4 rounded-xl bg-accent hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-lg shadow-accent/20 transition cursor-pointer">
+                        <i class="bi bi-receipt-cutoff"></i>
+                        <span>Selesai &amp; Lihat Struk</span>
+                    </button>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <!-- MODAL: KONFIGURATOR MERCHANDISE REAL-TIME & MULTI-ITEM -->
+    <div x-show="selectedProduct !== null" x-cloak
+        class="no-print fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+        @click.self="selectedProduct = null">
+        <div class="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-white/10 shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div x-show="selectedProduct?.images && selectedProduct.images.length > 0"
+                        class="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 shrink-0 bg-slate-100 dark:bg-[#0b162c]">
+                        <img :src="selectedProduct?.images?.[0]" :alt="selectedProduct?.name" class="w-full h-full object-cover">
+                    </div>
+                    <div class="min-w-0">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-accent" x-text="selectedProduct?.tag"></span>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate" x-text="selectedProduct?.name"></h3>
+                    </div>
+                </div>
+                <button type="button" @click="selectedProduct = null"
+                    class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white flex items-center justify-center hover:bg-red-500 hover:text-white transition cursor-pointer shrink-0">
+                    <i class="bi bi-x-lg text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto pos-scroll space-y-5 flex-1">
+                <!-- SAMPLE GALERI SLIDER + TOMBOL ZOOM (TANPA TOMBOL UNDUH) -->
+                <template x-if="selectedProduct?.images && selectedProduct.images.length > 0">
+                    <div class="space-y-2.5">
+                        <div class="relative w-full h-52 sm:h-56 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/10 bg-slate-100 dark:bg-[#0b162c]">
+                            <img :src="selectedProduct.images[modalSlide] || selectedProduct.images[0]"
+                                :alt="selectedProduct.name"
+                                class="w-full h-full object-cover transition-all duration-300">
+
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#0b162c]/55 via-transparent to-[#0b162c]/15 pointer-events-none"></div>
+
+                            <!-- Zoom Button Only (No Download) -->
+                            <button type="button" @click="openZoomModal(modalSlide)"
+                                title="Perbesar Gambar Sample"
+                                class="absolute top-3 right-3 z-10 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-white/25 bg-[#0b162c]/65 hover:bg-accent text-white text-xs font-bold backdrop-blur-sm transition cursor-pointer">
+                                <i class="bi bi-zoom-in"></i>
+                                <span>Zoom</span>
+                            </button>
+
+                            <!-- Prev / Next Slider Controls -->
+                            <template x-if="selectedProduct.images.length > 1">
+                                <div>
+                                    <button type="button"
+                                        @click="modalSlide = (modalSlide - 1 + selectedProduct.images.length) % selectedProduct.images.length"
+                                        aria-label="Sample sebelumnya"
+                                        class="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full border border-white/25 bg-[#0b162c]/60 hover:bg-accent text-white flex items-center justify-center transition cursor-pointer">
+                                        <i class="bi bi-chevron-left text-sm"></i>
+                                    </button>
+                                    <button type="button"
+                                        @click="modalSlide = (modalSlide + 1) % selectedProduct.images.length"
+                                        aria-label="Sample berikutnya"
+                                        class="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full border border-white/25 bg-[#0b162c]/60 hover:bg-accent text-white flex items-center justify-center transition cursor-pointer">
+                                        <i class="bi bi-chevron-right text-sm"></i>
+                                    </button>
+                                </div>
+                            </template>
+
+                            <!-- Slide Counter + Dots -->
+                            <div class="absolute bottom-3 inset-x-3 z-10 flex items-center justify-between gap-2 pointer-events-none">
+                                <span class="px-2.5 py-0.5 rounded-full bg-[#0b162c]/65 border border-white/15 text-[10px] font-bold text-white"
+                                    x-text="'Sample ' + (modalSlide + 1) + ' / ' + selectedProduct.images.length"></span>
+                                <div x-show="selectedProduct.images.length > 1" class="flex items-center gap-1.5 pointer-events-auto">
+                                    <template x-for="(imgUrl, dIdx) in selectedProduct.images" :key="'mdot-' + dIdx">
+                                        <button type="button" @click="modalSlide = dIdx"
+                                            class="h-1.5 rounded-full transition-all duration-200 cursor-pointer"
+                                            :class="modalSlide === dIdx ? 'w-5 bg-accent' : 'w-1.5 bg-white/55 hover:bg-white'"></button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Thumbnail Strip (when >1 image) -->
+                        <div x-show="selectedProduct.images.length > 1" class="flex items-center gap-2 overflow-x-auto pos-scroll pb-0.5">
+                            <template x-for="(imgUrl, tIdx) in selectedProduct.images" :key="'thumb-' + tIdx">
+                                <button type="button" @click="modalSlide = tIdx"
+                                    class="w-14 h-11 rounded-xl overflow-hidden border-2 shrink-0 transition cursor-pointer"
+                                    :class="modalSlide === tIdx ? 'border-accent ring-2 ring-accent/25' : 'border-slate-200/70 dark:border-white/10 opacity-70 hover:opacity-100'">
+                                    <img :src="imgUrl" :alt="selectedProduct.name" class="w-full h-full object-cover">
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- NON-SUPPORTED NOTICE (CUSTOM A3+ / LARGE FORMAT) -->
+                <template x-if="selectedProduct && !selectedProduct.merch_type && !selectedProduct.display_engine_type">
+                    <div class="space-y-4">
+                        <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2.5 leading-relaxed">
+                            <i class="bi bi-info-circle-fill text-amber-500 shrink-0 mt-0.5 text-sm"></i>
+                            <span>Kalkulator POS sentuh untuk produk ukuran custom ini sedang disiapkan pada tahap berikutnya. Saat ini estimasi POS aktif penuh untuk seluruh <strong>Merchandise, Identitas Korporat, Buku Nota, &amp; Display Promosi</strong>.</span>
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <a :href="selectedProduct?.detail_url" target="_blank"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent text-white text-xs font-bold hover:brightness-110 transition">
+                                <span>Buka Estimator Katalog Web</span>
+                                <i class="bi bi-box-arrow-up-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- DISPLAY A: BROSUR & FLYER -->
+                <template x-if="selectedProduct?.display_engine_type === 'brochure'">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">1. Pilih Ukuran Brosur</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <template x-for="bp in displayMaster.brochureProducts" :key="bp.id">
+                                    <button type="button" @click="displayForm.brochureProductId = bp.id; scheduleDisplayCalc()"
+                                        class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                        :class="Number(displayForm.brochureProductId) === Number(bp.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                        <span class="block text-sm font-bold" x-text="bp.product_name"></span>
+                                        <span class="block text-[11px] opacity-75" x-text="(bp.width_cm || '') + ' × ' + (bp.length_cm || '') + ' cm'"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">2. Pilih Bahan Kertas</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <template x-for="bm in displayMaster.brochureMaterials" :key="bm.id">
+                                    <button type="button" @click="displayForm.brochureMaterialId = bm.id; scheduleDisplayCalc()"
+                                        class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                        :class="Number(displayForm.brochureMaterialId) === Number(bm.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'"
+                                        x-text="bm.material_name"></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">3. Sisi Cetak &amp; Jumlah</label>
+                            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                                <button type="button" @click="displayForm.brochureSides = 1; scheduleDisplayCalc()"
+                                    class="py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                    :class="displayForm.brochureSides === 1 ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    1 Sisi (1 Muka)
+                                </button>
+                                <button type="button" @click="displayForm.brochureSides = 2; scheduleDisplayCalc()"
+                                    class="py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                    :class="displayForm.brochureSides === 2 ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    2 Sisi (Bolak-Balik)
+                                </button>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 mb-3">
+                                <template x-for="preset in brochurePresets" :key="preset.label">
+                                    <button type="button" @click="setBrochurePreset(preset)"
+                                        class="px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                        :class="displayForm.brochureQtyType === preset.type && Number(displayForm.brochureQty) === preset.qty ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200'"
+                                        x-text="preset.label"></button>
+                                </template>
+                            </div>
+
+                            <div class="flex items-center gap-3">
+                                <button type="button" @click="displayForm.brochureQty = Math.max(1, (parseInt(displayForm.brochureQty) || 1) - 1); scheduleDisplayCalc()"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">
+                                    −
+                                </button>
+                                <input type="number" min="1" step="1" x-model.number="displayForm.brochureQty" autocomplete="off"
+                                    @input="if (!displayForm.brochureQty || displayForm.brochureQty < 1) displayForm.brochureQty = 1; scheduleDisplayCalc()"
+                                    class="w-24 h-11 text-center text-base font-extrabold rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.05] text-slate-900 dark:text-white focus:outline-none focus:border-accent">
+                                <button type="button" @click="displayForm.brochureQty = (parseInt(displayForm.brochureQty) || 1) + 1; scheduleDisplayCalc()"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">
+                                    +
+                                </button>
+                                <span class="text-xs font-semibold text-slate-600 dark:text-slate-300"
+                                    x-text="displayForm.brochureQtyType === 'rims' ? 'Rim (' + (displayForm.brochureQty * 500).toLocaleString('id-ID') + ' lbr)' : 'Lembar'"></span>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- DISPLAY B: KALENDER DINDING & MEJA -->
+                <template x-if="selectedProduct?.display_engine_type === 'calendar'">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">1. Tipe Kalender <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" @click="setCalendarType('dinding')"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="displayForm.calendarType === 'dinding' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                    <span class="block text-sm font-bold">Kalender Dinding</span>
+                                    <span class="block text-[11px] opacity-75">Cetak lembaran gantung, jepit klem seng / spiral hanger</span>
+                                </button>
+                                <button type="button" @click="setCalendarType('meja')"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="displayForm.calendarType === 'meja' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                    <span class="block text-sm font-bold">Kalender Meja</span>
+                                    <span class="block text-[11px] opacity-75">Dudukan karton boot kokoh, jilid spiral kawat elegan</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">2. Pilih Ukuran &amp; Model <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <template x-for="cp in filteredCalendarProducts" :key="cp.id">
+                                    <button type="button" @click="displayForm.calendarProductId = cp.id; scheduleDisplayCalc()"
+                                        class="p-2.5 rounded-xl border text-left transition cursor-pointer"
+                                        :class="Number(displayForm.calendarProductId) === Number(cp.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                        <span class="block text-xs font-bold" x-text="cp.product_name || cp.name"></span>
+                                        <span class="block text-[11px] opacity-75" x-show="cp.size_label"
+                                            x-text="cp.size_label + ' · ' + (displayForm.calendarType === 'meja' ? 'Duduk di Meja' : 'Gantung Dinding')"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">3. Bahan Kertas <span class="text-red-500">*</span></label>
+                                <div class="space-y-1.5">
+                                    <template x-for="cm in displayMaster.calendarMaterials" :key="cm.id">
+                                        <button type="button" @click="displayForm.calendarMaterialId = cm.id; scheduleDisplayCalc()"
+                                            class="w-full p-2.5 rounded-xl border text-left transition cursor-pointer"
+                                            :class="Number(displayForm.calendarMaterialId) === Number(cm.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                            <span class="block text-xs font-bold" x-text="cm.material_name || cm.name"></span>
+                                            <span class="block text-[10px] opacity-70" x-text="getCalMaterialHint(cm.material_name || cm.name)"></span>
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                            <div class="space-y-3.5">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">4. Jumlah Lembar Isi <span class="text-red-500">*</span></label>
+                                    <div class="grid grid-cols-2 gap-1.5">
+                                        <template x-for="lc in visibleCalendarLeafOptions" :key="lc.val">
+                                            <button type="button" @click="displayForm.calendarLeaf = lc.val; scheduleDisplayCalc()"
+                                                class="px-2.5 py-2 rounded-xl border text-left transition cursor-pointer"
+                                                :class="Number(displayForm.calendarLeaf) === lc.val ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-accent/50'">
+                                                <span class="block text-xs font-bold" x-text="lc.val + ' Lembar'"></span>
+                                                <span class="block text-[10px] opacity-75" x-text="lc.desc"></span>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">5. Lapisan Laminasi <span class="font-normal opacity-75">(Opsional)</span></label>
+                                    <div class="grid grid-cols-3 gap-1.5">
+                                        <template x-for="lam in [{id:'none', label:'Tanpa'}, {id:'doff', label:'Doff'}, {id:'glossy', label:'Glossy'}]" :key="lam.id">
+                                            <button type="button" @click="displayForm.calendarLam = lam.id; scheduleDisplayCalc()"
+                                                class="py-2 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                                :class="displayForm.calendarLam === lam.id ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-accent/50'"
+                                                x-text="lam.label"></button>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 6. Pilihan Finishing Kalender Dinding -->
+                        <div x-show="displayForm.calendarType === 'dinding'">
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">6. Pilihan Finishing Kalender Dinding <span class="text-red-500">*</span></label>
+                                <span class="text-[11px] font-semibold text-accent" x-text="'Aktif: ' + resolvedCalendarFinishingLabel"></span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <template x-for="fin in [
+                                    {id: 'auto', title: 'Otomatis', desc: '1 lbr: Mata Itik · 2–7 lbr: Klem Seng · 12–13 lbr: Spiral'},
+                                    {id: 'jepit_kaleng', title: 'Jepit Kaleng (Klem)', desc: 'Klem seng kaleng rapi & kuat'},
+                                    {id: 'spiral_hanger', title: 'Spiral Hanger', desc: 'Jilid spiral kawat + gantungan'},
+                                    {id: 'mata_itik', title: 'Mata Itik', desc: 'Ring mata ayam logam (cocok 1 lbr)'}
+                                ]" :key="fin.id">
+                                    <button type="button" @click="displayForm.calendarFinishing = fin.id; scheduleDisplayCalc()"
+                                        class="p-2.5 rounded-xl border text-left transition cursor-pointer"
+                                        :class="displayForm.calendarFinishing === fin.id ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                        <span class="block text-xs font-bold" x-text="fin.title"></span>
+                                        <span class="block text-[10px] opacity-75 leading-snug mt-0.5" x-text="fin.desc"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- 6/7. Dudukan Kalender Meja -->
+                        <div x-show="displayForm.calendarType === 'meja'">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">6. Dudukan / Penopang Kalender Meja <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button type="button" @click="displayForm.calendarSupportType = 'printing_fc'; scheduleDisplayCalc()"
+                                    class="p-2.5 rounded-xl border text-left transition cursor-pointer"
+                                    :class="displayForm.calendarSupportType === 'printing_fc' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                    <span class="block text-xs font-bold">Art Paper Printing Full Color</span>
+                                    <span class="block text-[10px] opacity-75 mt-0.5">Karton boot dilapisi Art Paper cetak custom brand</span>
+                                </button>
+                                <button type="button" @click="displayForm.calendarSupportType = 'hardcover_polos'; scheduleDisplayCalc()"
+                                    class="p-2.5 rounded-xl border text-left transition cursor-pointer"
+                                    :class="displayForm.calendarSupportType === 'hardcover_polos' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                    <span class="block text-xs font-bold">Hardcover Linen Hitam Polos</span>
+                                    <span class="block text-[10px] opacity-75 mt-0.5">Karton boot kokoh dilapisi kain linen hitam elegan</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">7. Jumlah Pesanan (pcs)</label>
+                            <div class="flex flex-wrap gap-2 mb-2.5">
+                                <template x-for="cq in [10, 50, 100, 250, 500]" :key="cq">
+                                    <button type="button" @click="displayForm.qty = cq; scheduleDisplayCalc()"
+                                        class="px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                        :class="Number(displayForm.qty) === cq ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200'"
+                                        x-text="cq + ' pcs'"></button>
+                                </template>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button type="button" @click="displayForm.qty = Math.max(1, (parseInt(displayForm.qty) || 1) - 1); scheduleDisplayCalc()"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">−</button>
+                                <input type="number" min="1" step="1" x-model.number="displayForm.qty" autocomplete="off"
+                                    @input="if (!displayForm.qty || displayForm.qty < 1) displayForm.qty = 1; scheduleDisplayCalc()"
+                                    class="w-24 h-11 text-center text-base font-extrabold rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.05] text-slate-900 dark:text-white focus:outline-none focus:border-accent">
+                                <button type="button" @click="displayForm.qty = (parseInt(displayForm.qty) || 1) + 1; scheduleDisplayCalc()"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- DISPLAY C: LARGE FORMAT DISPLAY (X-BANNER, ROLL UP, DLL) -->
+                <template x-if="selectedProduct?.display_engine_type === 'display_lf'">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">1. Pilih Paket / Material Display</label>
+                            <div x-show="displayForm.lfMaterialsLoading" class="text-xs text-slate-500 dark:text-slate-300 py-2">Memuat opsi material...</div>
+                            <div x-show="!displayForm.lfMaterialsLoading && displayForm.lfMaterials.length === 0" class="text-xs text-red-500 py-2">Material belum tersedia untuk produk ini.</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <template x-for="mat in displayForm.lfMaterials" :key="mat.id + '-' + (mat.configuration_id || '')">
+                                    <button type="button" @click="selectDisplayLfMaterial(mat)"
+                                        class="p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                        :class="Number(displayForm.lfMaterialId) === Number(mat.id) && String(displayForm.lfConfigId || '') === String(mat.configuration_id || '') ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'"
+                                        x-text="mat.material_name || mat.name"></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div x-show="displayForm.lfLaminations.length > 0">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">2. Pilih Laminasi (Opsional)</label>
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" @click="selectDisplayLfLamination('none')"
+                                    class="px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                    :class="displayForm.lfLaminationId === 'none' ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    Tanpa Laminasi
+                                </button>
+                                <template x-for="lam in displayForm.lfLaminations" :key="lam.id">
+                                    <button type="button" @click="selectDisplayLfLamination(lam.id)"
+                                        class="px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                        :class="String(displayForm.lfLaminationId) === String(lam.id) ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'"
+                                        x-text="lam.lamination_name || lam.name"></button>
+                                </template>
+                            </div>
+                            <div x-show="displayForm.lfLaminationId !== 'none' && displayForm.lfLamSizes.length > 0" class="mt-2.5 flex flex-wrap gap-2">
+                                <template x-for="ls in displayForm.lfLamSizes" :key="ls.id">
+                                    <button type="button" @click="displayForm.lfLamSizeId = ls.id; scheduleDisplayCalc()"
+                                        class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer"
+                                        :class="String(displayForm.lfLamSizeId) === String(ls.id) ? 'bg-accent/20 border-accent text-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'"
+                                        x-text="ls.name || (ls.width + ' cm')"></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">3. Jumlah Pesanan</label>
+                            <div class="flex flex-wrap gap-2 mb-2.5">
+                                <template x-for="dq in [1, 2, 5, 10]" :key="dq">
+                                    <button type="button" @click="displayForm.qty = dq; scheduleDisplayCalc()"
+                                        class="px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                        :class="Number(displayForm.qty) === dq ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200'"
+                                        x-text="dq + ' pcs'"></button>
+                                </template>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button type="button" @click="displayForm.qty = Math.max(1, (parseInt(displayForm.qty) || 1) - 1); scheduleDisplayCalc()"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">−</button>
+                                <input type="number" min="1" step="1" x-model.number="displayForm.qty" autocomplete="off"
+                                    @input="if (!displayForm.qty || displayForm.qty < 1) displayForm.qty = 1; scheduleDisplayCalc()"
+                                    class="w-24 h-11 text-center text-base font-extrabold rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.05] text-slate-900 dark:text-white focus:outline-none focus:border-accent">
+                                <button type="button" @click="displayForm.qty = (parseInt(displayForm.qty) || 1) + 1; scheduleDisplayCalc()"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- DISPLAY D: A3+ DISPLAY (KARTU NAMA / BOX) -->
+                <template x-if="selectedProduct?.display_engine_type === 'display_a3'">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">1. Pilih Material / Varian</label>
+                            <div x-show="displayForm.a3MaterialsLoading" class="text-xs text-slate-500 dark:text-slate-300 py-2">Memuat opsi material...</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <template x-for="mat in displayForm.a3Materials" :key="mat.id">
+                                    <button type="button" @click="displayForm.a3MaterialId = mat.id; scheduleDisplayCalc()"
+                                        class="p-3 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                        :class="Number(displayForm.a3MaterialId) === Number(mat.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'"
+                                        x-text="mat.material_name || mat.name"></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">2. Sisi Cetak</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" @click="displayForm.a3PrintSide = '1'; scheduleDisplayCalc()"
+                                    class="py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                    :class="displayForm.a3PrintSide === '1' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    1 Sisi (Muka Saja)
+                                </button>
+                                <button type="button" @click="displayForm.a3PrintSide = '2'; scheduleDisplayCalc()"
+                                    class="py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                    :class="displayForm.a3PrintSide === '2' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    2 Sisi (Bolak-Balik)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">
+                                3. Jumlah Paket (<span x-text="selectedProduct?.package_unit || 'Box'"></span>)
+                            </label>
+                            <div class="flex flex-wrap gap-2 mb-2.5">
+                                <template x-for="aq in [1, 2, 5, 10]" :key="aq">
+                                    <button type="button" @click="displayForm.qty = aq; scheduleDisplayCalc()"
+                                        class="px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                        :class="Number(displayForm.qty) === aq ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200'"
+                                        x-text="aq + ' ' + (selectedProduct?.package_unit || 'Box')"></button>
+                                </template>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button type="button" @click="displayForm.qty = Math.max(1, (parseInt(displayForm.qty) || 1) - 1); scheduleDisplayCalc()"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">−</button>
+                                <input type="number" min="1" step="1" x-model.number="displayForm.qty" autocomplete="off"
+                                    @input="if (!displayForm.qty || displayForm.qty < 1) displayForm.qty = 1; scheduleDisplayCalc()"
+                                    class="w-24 h-11 text-center text-base font-extrabold rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.05] text-slate-900 dark:text-white focus:outline-none focus:border-accent">
+                                <button type="button" @click="displayForm.qty = (parseInt(displayForm.qty) || 1) + 1; scheduleDisplayCalc()"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- DISPLAY E: DIGITAL PRINT A3+ (CETAK LEMBARAN / MULTI-UKURAN) -->
+                <template x-if="selectedProduct?.display_engine_type === 'a3plus_sheet'">
+                    <div class="space-y-4">
+                        <!-- 1. Mode Produksi -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">1. Mode Produksi <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" @click="displayForm.a3SheetMode = 'layout'; scheduleDisplayCalc()"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="displayForm.a3SheetMode === 'layout' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                    <span class="block text-xs sm:text-sm font-bold">Hitung Layout</span>
+                                    <span class="block text-[10px] opacity-75">Otomatis muat per lembar A3+</span>
+                                </button>
+                                <button type="button" @click="displayForm.a3SheetMode = 'direct'; scheduleDisplayCalc()"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="displayForm.a3SheetMode === 'direct' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                    <span class="block text-xs sm:text-sm font-bold">Cetak Langsung</span>
+                                    <span class="block text-[10px] opacity-75">Direct Sheet (32.5 × 48.5 cm)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2. Sisi Cetak (hidden untuk kategori Stiker) -->
+                        <div x-show="!selectedProduct?.is_sticker">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">2. Sisi Cetak <span class="text-red-500">*</span></label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" @click="displayForm.a3SheetPrintSide = '1'; scheduleDisplayCalc()"
+                                    class="py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                    :class="displayForm.a3SheetPrintSide === '1' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                    1 Sisi
+                                </button>
+                                <button type="button" @click="displayForm.a3SheetPrintSide = '2'; scheduleDisplayCalc()"
+                                    class="py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                    :class="displayForm.a3SheetPrintSide === '2' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                    2 Sisi (Bolak-Balik)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 3. Material Kertas / Stiker -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">
+                                <span x-text="selectedProduct?.is_sticker ? '2. Material Stiker' : '3. Material Kertas'"></span> <span class="text-red-500">*</span>
+                            </label>
+                            <div x-show="displayForm.a3SheetLoading" class="text-xs text-slate-500 dark:text-slate-300 py-2">Memuat opsi material A3+...</div>
+                            <div x-show="!displayForm.a3SheetLoading && displayForm.a3SheetMaterials.length === 0" class="text-xs text-red-500 py-2">Material belum tersedia untuk kategori ini.</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <template x-for="mat in displayForm.a3SheetMaterials" :key="mat.id">
+                                    <button type="button" @click="displayForm.a3SheetMaterialId = mat.id; scheduleDisplayCalc()"
+                                        class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                        :class="Number(displayForm.a3SheetMaterialId) === Number(mat.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'"
+                                        x-text="mat.name"></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- 4A. Mode Layout: Multi-Ukuran -->
+                        <div x-show="displayForm.a3SheetMode === 'layout'" class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">
+                                    <span x-text="(selectedProduct?.is_sticker ? '3.' : '4.') + ' Ukuran & Jumlah Jadi (Multi-Ukuran)'"></span>
+                                </label>
+                                <button type="button" @click="addPosA3SizeRow()"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-dashed border-accent/50 bg-accent/10 hover:bg-accent/20 text-accent text-[11px] font-bold transition cursor-pointer">
+                                    <i class="bi bi-plus-circle"></i>
+                                    <span>Tambah Ukuran</span>
+                                </button>
+                            </div>
+
+                            <div class="space-y-2">
+                                <template x-for="(row, rIdx) in displayForm.a3SheetSizes" :key="'a3sz-' + rIdx">
+                                    <div class="p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-accent" x-text="'Ukuran #' + (rIdx + 1)"></span>
+                                            <button type="button" x-show="displayForm.a3SheetSizes.length > 1" @click="removePosA3SizeRow(rIdx)"
+                                                class="text-[11px] text-red-500 hover:text-red-400 font-bold cursor-pointer">
+                                                Hapus
+                                            </button>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <div>
+                                                <label class="block text-[10px] text-slate-500 dark:text-slate-300 mb-1">Panjang (cm)</label>
+                                                <input type="number" min="0.5" step="0.1" x-model.number="row.length"
+                                                    @input="scheduleDisplayCalc()"
+                                                    class="w-full h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0f1d38] text-xs font-bold text-slate-900 dark:text-white">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] text-slate-500 dark:text-slate-300 mb-1">Lebar (cm)</label>
+                                                <input type="number" min="0.5" step="0.1" x-model.number="row.width"
+                                                    @input="scheduleDisplayCalc()"
+                                                    class="w-full h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0f1d38] text-xs font-bold text-slate-900 dark:text-white">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] text-slate-500 dark:text-slate-300 mb-1">Jumlah (pcs)</label>
+                                                <input type="number" min="1" step="1" x-model.number="row.qty"
+                                                    @input="scheduleDisplayCalc()"
+                                                    class="w-full h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0f1d38] text-xs font-bold text-slate-900 dark:text-white">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- 4B. Mode Direct Sheet -->
+                        <div x-show="displayForm.a3SheetMode === 'direct'" class="space-y-2.5">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">
+                                <span x-text="(selectedProduct?.is_sticker ? '3.' : '4.') + ' Jumlah Lembar Cetak A3+'"></span>
+                            </label>
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-for="sq in [1, 5, 10, 25, 50, 100]" :key="'a3dq-' + sq">
+                                    <button type="button" @click="displayForm.a3SheetQty = sq; scheduleDisplayCalc()"
+                                        class="px-3 py-1.5 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                        :class="Number(displayForm.a3SheetQty) === sq ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200'"
+                                        x-text="sq + ' lbr'"></button>
+                                </template>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <button type="button" @click="displayForm.a3SheetQty = Math.max(1, (parseInt(displayForm.a3SheetQty) || 1) - 1); scheduleDisplayCalc()"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">−</button>
+                                <input type="number" min="1" step="1" x-model.number="displayForm.a3SheetQty" autocomplete="off"
+                                    @input="if (!displayForm.a3SheetQty || displayForm.a3SheetQty < 1) displayForm.a3SheetQty = 1; scheduleDisplayCalc()"
+                                    class="w-24 h-11 text-center text-base font-extrabold rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.05] text-slate-900 dark:text-white">
+                                <button type="button" @click="displayForm.a3SheetQty = (parseInt(displayForm.a3SheetQty) || 1) + 1; scheduleDisplayCalc()"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">+</button>
+                            </div>
+                        </div>
+
+                        <!-- 5. Finishing Laminasi & Cutting -->
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">5. Finishing Laminasi</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <button type="button" @click="displayForm.a3SheetLamination = 'none'; scheduleDisplayCalc()"
+                                        class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                        :class="displayForm.a3SheetLamination === 'none' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                        Tanpa Laminasi
+                                    </button>
+                                    <template x-for="lam in displayForm.a3SheetLaminations" :key="lam.value">
+                                        <button type="button" @click="displayForm.a3SheetLamination = lam.value; scheduleDisplayCalc()"
+                                            class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                            :class="displayForm.a3SheetLamination === lam.value ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'"
+                                            x-text="lam.label"></button>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">6. Finishing Cutting / Potong</label>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <button type="button" @click="displayForm.a3SheetCutting = 'none'; scheduleDisplayCalc()"
+                                        class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                        :class="displayForm.a3SheetCutting === 'none' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                        Tanpa Cutting
+                                    </button>
+                                    <template x-for="cut in displayForm.a3SheetCuttings" :key="cut.value">
+                                        <button type="button" @click="displayForm.a3SheetCutting = cut.value; scheduleDisplayCalc()"
+                                            class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                            :class="String(displayForm.a3SheetCutting) === String(cut.value) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'"
+                                            x-text="cut.label"></button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div x-show="displayForm.a3SheetCutting === 'potong'">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Kategori Ukuran Potong</label>
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-for="ov in [
+                                    {v: '', l: 'Otomatis'},
+                                    {v: 'A3', l: 'A3 (29.7×42)'},
+                                    {v: 'A4', l: 'A4 (21×29.7)'},
+                                    {v: 'A5', l: 'A5 (14.8×21)'},
+                                    {v: '<=A6', l: '≤ A6 (Kecil)'}
+                                ]" :key="'ov-' + ov.v">
+                                    <button type="button" @click="displayForm.a3SheetPotongOverride = ov.v; scheduleDisplayCalc()"
+                                        class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer"
+                                        :class="displayForm.a3SheetPotongOverride === ov.v ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200'"
+                                        x-text="ov.l"></button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- DISPLAY F: LARGE FORMAT ROLL (SPANDUK, BALIHO, STICKER ROLL, DLL) -->
+                <template x-if="selectedProduct?.display_engine_type === 'lf_roll'">
+                    <div class="space-y-4">
+                        <!-- 1. Pilih Material Roll -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">1. Pilih Material Roll <span class="text-red-500">*</span></label>
+                            <div x-show="displayForm.lfMaterialsLoading" class="text-xs text-slate-500 dark:text-slate-300 py-2">Memuat opsi material...</div>
+                            <div x-show="!displayForm.lfMaterialsLoading && displayForm.lfMaterials.length === 0" class="text-xs text-red-500 py-2">Material belum tersedia untuk kategori ini.</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <template x-for="mat in displayForm.lfMaterials" :key="mat.id">
+                                    <button type="button" @click="selectLfRollMaterial(mat)"
+                                        class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                        :class="Number(displayForm.lfMaterialId) === Number(mat.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'"
+                                        x-text="mat.material_name || mat.name"></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- 2. Lebar Roll Tersedia -->
+                        <div x-show="displayForm.lfRollMaterialSizes.length > 0 || displayForm.lfRollMaterialSizesLoading">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">2. Lebar Roll Bahan <span class="text-red-500">*</span></label>
+                            <div x-show="displayForm.lfRollMaterialSizesLoading" class="text-xs text-slate-500 dark:text-slate-300 py-1">Memuat lebar roll...</div>
+                            <div class="flex flex-wrap gap-2">
+                                <template x-for="sz in displayForm.lfRollMaterialSizes" :key="'lfsz-' + sz.id">
+                                    <button type="button" @click="displayForm.lfRollMaterialSizeId = sz.id; scheduleDisplayCalc()"
+                                        class="px-3 py-2 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                        :class="Number(displayForm.lfRollMaterialSizeId) === Number(sz.id) ? 'bg-accent text-white border-accent shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:border-accent/50'"
+                                        x-text="sz.width + ' ' + (sz.unit || 'cm')"></button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- 3. Ukuran & Jumlah Cetak (Multi-Ukuran) -->
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">3. Ukuran &amp; Jumlah Cetak (Multi-Ukuran)</label>
+                                <button type="button" @click="addPosLfSizeRow()"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-dashed border-accent/50 bg-accent/10 hover:bg-accent/20 text-accent text-[11px] font-bold transition cursor-pointer">
+                                    <i class="bi bi-plus-circle"></i>
+                                    <span>Tambah Ukuran</span>
+                                </button>
+                            </div>
+
+                            <div class="space-y-2">
+                                <template x-for="(row, rIdx) in displayForm.lfRollSizes" :key="'lfr-' + rIdx">
+                                    <div class="p-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] space-y-2">
+                                        <div class="flex items-center justify-between">
+                                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-accent" x-text="'Ukuran #' + (rIdx + 1)"></span>
+                                            <button type="button" x-show="displayForm.lfRollSizes.length > 1" @click="removePosLfSizeRow(rIdx)"
+                                                class="text-[11px] text-red-500 hover:text-red-400 font-bold cursor-pointer">
+                                                Hapus
+                                            </button>
+                                        </div>
+                                        <div class="grid grid-cols-3 gap-2">
+                                            <div>
+                                                <label class="block text-[10px] text-slate-500 dark:text-slate-300 mb-1">Panjang (cm)</label>
+                                                <input type="number" min="1" step="1" x-model.number="row.length"
+                                                    @input="scheduleDisplayCalc()"
+                                                    class="w-full h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0f1d38] text-xs font-bold text-slate-900 dark:text-white">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] text-slate-500 dark:text-slate-300 mb-1">Lebar (cm)</label>
+                                                <input type="number" min="1" step="1" x-model.number="row.width"
+                                                    @input="scheduleDisplayCalc()"
+                                                    class="w-full h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0f1d38] text-xs font-bold text-slate-900 dark:text-white">
+                                            </div>
+                                            <div>
+                                                <label class="block text-[10px] text-slate-500 dark:text-slate-300 mb-1">Jumlah (pcs)</label>
+                                                <input type="number" min="1" step="1" x-model.number="row.qty"
+                                                    @input="scheduleDisplayCalc()"
+                                                    class="w-full h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0f1d38] text-xs font-bold text-slate-900 dark:text-white">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- 4. Laminasi (Opsional) -->
+                        <div x-show="displayForm.lfLaminations.length > 0">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">4. Pilih Laminasi (Opsional)</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <button type="button" @click="selectDisplayLfLamination('none')"
+                                    class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                    :class="displayForm.lfLaminationId === 'none' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                    Tanpa Laminasi
+                                </button>
+                                <template x-for="lam in displayForm.lfLaminations" :key="'lflam-' + lam.id">
+                                    <button type="button" @click="selectDisplayLfLamination(lam.id)"
+                                        class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                        :class="String(displayForm.lfLaminationId) === String(lam.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'"
+                                        x-text="lam.lamination_name || lam.name"></button>
+                                </template>
+                            </div>
+                            <div x-show="displayForm.lfLaminationId !== 'none' && displayForm.lfLamSizes.length > 0" class="mt-2.5 flex flex-wrap gap-2">
+                                <template x-for="ls in displayForm.lfLamSizes" :key="'lflamsz-' + ls.id">
+                                    <button type="button" @click="displayForm.lfLamSizeId = ls.id; scheduleDisplayCalc()"
+                                        class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold transition cursor-pointer"
+                                        :class="String(displayForm.lfLamSizeId) === String(ls.id) ? 'bg-accent/20 border-accent text-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'"
+                                        x-text="ls.name || (ls.width + ' cm')"></button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- DISPLAY NOTES & PREVIEW LAYOUT TRIGGER (BROSUR, KALENDER, A3+, & LARGE FORMAT) -->
+                <template x-if="selectedProduct?.display_engine_type">
+                    <div class="space-y-3 pt-2 border-t border-slate-200 dark:border-white/10">
+                        <div x-show="(selectedProduct?.display_engine_type === 'brochure' || selectedProduct?.display_engine_type === 'calendar' || selectedProduct?.display_engine_type === 'a3plus_sheet' || selectedProduct?.display_engine_type === 'lf_roll') && displayCalc.previewPayload && !displayCalc.loading"
+                            class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.04] p-3">
+                            <div class="min-w-0">
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-accent"
+                                    x-text="selectedProduct?.display_engine_type === 'calendar' ? 'Visualisasi Halaman' : 'Visualisasi Imposisi'"></span>
+                                <span class="block text-xs font-semibold text-slate-700 dark:text-slate-200 truncate"
+                                    x-text="displayCalc.previewSummary || 'Lihat susunan cetak'"></span>
+                            </div>
+                            <button type="button"
+                                @click="openPosLayoutPreview(displayCalc.previewPayload, selectedProduct?.name)"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-accent/40 bg-accent/15 hover:bg-accent text-accent hover:text-white text-xs font-bold transition cursor-pointer shrink-0">
+                                <i class="bi" :class="selectedProduct?.display_engine_type === 'calendar' ? 'bi-calendar3-week' : 'bi-grid-1x2-fill'"></i>
+                                <span x-text="selectedProduct?.display_engine_type === 'calendar' ? 'Preview Mockup' : 'Preview Layout'"></span>
+                            </button>
+                        </div>
+
+                        <div x-show="displayCalc.error" class="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-600 dark:text-red-300" x-text="displayCalc.error"></div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Catatan Tambahan (Opsional)</label>
+                            <input type="text" x-model="displayForm.notes" autocomplete="off"
+                                placeholder="Contoh: file desain sudah siap, finishing khusus..."
+                                class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-accent">
+                        </div>
+                    </div>
+                </template>
+
+                <!-- 1. TALI LANYARD -->
+                <template x-if="selectedProduct?.merch_type === 'lanyard'">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">1. Pilih Lebar Tali</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" @click="merchForm.lanyardWidth = '2cm'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.lanyardWidth === '2cm' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">Lebar 2.0 cm</span>
+                                    <span class="block text-[11px] opacity-75">Standar &amp; paling populer</span>
+                                </button>
+                                <button type="button" @click="merchForm.lanyardWidth = '2.5cm'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.lanyardWidth === '2.5cm' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">Lebar 2.5 cm</span>
+                                    <span class="block text-[11px] opacity-75">Area logo lebih besar</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">2. Pilih Kelengkapan Paket</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" @click="merchForm.lanyardPkg = 'set'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.lanyardPkg === 'set' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">1 Set Lengkap</span>
+                                    <span class="block text-[11px] opacity-75">Tali + Holder + Kartu PVC</span>
+                                </button>
+                                <button type="button" @click="merchForm.lanyardPkg = 'tali'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.lanyardPkg === 'tali' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">Hanya Tali Saja</span>
+                                    <span class="block text-[11px] opacity-75">Printing 2 sisi + kait</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- 2. PAPAN NAMA DADA (NAMETAG) -->
+                <template x-if="selectedProduct?.merch_type === 'nametag'">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">1. Pilih Varian Bahan</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <template x-for="nt in merchPricing.nametag" :key="nt.type_code">
+                                    <button type="button" @click="merchForm.nametagCode = nt.type_code"
+                                        class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                        :class="merchForm.nametagCode === nt.type_code ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                        <span class="block text-xs sm:text-sm font-bold" x-text="nt.name"></span>
+                                        <span class="block text-[11px] text-accent font-bold mt-0.5" x-text="formatRp(nt.price) + ' / pcs'"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">2. Pilih Model Pengait</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" @click="merchForm.nametagFastener = 'magnet'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.nametagFastener === 'magnet' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">Magnet Neodymium</span>
+                                    <span class="block text-[11px] opacity-75">Tidak merusak baju</span>
+                                </button>
+                                <button type="button" @click="merchForm.nametagFastener = 'peniti'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.nametagFastener === 'peniti' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">Peniti Stainless</span>
+                                    <span class="block text-[11px] opacity-75">Kuat &amp; ekonomis</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- 3. PLAKAT AKRILIK & KAYU -->
+                <template x-if="selectedProduct?.merch_type === 'plakat'">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">1. Pilih Bahan Plakat</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" @click="merchForm.plakatMaterial = 'akrilik'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.plakatMaterial === 'akrilik' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">Akrilik Cetak UV</span>
+                                    <span class="block text-[11px] opacity-75">20 × 15 cm · Full Color</span>
+                                </button>
+                                <button type="button" @click="merchForm.plakatMaterial = 'kayu'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.plakatMaterial === 'kayu' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">Plakat Kayu Solid</span>
+                                    <span class="block text-[11px] opacity-75">Termasuk Box Beludru</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div x-show="merchForm.plakatMaterial === 'akrilik'" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">2. Ketebalan Akrilik</label>
+                                <div class="grid grid-cols-4 gap-2">
+                                    <template x-for="thk in ['2mm', '3mm', '5mm', '1cm']" :key="thk">
+                                        <button type="button" @click="setPlakatThickness(thk)"
+                                            class="py-2.5 rounded-xl border text-xs font-bold uppercase transition cursor-pointer"
+                                            :class="merchForm.plakatThickness === thk ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'"
+                                            x-text="thk"></button>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">3. Dudukan Bawah</label>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" @click="merchForm.plakatBase = 'akrilik'"
+                                            class="py-2.5 px-2 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                            :class="merchForm.plakatBase === 'akrilik' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'">
+                                            Akrilik Bening
+                                        </button>
+                                        <button type="button"
+                                            :disabled="merchForm.plakatThickness === '2mm' || merchForm.plakatThickness === '1cm'"
+                                            @click="merchForm.plakatBase = 'hitam'"
+                                            class="py-2.5 px-2 rounded-xl border text-xs font-bold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                                            :class="merchForm.plakatBase === 'hitam' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'">
+                                            Dudukan Hitam
+                                        </button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">4. Kemasan Box</label>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button type="button" @click="merchForm.plakatBox = 'box'"
+                                            class="py-2.5 px-2 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                            :class="merchForm.plakatBox === 'box' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'">
+                                            + Box Beludru
+                                        </button>
+                                        <button type="button" @click="merchForm.plakatBox = 'tanpa_box'"
+                                            class="py-2.5 px-2 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                            :class="merchForm.plakatBox === 'tanpa_box' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'">
+                                            Tanpa Box
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <label class="flex items-center justify-between gap-3 p-3.5 rounded-xl border transition cursor-pointer select-none"
+                            :class="merchForm.plakatDesign ? 'border-accent bg-accent/10' : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] hover:border-accent/50'">
+                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                                Tambah Jasa Setting / Desain Plakat (+ Rp 35.000)
+                            </span>
+                            <input type="checkbox" x-model="merchForm.plakatDesign" class="sr-only">
+                            <span class="w-5 h-5 rounded-lg border flex items-center justify-center transition shrink-0"
+                                :class="merchForm.plakatDesign ? 'bg-accent border-accent text-white' : 'bg-white dark:bg-white/10 border-slate-300 dark:border-white/20 text-transparent'">
+                                <i class="bi bi-check-lg text-xs font-bold"></i>
+                            </span>
+                        </label>
+                    </div>
+                </template>
+
+                <!-- 4. BUKU NOTA NCR & HVS -->
+                <template x-if="selectedProduct?.merch_type === 'nota'">
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" @click="setNotaPaper('ncr')"
+                                class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                :class="merchForm.notaPaper === 'ncr' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                <span class="block text-sm font-bold">Kertas NCR</span>
+                                <span class="block text-[11px] opacity-75">50 Set/Buku · Tembus</span>
+                            </button>
+                            <button type="button" @click="setNotaPaper('hvs')"
+                                class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                :class="merchForm.notaPaper === 'hvs' ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                <span class="block text-sm font-bold">Kertas HVS Putih</span>
+                                <span class="block text-[11px] opacity-75">100 Lbr/Buku · 1 Ply</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Rangkap (Ply)</label>
+                                <div class="flex gap-2">
+                                    <template x-for="p in (merchForm.notaPaper === 'hvs' ? [1] : [2, 3, 4])" :key="p">
+                                        <button type="button" @click="merchForm.notaPly = p"
+                                            class="flex-1 py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                            :class="merchForm.notaPly === p ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'"
+                                            x-text="p + ' Ply'"></button>
+                                    </template>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Warna Tinta</label>
+                                <div class="flex gap-2">
+                                    <template x-for="ink in (merchForm.notaPaper === 'hvs' ? [1, 2] : [1, 2, 3])" :key="ink">
+                                        <button type="button" @click="merchForm.notaInk = ink"
+                                            class="flex-1 py-2.5 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                            :class="merchForm.notaInk === ink ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'"
+                                            x-text="ink + ' Warna'"></button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Ukuran Buku (Per 1 Paket Rim)</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                <template x-for="sz in notaSizes" :key="sz.code">
+                                    <button type="button" @click="merchForm.notaSize = sz.code"
+                                        class="p-2.5 rounded-xl border text-center transition cursor-pointer"
+                                        :class="merchForm.notaSize === sz.code ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                        <span class="block text-xs font-extrabold text-accent" x-text="sz.label"></span>
+                                        <span class="block text-[10px] opacity-75" x-text="sz.books + ' buku/rim'"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <label class="flex items-center justify-between gap-2 p-3.5 rounded-xl border transition cursor-pointer select-none"
+                                :class="merchForm.notaNumerator ? 'border-accent bg-accent/10' : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] hover:border-accent/50'">
+                                <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Nomorator 6 Digit (Gratis)</span>
+                                <input type="checkbox" x-model="merchForm.notaNumerator" class="sr-only">
+                                <span class="w-5 h-5 rounded-lg border flex items-center justify-center transition shrink-0"
+                                    :class="merchForm.notaNumerator ? 'bg-accent border-accent text-white' : 'bg-white dark:bg-white/10 border-slate-300 dark:border-white/20 text-transparent'">
+                                    <i class="bi bi-check-lg text-xs font-bold"></i>
+                                </span>
+                            </label>
+                            <label class="flex items-center justify-between gap-2 p-3.5 rounded-xl border transition cursor-pointer select-none"
+                                :class="merchForm.notaDesign ? 'border-accent bg-accent/10' : 'border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] hover:border-accent/50'">
+                                <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Jasa Desain (+ Rp 30.000)</span>
+                                <input type="checkbox" x-model="merchForm.notaDesign" class="sr-only">
+                                <span class="w-5 h-5 rounded-lg border flex items-center justify-center transition shrink-0"
+                                    :class="merchForm.notaDesign ? 'bg-accent border-accent text-white' : 'bg-white dark:bg-white/10 border-slate-300 dark:border-white/20 text-transparent'">
+                                    <i class="bi bi-check-lg text-xs font-bold"></i>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- 5. MUG SUBLIMASI -->
+                <template x-if="selectedProduct?.merch_type === 'mug'">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">1. Area Cetak</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" @click="merchForm.mugPrint = 'Full Wrap (20×8.5 cm)'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.mugPrint.includes('Full Wrap') ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">Full Wrap</span>
+                                    <span class="block text-[11px] opacity-75">Cetak melingkar 20×8.5 cm</span>
+                                </button>
+                                <button type="button" @click="merchForm.mugPrint = '2 Sisi (Depan & Belakang)'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.mugPrint.includes('2 Sisi') ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">2 Sisi</span>
+                                    <span class="block text-[11px] opacity-75">Depan &amp; belakang</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">2. Pilihan Kemasan</label>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" @click="merchForm.mugPkg = 'Box Putih Individual'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.mugPkg.includes('Box Putih') ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">Box Putih Satuan</span>
+                                    <span class="block text-[11px] opacity-75">Rapi siap bagikan</span>
+                                </button>
+                                <button type="button" @click="merchForm.mugPkg = 'Tanpa Box (Standar)'"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.mugPkg.includes('Tanpa Box') ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-sm font-bold">Tanpa Box</span>
+                                    <span class="block text-[11px] opacity-75">Packing bubble wrap</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- 6. KARTU PVC (ID CARD / KTA) -->
+                <template x-if="selectedProduct?.merch_type === 'pvccard'">
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" @click="merchForm.pvcType = 'ID Card Karyawan'"
+                                class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                :class="merchForm.pvcType.includes('ID Card') ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                <span class="block text-sm font-bold">ID Card Karyawan</span>
+                                <span class="block text-[11px] opacity-75">Tebal 0.76 mm Standar ATM</span>
+                            </button>
+                            <button type="button" @click="merchForm.pvcType = 'Kartu Anggota (KTA)'"
+                                class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                :class="merchForm.pvcType.includes('KTA') ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                <span class="block text-sm font-bold">Kartu Anggota (KTA)</span>
+                                <span class="block text-[11px] opacity-75">Member / Komunitas</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" @click="merchForm.pvcSide = '2 Sisi Bolak-Balik'"
+                                class="py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                :class="merchForm.pvcSide.includes('2 Sisi') ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'">
+                                Cetak 2 Sisi
+                            </button>
+                            <button type="button" @click="merchForm.pvcSide = '1 Sisi (Muka Saja)'"
+                                class="py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                :class="merchForm.pvcSide.includes('1 Sisi') ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'">
+                                Cetak 1 Sisi
+                            </button>
+                            <button type="button" @click="merchForm.pvcHole = 'Tanpa Lubang'"
+                                class="py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                :class="merchForm.pvcHole.includes('Tanpa') ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'">
+                                Tanpa Lubang (ATM)
+                            </button>
+                            <button type="button" @click="merchForm.pvcHole = 'Lubang Oval (Tali)'"
+                                class="py-2.5 px-3 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                :class="merchForm.pvcHole.includes('Lubang Oval') ? 'bg-accent/15 border-accent text-slate-900 dark:text-white' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'">
+                                Lubang Oval (Tali)
+                            </button>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- 7. BAHAN AKRILIK UV -->
+                <template x-if="selectedProduct?.merch_type === 'akrilikuv'">
+                    <div class="space-y-3">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pilih Varian Akrilik UV (2 Muka 3 mm)</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <template x-for="(av, avIdx) in merchPricing.akrilikuv" :key="av.id || avIdx">
+                                <button type="button" @click="merchForm.akrilikIndex = avIdx"
+                                    class="p-3 rounded-xl border text-left transition cursor-pointer"
+                                    :class="merchForm.akrilikIndex === avIdx ? 'bg-accent/15 border-accent text-slate-900 dark:text-white font-bold' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300'">
+                                    <span class="block text-xs sm:text-sm font-bold" x-text="av.name"></span>
+                                    <span class="block text-[11px] text-accent font-bold mt-0.5" x-text="formatRp(av.price) + ' / pcs'"></span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- SHARED QUANTITY STEPPER & NOTES (UNTUK SEMUA MERCHANDISE) -->
+                <template x-if="selectedProduct?.merch_type">
+                    <div class="space-y-4 pt-3 border-t border-slate-200 dark:border-white/10">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <label class="text-xs font-bold text-slate-600 dark:text-slate-300">
+                                    Jumlah Pesanan (<span x-text="activeMerchCalc.unit"></span>)
+                                </label>
+                                <span x-show="activeMerchCalc.tierLabel"
+                                    class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent"
+                                    x-text="'Tier: ' + activeMerchCalc.tierLabel"></span>
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 mb-3">
+                                <template x-for="q in activeMerchPresets" :key="q">
+                                    <button type="button" @click="merchForm.qty = q"
+                                        class="px-3.5 py-2 rounded-xl border text-xs font-bold transition cursor-pointer"
+                                        :class="Number(merchForm.qty) === q ? 'bg-accent text-white border-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200'"
+                                        x-text="q + ' ' + activeMerchCalc.unit"></button>
+                                </template>
+                            </div>
+
+                            <div class="flex items-center gap-3">
+                                <button type="button" @click="merchForm.qty = Math.max(1, (parseInt(merchForm.qty) || 1) - 1)"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">
+                                    −
+                                </button>
+                                <input type="number" min="1" step="1" x-model.number="merchForm.qty" autocomplete="off"
+                                    @input="if (!merchForm.qty || merchForm.qty < 1) merchForm.qty = 1"
+                                    class="w-28 h-11 text-center text-base font-extrabold rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.05] text-slate-900 dark:text-white focus:outline-none focus:border-accent">
+                                <button type="button" @click="merchForm.qty = (parseInt(merchForm.qty) || 1) + 1"
+                                    class="w-11 h-11 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-lg font-extrabold flex items-center justify-center hover:border-accent cursor-pointer">
+                                    +
+                                </button>
+                                <span class="text-xs text-slate-500 dark:text-slate-300" x-text="activeMerchCalc.extraInfo"></span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Catatan Tambahan (Opsional)</label>
+                            <input type="text" x-model="merchForm.notes" autocomplete="off"
+                                placeholder="Contoh: warna tali biru, daftar nama dikirim ke kasir/WA..."
+                                class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-white/[0.05] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-accent">
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Modal Footer (Live Price + Add to POS Cart) -->
+            <div x-show="selectedProduct?.merch_type || selectedProduct?.display_engine_type"
+                class="px-5 py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0f1d38]/80 flex flex-wrap items-center justify-between gap-3 shrink-0">
+                <div>
+                    <span class="block text-[11px] text-slate-500 dark:text-slate-300/80"
+                        x-text="selectedProduct?.merch_type
+                            ? ('Satuan: ' + formatRp(activeMerchCalc.unitPrice) + ' / ' + activeMerchCalc.unit)
+                            : (displayCalc.loading ? 'Menghitung estimasi...' : (displayCalc.meta || 'Estimasi Real-Time'))"></span>
+                    <strong class="text-xl font-extrabold text-accent"
+                        x-text="selectedProduct?.merch_type
+                            ? formatRp(activeMerchCalc.subtotal)
+                            : (displayCalc.loading ? '...' : formatRp(displayCalc.subtotal))"></strong>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="selectedProduct = null"
+                        class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-bold text-slate-700 dark:text-white cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button"
+                        :disabled="selectedProduct?.display_engine_type && (displayCalc.loading || !(displayCalc.subtotal > 0))"
+                        @click="selectedProduct?.merch_type ? addConfiguredMerchToCart() : addConfiguredDisplayToCart()"
+                        class="px-5 py-3 rounded-xl bg-accent text-white text-xs sm:text-sm font-extrabold hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed transition cursor-pointer flex items-center gap-1.5 shadow-md shadow-accent/20">
+                        <i class="bi bi-plus-circle-fill"></i>
+                        <span>Tambah ke Pesanan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: STRUK POS & DIRECT WHATSAPP CHECKOUT -->
+    <div id="posReceiptModalWrap" x-show="showReceiptModal" x-cloak
+        class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+        @click.self="showReceiptModal = false">
+        <div id="posReceiptCard" class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-2xl overflow-hidden">
+            <div class="no-print px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between shrink-0">
+                <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-accent">Struk Pesanan POS</span>
+                    <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Ringkasan &amp; Cetak Struk Pesanan</h3>
+                </div>
+                <button type="button" @click="showReceiptModal = false"
+                    class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white flex items-center justify-center hover:bg-red-500 hover:text-white transition cursor-pointer">
+                    <i class="bi bi-x-lg text-sm"></i>
+                </button>
+            </div>
+
+            <div id="posReceiptBody" class="p-5 space-y-4 text-xs overflow-y-auto pos-scroll">
+                <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Nama Pemesan (Opsional)</label>
+                        <input type="text" x-model="guestName" autocomplete="off" placeholder="Contoh: Budi / PT Maju Jaya"
+                            class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#0f1d38] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">No. WhatsApp / HP (Opsional)</label>
+                        <input type="tel" x-model="guestPhone" autocomplete="off" placeholder="Contoh: 0812xxxxxxxx"
+                            class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#0f1d38] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white">
+                    </div>
+                </div>
+
+                <div id="posPrintableReceipt" class="rounded-2xl border border-dashed border-slate-300 dark:border-white/20 p-4 space-y-3 bg-slate-50/80 dark:bg-[#0f1d38]/65">
+                    <!-- Store Header -->
+                    <div class="text-center border-b border-dashed border-slate-300 dark:border-white/15 pb-2.5 space-y-0.5">
+                        <p class="text-sm font-extrabold tracking-wide text-slate-900 dark:text-white uppercase">Cipta Grafika</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-300">Digital Print · Large Format · Offset · Merchandise</p>
+                        <p class="text-[10px] text-slate-400 dark:text-slate-400">Cabang Purwakarta · POS Self-Order Kiosk</p>
+                    </div>
+
+                    <!-- Order Metadata -->
+                    <div class="space-y-1 text-[11px] border-b border-dashed border-slate-300 dark:border-white/15 pb-2.5">
+                        <div class="flex justify-between gap-2 font-bold text-slate-900 dark:text-white">
+                            <span>No. Pesanan</span>
+                            <span class="text-accent" x-text="receiptCode"></span>
+                        </div>
+                        <div class="flex justify-between gap-2 text-slate-600 dark:text-slate-300">
+                            <span>Tanggal &amp; Waktu</span>
+                            <span x-text="receiptTimestamp"></span>
+                        </div>
+                        <div class="flex justify-between gap-2 text-slate-600 dark:text-slate-300">
+                            <span>Pemesan</span>
+                            <span class="font-semibold text-slate-800 dark:text-white" x-text="guestName.trim() || 'Pelanggan Walk-In'"></span>
+                        </div>
+                        <div x-show="guestPhone.trim()" class="flex justify-between gap-2 text-slate-600 dark:text-slate-300">
+                            <span>No. WhatsApp</span>
+                            <span x-text="guestPhone.trim()"></span>
+                        </div>
+                    </div>
+
+                    <!-- Item List -->
+                    <div class="space-y-2.5 border-b border-dashed border-slate-300 dark:border-white/15 pb-2.5">
+                        <template x-for="(it, i) in cart" :key="it.uid">
+                            <div class="pos-receipt-item space-y-0.5">
+                                <div class="flex justify-between items-start gap-2 font-bold text-slate-900 dark:text-white">
+                                    <span x-text="(i + 1) + '. ' + it.name"></span>
+                                    <span class="shrink-0 whitespace-nowrap" x-text="formatRp(it.subtotal)"></span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-300/85 leading-snug" x-text="it.specs"></p>
+                                <p class="text-[10px] font-semibold text-slate-600 dark:text-slate-300" x-text="'Jumlah: ' + it.qty + ' ' + it.unit"></p>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Summary Totals -->
+                    <div class="space-y-1 border-b border-dashed border-slate-300 dark:border-white/15 pb-2.5">
+                        <div class="flex justify-between text-[11px] text-slate-600 dark:text-slate-300">
+                            <span>Total Item</span>
+                            <span class="font-semibold" x-text="cart.length + ' item (' + cartTotalQty + ' total qty)'"></span>
+                        </div>
+                        <div class="flex justify-between items-center font-extrabold text-sm text-slate-900 dark:text-white pt-0.5">
+                            <span>Total Estimasi</span>
+                            <span class="text-accent text-base" x-text="formatRp(cartTotal)"></span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 dark:text-slate-400 italic pt-0.5">
+                            *Estimasi awal. Harga final dikonfirmasi kasir/desainer setelah pengecekan file &amp; finishing.
+                        </p>
+                    </div>
+
+                    <!-- Payment & Cashier Info (Included in Print) -->
+                    <div class="text-[10.5px] text-slate-600 dark:text-slate-300 space-y-1">
+                        <p class="font-bold text-slate-800 dark:text-white">Informasi Pembayaran &amp; Konfirmasi:</p>
+                        <p>• Pembayaran dapat dilakukan di Kasir (Tunai / QRIS / EDC) atau Transfer Bank (konfirmasi rekening resmi via Kasir / WhatsApp).</p>
+                        <p>• WhatsApp Admin Cipta Grafika: <strong class="text-slate-800 dark:text-white">+62 852-1282-1022</strong></p>
+                        <p class="text-center text-[10px] text-slate-400 dark:text-slate-400 pt-1.5">Terima kasih telah memesan di Cipta Grafika!</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="no-print px-5 py-3.5 border-t border-slate-200 dark:border-white/10 space-y-2 shrink-0">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" @click="window.print()"
+                        class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-slate-700 dark:text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:border-accent cursor-pointer">
+                        <i class="bi bi-printer-fill"></i>
+                        <span>Cetak Struk</span>
+                    </button>
+                    <a :href="whatsappCheckoutUrl" target="_blank" rel="noopener noreferrer"
+                        class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                        <i class="bi bi-whatsapp"></i>
+                        <span>Kirim ke WA</span>
+                    </a>
+                </div>
+                <button type="button" @click="resetOrder()"
+                    class="w-full py-2.5 rounded-xl bg-accent text-white text-xs font-extrabold hover:brightness-110 transition cursor-pointer">
+                    Selesai &amp; Mulai Pesanan Baru
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ZOOM LIGHTBOX GAMBAR SAMPLE (SUPPORT ESC & KLIK LUAR, TANPA UNDUH) -->
+    <div x-show="zoomOpen" x-cloak
+        class="no-print fixed inset-0 z-[60] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+        @click.self="zoomOpen = false">
+        <div class="relative max-w-4xl w-full flex flex-col items-center gap-3" @click.self="zoomOpen = false">
+            <div class="w-full flex items-center justify-between gap-3 px-1">
+                <span class="text-xs font-bold text-white/90 truncate"
+                    x-text="(selectedProduct?.name || 'Sample Produk') + (selectedProduct?.images?.length > 1 ? ' (' + (zoomSlide + 1) + ' / ' + selectedProduct.images.length + ')' : '')"></span>
+                <button type="button" @click="zoomOpen = false" aria-label="Tutup Zoom"
+                    class="w-9 h-9 rounded-xl border border-white/20 bg-white/10 hover:bg-red-500 text-white flex items-center justify-center transition cursor-pointer shrink-0">
+                    <i class="bi bi-x-lg text-sm"></i>
+                </button>
+            </div>
+
+            <div class="relative w-full flex items-center justify-center">
+                <img :src="selectedProduct?.images?.[zoomSlide] || ''" :alt="selectedProduct?.name || 'Sample'"
+                    class="max-h-[78vh] max-w-full rounded-2xl border border-white/15 shadow-2xl object-contain bg-[#0b162c]/60">
+
+                <template x-if="selectedProduct?.images && selectedProduct.images.length > 1">
+                    <div>
+                        <button type="button"
+                            @click.stop="zoomSlide = (zoomSlide - 1 + selectedProduct.images.length) % selectedProduct.images.length"
+                            class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border border-white/20 bg-[#0b162c]/70 hover:bg-accent text-white flex items-center justify-center transition cursor-pointer">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <button type="button"
+                            @click.stop="zoomSlide = (zoomSlide + 1) % selectedProduct.images.length"
+                            class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border border-white/20 bg-[#0b162c]/70 hover:bg-accent text-white flex items-center justify-center transition cursor-pointer">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PREVIEW LAYOUT BROSUR & MOCKUP KALENDER (SUPPORT ESC, KLIK LUAR, DARK & LIGHT) -->
+    <div x-show="posPreviewOpen" x-cloak
+        class="no-print fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
+        @click.self="posPreviewOpen = false">
+        <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-start justify-between gap-3 shrink-0">
+                <div class="min-w-0">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-accent"
+                        x-text="posPreviewPayload?.kind === 'calendar' ? 'Visualisasi Halaman Kalender' : (posPreviewPayload?.kind === 'a3plus' ? 'Visualisasi Layout Lembar A3+' : (posPreviewPayload?.kind === 'lf_roll' ? 'Visualisasi Layout Roll Large Format' : 'Visualisasi Imposisi Brosur'))"></span>
+                    <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate"
+                        x-text="posPreviewTitle"></h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-300/80 mt-0.5 truncate"
+                        x-text="posPreviewSubtitle"></p>
+                </div>
+                <button type="button" @click="posPreviewOpen = false" aria-label="Tutup Preview"
+                    class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white flex items-center justify-center hover:bg-red-500 hover:text-white transition cursor-pointer shrink-0">
+                    <i class="bi bi-x-lg text-sm"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto pos-scroll space-y-4 flex-1">
+                <!-- BROSUR SVG PREVIEW -->
+                <template x-if="posPreviewPayload?.kind === 'brochure'">
+                    <div class="grid gap-4" :class="posPreviewPayload.method === 'digital' ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'">
+                        <div class="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] p-4 space-y-2">
+                            <p class="text-xs font-extrabold text-slate-800 dark:text-white"
+                                x-text="posPreviewPayload.method === 'digital' ? 'Susunan Produk pada Lembar A3+' : 'Susunan Produk pada Lembar Mesin'"></p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-300/80"
+                                x-text="posPreviewPayload.pressCaption"></p>
+                            <svg id="posBrosurPressSvg" class="w-full h-auto block rounded-lg"></svg>
+                        </div>
+
+                        <div x-show="posPreviewPayload.method !== 'digital'"
+                            class="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] p-4 space-y-2">
+                            <p class="text-xs font-extrabold text-slate-800 dark:text-white">Pemotongan Kertas Plano</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-300/80"
+                                x-text="posPreviewPayload.planoCaption"></p>
+                            <svg id="posBrosurPlanoSvg" class="w-full h-auto block rounded-lg"></svg>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- LARGE FORMAT ROLL LAYOUT PREVIEW -->
+                <template x-if="posPreviewPayload?.kind === 'lf_roll'">
+                    <div class="space-y-4">
+                        <div class="rounded-2xl border border-slate-200 dark:border-[#2e4c84] bg-slate-50/70 dark:bg-[#0b162c]/55 p-4">
+                            <p class="text-[11px] text-slate-500 dark:text-slate-300 mb-2"
+                                x-text="posPreviewPayload.caption"></p>
+                            <svg id="posLfRollSvg" class="w-full h-auto block rounded-lg"></svg>
+                        </div>
+                        <div x-show="(posPreviewPayload.sizeItems || []).length > 0" class="flex flex-wrap gap-2">
+                            <template x-for="(sz, idx) in (posPreviewPayload.sizeItems || [])" :key="'lfleg-' + idx">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                                    <span class="w-2.5 h-2.5 rounded-full inline-block" :style="`background: ${getPosA3PaletteColor(idx)}`"></span>
+                                    <span x-text="(posPreviewPayload.isMixed ? 'U' + (idx + 1) + ': ' : '') + sz.length + '×' + sz.width + ' cm (' + sz.qty + ' pcs)'"></span>
+                                </span>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- A3+ LAYOUT PREVIEW -->
+                <template x-if="posPreviewPayload?.kind === 'a3plus'">
+                    <div class="space-y-4">
+                        <div x-show="posA3SheetCount > 1" class="flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" :disabled="posA3Page <= 0" @click="posA3Page--; renderPosA3Svg()"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-xs font-bold text-slate-700 dark:text-white disabled:opacity-40 cursor-pointer">
+                                <i class="bi bi-chevron-left"></i>
+                                <span>Sebelumnya</span>
+                            </button>
+                            <div class="text-center">
+                                <span class="block text-xs font-extrabold text-slate-800 dark:text-white"
+                                    x-text="'Pola Lembar ' + (posA3Page + 1) + ' dari ' + posA3SheetCount"></span>
+                                <span class="block text-[11px] font-semibold text-accent"
+                                    x-text="posA3ActiveSheetLabel"></span>
+                            </div>
+                            <button type="button" :disabled="posA3Page >= posA3SheetCount - 1" @click="posA3Page++; renderPosA3Svg()"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-xs font-bold text-slate-700 dark:text-white disabled:opacity-40 cursor-pointer">
+                                <span>Berikutnya</span>
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+
+                        <div class="rounded-2xl border border-slate-200 dark:border-[#2e4c84] bg-slate-50/70 dark:bg-[#0b162c]/55 p-4">
+                            <p class="text-[11px] text-slate-500 dark:text-slate-300 mb-2"
+                                x-text="posPreviewPayload.caption"></p>
+                            <svg id="posA3SheetSvg" class="w-full h-auto block rounded-lg"></svg>
+                        </div>
+
+                        <div x-show="(posPreviewPayload.sizeItems || []).length > 0" class="flex flex-wrap gap-2">
+                            <template x-for="(sz, idx) in (posPreviewPayload.sizeItems || [])" :key="'leg-' + idx">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                                    <span class="w-2.5 h-2.5 rounded-full inline-block" :style="`background: ${getPosA3PaletteColor(idx)}`"></span>
+                                    <span x-text="(posPreviewPayload.isMixed ? 'U' + (idx + 1) + ': ' : '') + sz.length + '×' + sz.width + ' cm (' + sz.qty + ' pcs)'"></span>
+                                </span>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- KALENDER MOCKUP PREVIEW -->
+                <template x-if="posPreviewPayload?.kind === 'calendar'">
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <button type="button" :disabled="posCalPage <= 0" @click="posCalPage--"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-xs font-bold text-slate-700 dark:text-white disabled:opacity-40 cursor-pointer">
+                                <i class="bi bi-chevron-left"></i>
+                                <span>Sebelumnya</span>
+                            </button>
+                            <div class="text-center">
+                                <span class="block text-xs font-extrabold text-slate-800 dark:text-white"
+                                    x-text="'Lembar ' + (posCalPage + 1) + ' dari ' + posCalSheets.length"></span>
+                                <span class="block text-[11px] font-semibold text-accent"
+                                    x-text="posCalSheets[posCalPage]?.title || ''"></span>
+                            </div>
+                            <button type="button" :disabled="posCalPage >= posCalSheets.length - 1" @click="posCalPage++"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-xs font-bold text-slate-700 dark:text-white disabled:opacity-40 cursor-pointer">
+                                <span>Berikutnya</span>
+                                <i class="bi bi-chevron-right"></i>
+                            </button>
+                        </div>
+
+                        <div class="rounded-2xl border border-slate-200 dark:border-[#243f6e] bg-slate-50/70 dark:bg-[#0b162c]/55 p-4 sm:p-6 flex justify-center">
+                            <div class="mx-auto flex flex-col items-center"
+                                :style="`width: min(100%, ${posCalMockupWidth}px);`">
+                                <!-- Top Binding -->
+                                <template x-if="posPreviewPayload.calendarType === 'meja'">
+                                    <div class="flex items-center justify-center gap-2 -mb-1.5 relative z-10">
+                                        <template x-for="c in 10" :key="'coil-' + c">
+                                            <span class="w-2 h-3.5 rounded-full border-2 border-slate-400 dark:border-[#9fb0d0] inline-block"></span>
+                                        </template>
+                                    </div>
+                                </template>
+                                <template x-if="posPreviewPayload.calendarType !== 'meja'">
+                                    <div class="relative z-10 mx-2 -mb-1 flex flex-col items-center w-full px-3">
+                                        <template x-if="posPreviewPayload.resolvedFinishing === 'mata_itik'">
+                                            <div class="w-4 h-4 rounded-full border-2 border-slate-400 dark:border-[#9fb0d0] bg-slate-200/80 dark:bg-[#2e4c84]/80 mb-0.5 flex items-center justify-center">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-white dark:bg-[#0f1d38]"></span>
+                                            </div>
+                                        </template>
+                                        <template x-if="posPreviewPayload.resolvedFinishing === 'spiral_hanger'">
+                                            <div class="flex items-center justify-center gap-2 -mb-0.5">
+                                                <template x-for="c in 8" :key="'wcoil-' + c">
+                                                    <span class="w-2 h-3 rounded-full border-2 border-slate-400 dark:border-[#9fb0d0] inline-block"></span>
+                                                </template>
+                                            </div>
+                                        </template>
+                                        <template x-if="posPreviewPayload.resolvedFinishing !== 'mata_itik' && posPreviewPayload.resolvedFinishing !== 'spiral_hanger'">
+                                            <div class="w-full flex flex-col items-center">
+                                                <div class="w-4 h-2.5 border-2 border-b-0 border-slate-400 dark:border-[#9fb0d0] rounded-t-full"></div>
+                                                <div class="w-full h-3 rounded-t-md border border-slate-400 dark:border-[#9fb0d0] bg-slate-200/80 dark:bg-[#2e4c84]/80 flex items-center justify-center">
+                                                    <span class="text-[8px] font-bold tracking-widest uppercase text-slate-600 dark:text-slate-200">KLEM SENG</span>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </template>
+
+                                <!-- Sheet Body -->
+                                <div class="w-full rounded-xl border-2 border-slate-300 dark:border-[#4b6ba8] bg-white dark:bg-[#0f1d38] shadow-md overflow-hidden flex flex-col"
+                                    :style="`aspect-ratio: ${posPreviewPayload.calWidth || 30} / ${posPreviewPayload.calHeight || 42}; min-height: 260px;`">
+                                    <template x-if="posCalSheets[posCalPage]?.isCover">
+                                        <div class="p-4 sm:p-6 flex-1 flex flex-col items-center justify-center text-center space-y-4">
+                                            <span class="px-3 py-1 rounded-full border border-accent/40 bg-accent/15 text-accent text-[10px] font-bold tracking-wider uppercase">
+                                                Lembar 1 · Cover Depan
+                                            </span>
+                                            <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-2 border-dashed border-slate-300 dark:border-[#4b6ba8] flex flex-col items-center justify-center text-slate-400 dark:text-[#9fb0d0]">
+                                                <i class="bi bi-image text-2xl mb-1"></i>
+                                                <span class="text-[10px] font-semibold">Logo / Visual</span>
+                                            </div>
+                                            <div>
+                                                <div class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white tracking-wide">
+                                                    KALENDER {{ date('Y') + 1 }}
+                                                </div>
+                                                <p class="text-xs text-slate-500 dark:text-[#9fb0d0] mt-1 max-w-xs">
+                                                    Halaman sampul custom branding perusahaan, foto produk, atau pesan korporat.
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </template>
+
+                                    <template x-if="!posCalSheets[posCalPage]?.isCover">
+                                        <div class="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                                            <div class="relative flex-1 min-h-[110px] rounded-xl border border-dashed border-slate-300 dark:border-[#4b6ba8] bg-slate-50/60 dark:bg-white/[0.02] px-3 py-3 flex flex-col items-center justify-center text-center">
+                                                <span class="absolute top-2 right-2.5 text-[9px] font-semibold text-slate-400 dark:text-[#9fb0d0]"
+                                                    x-text="posPreviewPayload.calWidth + ' × ' + posPreviewPayload.calHeight + ' cm'"></span>
+                                                <div class="text-[11px] font-bold text-slate-700 dark:text-white flex items-center justify-center gap-1.5">
+                                                    <i class="bi bi-card-image text-accent"></i>
+                                                    <span>Area Gambar / Branding Perusahaan</span>
+                                                </div>
+                                                <p class="text-[10px] text-slate-400 dark:text-[#9fb0d0] mt-0.5">
+                                                    Desain foto custom, logo &amp; kontak perusahaan Anda
+                                                </p>
+                                            </div>
+                                            <div class="grid gap-1.5 sm:gap-2 shrink-0"
+                                                :class="(posCalSheets[posCalPage]?.months?.length || 1) === 1 ? 'grid-cols-1' : ((posCalSheets[posCalPage]?.months?.length || 1) === 2 ? 'grid-cols-2' : ((posCalSheets[posCalPage]?.months?.length || 1) === 3 ? 'grid-cols-3' : ((posCalSheets[posCalPage]?.months?.length || 1) === 4 ? 'grid-cols-2' : ((posCalSheets[posCalPage]?.months?.length || 1) === 6 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-3 sm:grid-cols-4'))))">
+                                                <template x-for="mName in (posCalSheets[posCalPage]?.months || [])" :key="mName">
+                                                    <div class="rounded-lg border border-slate-200 dark:border-[#2e4c84] bg-white/80 dark:bg-white/[0.02] p-2 flex flex-col justify-between">
+                                                        <div class="text-[10px] font-extrabold text-accent uppercase text-center border-b border-slate-200 dark:border-[#2e4c84] pb-1 mb-1" x-text="mName"></div>
+                                                        <div class="grid grid-cols-7 gap-0.5 text-center text-[7.5px] font-semibold mb-0.5">
+                                                            <span class="text-red-500">Min</span>
+                                                            <span class="text-slate-400 dark:text-[#9fb0d0]">Sen</span>
+                                                            <span class="text-slate-400 dark:text-[#9fb0d0]">Sel</span>
+                                                            <span class="text-slate-400 dark:text-[#9fb0d0]">Rab</span>
+                                                            <span class="text-slate-400 dark:text-[#9fb0d0]">Kam</span>
+                                                            <span class="text-slate-400 dark:text-[#9fb0d0]">Jum</span>
+                                                            <span class="text-slate-400 dark:text-[#9fb0d0]">Sab</span>
+                                                        </div>
+                                                        <div class="grid grid-cols-7 gap-0.5 text-center text-[8px] text-slate-600 dark:text-slate-300/90">
+                                                            <template x-for="d in 28" :key="d">
+                                                                <span :class="(d % 7 === 1) ? 'text-red-500 font-bold' : ''" x-text="d"></span>
+                                                            </template>
+                                                        </div>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <!-- Desk Stand for Kalender Meja -->
+                                <div x-show="posPreviewPayload.calendarType === 'meja'"
+                                    class="w-[92%] py-1 px-2 rounded-b-xl border-2 border-t-0 border-slate-300 dark:border-[#4b6ba8] text-center"
+                                    :class="posPreviewPayload.supportType === 'hardcover_polos' ? 'bg-slate-800 text-slate-200 dark:bg-[#081020]' : 'bg-slate-200/80 dark:bg-[#1d3563] text-slate-600 dark:text-slate-200'">
+                                    <span class="text-[9px] font-bold tracking-wide"
+                                        x-text="posPreviewPayload.supportType === 'hardcover_polos' ? 'Dudukan Hardcover · Linen Hitam Polos' : 'Dudukan Karton Boot · Printing Full Color'"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Sheet Jump Pills -->
+                        <div>
+                            <p class="text-[11px] font-bold text-slate-500 dark:text-slate-300 mb-2">Pilih cepat lembar:</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <template x-for="(sh, sIdx) in posCalSheets" :key="'pill-' + sIdx">
+                                    <button type="button" @click="posCalPage = sIdx"
+                                        class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition cursor-pointer"
+                                        :class="posCalPage === sIdx ? 'bg-accent/15 border-accent text-accent' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300 hover:border-accent/50'"
+                                        x-text="(sIdx + 1) + '. ' + sh.shortLabel"></button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="px-5 py-3 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <p class="text-[11px] text-slate-500 dark:text-slate-300/80"
+                    x-text="posPreviewPayload?.kind === 'calendar' ? 'Ilustrasi struktur halaman membantu membayangkan isi tiap lembar & finishing fisik kalender.' : 'Ilustrasi imposisi mengikuti ukuran cetak dan jumlah up dari data master.'"></p>
+                <button type="button" @click="posPreviewOpen = false"
+                    class="px-4 py-2 rounded-xl bg-accent text-white text-xs font-bold cursor-pointer ml-auto">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function posKioskApp() {
+            return {
+                dark: true,
+                clockText: '',
+                activeCategory: 'all',
+                searchQuery: '',
+                selectedProduct: null,
+                sampleQty: 1,
+                showReceiptModal: false,
+                cart: [],
+                cartSeq: 1,
+                slideIndices: {},
+                hoveredId: null,
+                modalSlide: 0,
+                zoomOpen: false,
+                zoomSlide: 0,
+                posPreviewOpen: false,
+                posPreviewPayload: null,
+                posPreviewTitle: '',
+                posCalPage: 0,
+                posA3Page: 0,
+                guestName: '',
+                guestPhone: '',
+                receiptCode: '#POS-' + String(Math.floor(100 + Math.random() * 900)),
+                merchPricing: @json($merchPricing ?? []),
+                displayMaster: @json($displayMasterData ?? []),
+                csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                brochurePresets: [
+                    { label: '100 lbr', type: 'pieces', qty: 100 },
+                    { label: '250 lbr', type: 'pieces', qty: 250 },
+                    { label: '1 Rim (500 lbr)', type: 'rims', qty: 1 },
+                    { label: '2 Rim (1.000 lbr)', type: 'rims', qty: 2 },
+                    { label: '3 Rim', type: 'rims', qty: 3 },
+                    { label: '5 Rim', type: 'rims', qty: 5 }
+                ],
+                displayForm: {
+                    qty: 1,
+                    notes: '',
+                    brochureProductId: null,
+                    brochureMaterialId: null,
+                    brochureSides: 1,
+                    brochureQty: 100,
+                    brochureQtyType: 'pieces',
+                    calendarType: 'dinding',
+                    calendarProductId: null,
+                    calendarMaterialId: null,
+                    calendarLeaf: 7,
+                    calendarLam: 'none',
+                    calendarFinishing: 'auto',
+                    calendarSupportType: 'printing_fc',
+                    calendarBoardType: 'boot_30',
+                    lfMaterials: [],
+                    lfMaterialsLoading: false,
+                    lfMaterialId: null,
+                    lfConfigId: '',
+                    lfComponentId: '',
+                    lfComponentType: '',
+                    lfLaminations: [],
+                    lfLaminationId: 'none',
+                    lfLamSizes: [],
+                    lfLamSizeId: '',
+                    a3Materials: [],
+                    a3MaterialsLoading: false,
+                    a3MaterialId: null,
+                    a3PrintSide: '1',
+                    a3SheetLoading: false,
+                    a3SheetMaterials: [],
+                    a3SheetLaminations: [],
+                    a3SheetCuttings: [],
+                    a3SheetMode: 'layout',
+                    a3SheetPrintSide: '1',
+                    a3SheetMaterialId: null,
+                    a3SheetQty: 10,
+                    a3SheetLamination: 'none',
+                    a3SheetCutting: 'none',
+                    a3SheetPotongOverride: '',
+                    a3SheetSizes: [{ length: 9, width: 5.5, qty: 100 }],
+                    lfRollMaterialSizes: [],
+                    lfRollMaterialSizesLoading: false,
+                    lfRollMaterialSizeId: null,
+                    lfRollSizes: [{ length: 200, width: 100, qty: 1 }]
+                },
+                displayCalc: { loading: false, subtotal: 0, meta: '', specs: '', unit: 'pcs', qty: 1, error: '', previewPayload: null, previewSummary: '' },
+                displayCalcTimer: null,
+                displayCalcSeq: 0,
+                notaSizes: [
+                    { code: '1/4', label: '1/4 Folio', books: 40 },
+                    { code: '1/3', label: '1/3 Folio', books: 30 },
+                    { code: '1/2', label: '1/2 Folio', books: 20 },
+                    { code: '1', label: '1 Folio', books: 10 },
+                ],
+                merchForm: {
+                    qty: 10,
+                    notes: '',
+                    lanyardWidth: '2cm',
+                    lanyardPkg: 'set',
+                    nametagCode: 'resin',
+                    nametagFastener: 'magnet',
+                    plakatMaterial: 'akrilik',
+                    plakatThickness: '3mm',
+                    plakatBase: 'akrilik',
+                    plakatBox: 'box',
+                    plakatDesign: false,
+                    notaPaper: 'ncr',
+                    notaPly: 2,
+                    notaInk: 1,
+                    notaSize: '1/4',
+                    notaNumerator: false,
+                    notaDesign: false,
+                    mugPrint: 'Full Wrap (20×8.5 cm)',
+                    mugPkg: 'Box Putih Individual',
+                    pvcType: 'ID Card Karyawan',
+                    pvcHole: 'Tanpa Lubang',
+                    pvcSide: '2 Sisi Bolak-Balik',
+                    akrilikIndex: 0
+                },
+
+                categories: @json($posCategories ?? []),
+
+                products: @json($posProducts ?? []),
+
+                initApp() {
+                    this.syncTheme();
+                    this.updateClock();
+                    setInterval(() => this.updateClock(), 30000);
+                    setInterval(() => {
+                        this.filteredProducts.forEach(p => {
+                            if (p.images && p.images.length > 1 && this.hoveredId !== p.id) {
+                                const cur = this.slideIndices[p.id] || 0;
+                                this.slideIndices[p.id] = (cur + 1) % p.images.length;
+                            }
+                        });
+                    }, 3500);
+                },
+
+                getSlideIndex(prod) {
+                    return this.slideIndices[prod.id] || 0;
+                },
+
+                setSlideIndex(prodId, idx) {
+                    this.slideIndices[prodId] = idx;
+                },
+
+                syncTheme() {
+                    document.documentElement.classList.toggle('dark', this.dark);
+                },
+
+                toggleTheme() {
+                    this.dark = !this.dark;
+                    this.syncTheme();
+                },
+
+                toggleFullscreen() {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen?.().catch(() => {});
+                    } else {
+                        document.exitFullscreen?.().catch(() => {});
+                    }
+                },
+
+                updateClock() {
+                    const now = new Date();
+                    this.clockText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+                },
+
+                get activeCategoryName() {
+                    return this.categories.find(c => c.id === this.activeCategory)?.name || 'Semua Produk';
+                },
+
+                getCategoryCount(catId) {
+                    if (catId === 'all') return this.products.length;
+                    return this.products.filter(p => p.category === catId).length;
+                },
+
+                get filteredProducts() {
+                    const q = this.searchQuery.trim().toLowerCase();
+                    return this.products.filter(p => {
+                        const matchCat = this.activeCategory === 'all' || p.category === this.activeCategory;
+                        const matchQuery = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.tag.toLowerCase().includes(q);
+                        return matchCat && matchQuery;
+                    });
+                },
+
+                get cartTotal() {
+                    return this.cart.reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0);
+                },
+
+                get activeMerchPresets() {
+                    const t = this.selectedProduct?.merch_type;
+                    if (t === 'lanyard') return [5, 10, 25, 50, 100];
+                    if (t === 'nametag') return [1, 5, 10, 25, 50];
+                    if (t === 'plakat') return [1, 2, 5, 10, 25];
+                    if (t === 'nota') return [1, 2, 3, 5, 10];
+                    if (t === 'mug') return [1, 6, 12, 24, 50];
+                    if (t === 'pvccard') return [1, 5, 15, 50, 100];
+                    if (t === 'akrilikuv') return [1, 5, 10, 25, 50];
+                    return [1, 5, 10, 25];
+                },
+
+                get activeMerchCalc() {
+                    const t = this.selectedProduct?.merch_type;
+                    const qty = Math.max(1, parseInt(this.merchForm.qty, 10) || 1);
+                    if (!t) return { unitPrice: 0, subtotal: 0, unit: 'pcs', tierLabel: '', specs: '', extraInfo: '' };
+
+                    if (t === 'lanyard') {
+                        const rows = (this.merchPricing.lanyard || []).filter(r =>
+                            r.width_type === this.merchForm.lanyardWidth && r.package_type === this.merchForm.lanyardPkg
+                        );
+                        let matched = rows.find(r => qty >= Number(r.min_qty) && (r.max_qty === null || qty <= Number(r.max_qty))) || rows[rows.length - 1];
+                        const price = matched ? Number(matched.price) : (this.merchForm.lanyardPkg === 'set' ? 24000 : 15000);
+                        const wLabel = this.merchForm.lanyardWidth === '2cm' ? 'Lebar 2.0 cm' : 'Lebar 2.5 cm';
+                        const pLabel = this.merchForm.lanyardPkg === 'set' ? '1 Set Lengkap' : 'Tali Saja';
+                        return {
+                            unitPrice: price,
+                            subtotal: price * qty,
+                            unit: 'pcs',
+                            tierLabel: matched?.tier_label || '',
+                            specs: `${wLabel} · ${pLabel}`,
+                            extraInfo: ''
+                        };
+                    }
+
+                    if (t === 'nametag') {
+                        const list = this.merchPricing.nametag || [];
+                        const item = list.find(r => r.type_code === this.merchForm.nametagCode) || list[0];
+                        const price = item ? Number(item.price) : 35000;
+                        const fLabel = this.merchForm.nametagFastener === 'magnet' ? 'Magnet Neodymium' : 'Peniti Stainless';
+                        return {
+                            unitPrice: price,
+                            subtotal: price * qty,
+                            unit: 'pcs',
+                            tierLabel: '',
+                            specs: `${item?.name || 'Name Tag'} · ${fLabel}`,
+                            extraInfo: ''
+                        };
+                    }
+
+                    if (t === 'plakat') {
+                        const list = this.merchPricing.plakat || [];
+                        let item = null;
+                        if (this.merchForm.plakatMaterial === 'kayu') {
+                            item = list.find(r => r.material_type === 'kayu');
+                        } else {
+                            item = list.find(r =>
+                                r.material_type === 'akrilik' &&
+                                r.thickness === this.merchForm.plakatThickness &&
+                                r.base_type === this.merchForm.plakatBase &&
+                                r.box_type === this.merchForm.plakatBox
+                            );
+                        }
+                        const price = item ? Number(item.price) : 210000;
+                        const designFee = this.merchForm.plakatDesign ? 35000 : 0;
+                        const spec = this.merchForm.plakatMaterial === 'kayu'
+                            ? 'Kayu Solid + Box'
+                            : `Akrilik ${this.merchForm.plakatThickness.toUpperCase()} · Dudukan ${this.merchForm.plakatBase === 'hitam' ? 'Hitam' : 'Akrilik'} · ${this.merchForm.plakatBox === 'box' ? 'Dengan Box' : 'Tanpa Box'}`;
+                        return {
+                            unitPrice: price,
+                            subtotal: (price * qty) + designFee,
+                            unit: 'pcs',
+                            tierLabel: '',
+                            specs: spec + (designFee > 0 ? ' + Jasa Desain' : ''),
+                            extraInfo: designFee > 0 ? '+ Desain Rp 35.000' : ''
+                        };
+                    }
+
+                    if (t === 'nota') {
+                        const list = this.merchPricing.nota || [];
+                        const item = list.find(r =>
+                            r.paper_type === this.merchForm.notaPaper &&
+                            Number(r.ply_count) === Number(this.merchForm.notaPly) &&
+                            Number(r.ink_count) === Number(this.merchForm.notaInk)
+                        );
+                        const pkgPrice = item ? Number(item.price) : 329000;
+                        const designFee = this.merchForm.notaDesign ? 30000 : 0;
+                        const szObj = this.notaSizes.find(s => s.code === this.merchForm.notaSize) || this.notaSizes[0];
+                        const totalBooks = szObj.books * qty;
+                        return {
+                            unitPrice: pkgPrice,
+                            subtotal: (pkgPrice * qty) + designFee,
+                            unit: 'paket',
+                            tierLabel: '',
+                            specs: `${this.merchForm.notaPaper.toUpperCase()} ${this.merchForm.notaPly} Ply · ${this.merchForm.notaInk} Tinta · ${szObj.label} (${totalBooks} Buku)${this.merchForm.notaNumerator ? ' · Nomorator' : ''}${designFee > 0 ? ' · +Desain' : ''}`,
+                            extraInfo: `Total ${totalBooks} Buku`
+                        };
+                    }
+
+                    if (t === 'mug') {
+                        const list = this.merchPricing.mug || [];
+                        let matched = list.find(r => qty >= Number(r.min_qty) && (r.max_qty === null || qty <= Number(r.max_qty))) || list[list.length - 1];
+                        const price = matched ? Number(matched.price) : 26000;
+                        return {
+                            unitPrice: price,
+                            subtotal: price * qty,
+                            unit: 'pcs',
+                            tierLabel: matched?.tier_label || '',
+                            specs: `${this.merchForm.mugPrint} · ${this.merchForm.mugPkg}`,
+                            extraInfo: ''
+                        };
+                    }
+
+                    if (t === 'pvccard') {
+                        const list = this.merchPricing.pvccard || [];
+                        let matched = list.find(r => qty >= Number(r.min_qty) && (r.max_qty === null || qty <= Number(r.max_qty))) || list[list.length - 1];
+                        const price = matched ? Number(matched.price) : 10000;
+                        return {
+                            unitPrice: price,
+                            subtotal: price * qty,
+                            unit: 'pcs',
+                            tierLabel: matched?.tier_label || '',
+                            specs: `${this.merchForm.pvcType} · ${this.merchForm.pvcSide} · ${this.merchForm.pvcHole}`,
+                            extraInfo: ''
+                        };
+                    }
+
+                    if (t === 'akrilikuv') {
+                        const list = this.merchPricing.akrilikuv || [];
+                        const item = list[this.merchForm.akrilikIndex] || list[0];
+                        const price = item ? Number(item.price) : 20000;
+                        return {
+                            unitPrice: price,
+                            subtotal: price * qty,
+                            unit: 'pcs',
+                            tierLabel: '',
+                            specs: item?.name || 'Akrilik UV 2 Muka 3 mm',
+                            extraInfo: ''
+                        };
+                    }
+
+                    return { unitPrice: 0, subtotal: 0, unit: 'pcs', tierLabel: '', specs: '', extraInfo: '' };
+                },
+
+                get cartTotalQty() {
+                    return this.cart.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
+                },
+
+                get receiptTimestamp() {
+                    const now = new Date();
+                    return now.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' · ' +
+                        now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+                },
+
+                get whatsappCheckoutUrl() {
+                    const lines = [
+                        `Halo Cipta Grafika, saya ingin memesan melalui POS Kiosk (${this.receiptCode}):`,
+                        `Tanggal: ${this.receiptTimestamp}`,
+                        this.guestName.trim() ? `Pemesan: ${this.guestName.trim()}` : 'Pemesan: Pelanggan Walk-In',
+                        this.guestPhone.trim() ? `No. WA: ${this.guestPhone.trim()}` : null,
+                        '',
+                        ...this.cart.map((it, i) => `${i + 1}. *${it.name}*\n   ${it.specs}\n   ${it.qty} ${it.unit} = ${this.formatRp(it.subtotal)}`),
+                        '',
+                        `Total Item: ${this.cart.length} item (${this.cartTotalQty} qty)`,
+                        `*Total Estimasi: ${this.formatRp(this.cartTotal)}*`,
+                        '',
+                        'Mohon info proses selanjutnya. Terima kasih!'
+                    ].filter(l => l !== null);
+                    return 'https://wa.me/6285212821022?text=' + encodeURIComponent(lines.join('\n'));
+                },
+
+                setPlakatThickness(thk) {
+                    this.merchForm.plakatThickness = thk;
+                    if ((thk === '2mm' || thk === '1cm') && this.merchForm.plakatBase === 'hitam') {
+                        this.merchForm.plakatBase = 'akrilik';
+                    }
+                },
+
+                setNotaPaper(paper) {
+                    this.merchForm.notaPaper = paper;
+                    if (paper === 'hvs') {
+                        this.merchForm.notaPly = 1;
+                        if (this.merchForm.notaInk === 3) this.merchForm.notaInk = 1;
+                    } else if (this.merchForm.notaPly === 1) {
+                        this.merchForm.notaPly = 2;
+                    }
+                },
+
+                get filteredCalendarProducts() {
+                    return (this.displayMaster.calendarProducts || []).filter(p => p.calendar_type === this.displayForm.calendarType);
+                },
+
+                get visibleCalendarLeafOptions() {
+                    const all = [
+                        { val: 13, desc: '1 Cover + 12 bln', dindingOnly: false },
+                        { val: 12, desc: '1 bln / lbr', dindingOnly: false },
+                        { val: 7, desc: '1 Cover + 6 isi', dindingOnly: false },
+                        { val: 6, desc: '2 bln / lbr', dindingOnly: false },
+                        { val: 4, desc: '3 bln / lbr', dindingOnly: false },
+                        { val: 3, desc: '4 bln / lbr', dindingOnly: false },
+                        { val: 2, desc: '6 bln / lbr', dindingOnly: true },
+                        { val: 1, desc: 'Poster 12 bln', dindingOnly: true }
+                    ];
+                    return this.displayForm.calendarType === 'meja' ? all.filter(x => !x.dindingOnly) : all;
+                },
+
+                get resolvedCalendarFinishingKey() {
+                    if (this.displayForm.calendarType === 'meja') return 'spiral_meja';
+                    if (this.displayForm.calendarFinishing !== 'auto') return this.displayForm.calendarFinishing;
+                    const l = Number(this.displayForm.calendarLeaf) || 7;
+                    if (l === 1) return 'mata_itik';
+                    if (l >= 12) return 'spiral_hanger';
+                    return 'jepit_kaleng';
+                },
+
+                get resolvedCalendarFinishingLabel() {
+                    const k = this.resolvedCalendarFinishingKey;
+                    const suffix = this.displayForm.calendarFinishing === 'auto' ? ' (Auto)' : '';
+                    if (k === 'mata_itik') return 'Mata Itik' + suffix;
+                    if (k === 'spiral_hanger') return 'Spiral Hanger' + suffix;
+                    if (k === 'spiral_meja') return 'Spiral Kawat';
+                    return 'Jepit Kaleng' + suffix;
+                },
+
+                getCalMaterialHint(name) {
+                    const s = String(name || '').toLowerCase();
+                    if (s.includes('120')) return 'Tipis & ekonomis · cocok isi bulanan';
+                    if (s.includes('150')) return 'Standar kalender dinding populer';
+                    if (s.includes('210') || s.includes('230')) return 'Tebal & kokoh · cocok meja/cover';
+                    if (s.includes('260')) return 'Tebal premium · standar kalender meja';
+                    if (s.includes('310')) return 'Super tebal · eksklusif & kaku';
+                    if (s.includes('white') || s.includes('bw')) return 'Tekstur doff elegan · mudah ditulis';
+                    return 'Kertas cetak full color';
+                },
+
+                setBrochurePreset(preset) {
+                    this.displayForm.brochureQtyType = preset.type;
+                    this.displayForm.brochureQty = preset.qty;
+                    this.scheduleDisplayCalc();
+                },
+
+                setCalendarType(t) {
+                    this.displayForm.calendarType = t;
+                    const list = this.filteredCalendarProducts;
+                    this.displayForm.calendarProductId = list[0]?.id || null;
+                    if (t === 'meja' && (Number(this.displayForm.calendarLeaf) === 1 || Number(this.displayForm.calendarLeaf) === 2)) {
+                        this.displayForm.calendarLeaf = 13;
+                    }
+                    this.scheduleDisplayCalc();
+                },
+
+                async loadDisplayLfOptions(prod) {
+                    this.displayForm.lfMaterialsLoading = true;
+                    this.displayForm.lfMaterials = [];
+                    this.displayForm.lfMaterialId = null;
+                    this.displayForm.lfLaminations = [];
+                    this.displayForm.lfLaminationId = 'none';
+                    this.displayForm.lfLamSizes = [];
+                    this.displayForm.lfLamSizeId = '';
+                    const locId = this.displayMaster.location_id || 54;
+                    try {
+                        const matParams = new URLSearchParams({
+                            location_id: locId,
+                            price_type: 'general',
+                            category_id: prod.category_id,
+                            category_name: 'Display',
+                            display_product_id: prod.display_id
+                        });
+                        const matRes = await fetch(`{{ route('user_get_materials') }}?${matParams}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        const matJson = await matRes.json();
+                        this.displayForm.lfMaterials = Array.isArray(matJson.data) ? matJson.data : (Array.isArray(matJson) ? matJson : []);
+                        if (this.displayForm.lfMaterials.length > 0) {
+                            this.selectDisplayLfMaterial(this.displayForm.lfMaterials[0]);
+                        }
+                    } catch (e) {
+                        this.displayCalc.error = 'Gagal memuat material display.';
+                    } finally {
+                        this.displayForm.lfMaterialsLoading = false;
+                    }
+
+                    try {
+                        const lamParams = new URLSearchParams({
+                            location_id: locId,
+                            price_type: 'general',
+                            category_id: prod.category_id
+                        });
+                        const lamRes = await fetch(`{{ route('user_get_laminations') }}?${lamParams}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        if (lamRes.ok && (lamRes.headers.get('content-type') || '').includes('application/json')) {
+                            const lamJson = await lamRes.json();
+                            this.displayForm.lfLaminations = Array.isArray(lamJson.data) ? lamJson.data : (Array.isArray(lamJson) ? lamJson : []);
+                        }
+                    } catch (e) {
+                        this.displayForm.lfLaminations = [];
+                    }
+                },
+
+                selectDisplayLfMaterial(mat) {
+                    this.displayForm.lfMaterialId = mat.id;
+                    this.displayForm.lfConfigId = mat.configuration_id || '';
+                    this.displayForm.lfComponentId = mat.component_id || '';
+                    this.displayForm.lfComponentType = mat.component_type || '';
+                    this.scheduleDisplayCalc();
+                },
+
+                async selectDisplayLfLamination(lamId) {
+                    this.displayForm.lfLaminationId = lamId;
+                    this.displayForm.lfLamSizes = [];
+                    this.displayForm.lfLamSizeId = '';
+                    if (lamId !== 'none') {
+                        try {
+                            const params = new URLSearchParams({
+                                location_id: this.displayMaster.location_id || 54,
+                                category_id: this.selectedProduct?.category_id || '',
+                                price_type: 'general',
+                                lamination_id: lamId
+                            });
+                            const res = await fetch(`{{ route('user_get_laminations_sizes') }}?${params}`, {
+                                headers: { 'Accept': 'application/json' }
+                            });
+                            const json = await res.json();
+                            this.displayForm.lfLamSizes = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
+                            if (this.displayForm.lfLamSizes.length > 0) {
+                                this.displayForm.lfLamSizeId = this.displayForm.lfLamSizes[0].id;
+                            }
+                        } catch (e) {}
+                    }
+                    this.scheduleDisplayCalc();
+                },
+
+                addPosLfSizeRow() {
+                    this.displayForm.lfRollSizes.push({ length: 100, width: 100, qty: 1 });
+                    this.scheduleDisplayCalc();
+                },
+
+                removePosLfSizeRow(idx) {
+                    if (this.displayForm.lfRollSizes.length <= 1) return;
+                    this.displayForm.lfRollSizes.splice(idx, 1);
+                    this.scheduleDisplayCalc();
+                },
+
+                async loadLfRollOptions(prod) {
+                    this.displayForm.lfMaterialsLoading = true;
+                    this.displayForm.lfMaterials = [];
+                    this.displayForm.lfMaterialId = null;
+                    this.displayForm.lfRollMaterialSizes = [];
+                    this.displayForm.lfRollMaterialSizeId = null;
+                    this.displayForm.lfLaminations = [];
+                    this.displayForm.lfLaminationId = 'none';
+                    this.displayForm.lfLamSizes = [];
+                    this.displayForm.lfLamSizeId = '';
+                    try {
+                        const matParams = new URLSearchParams({
+                            location_id: this.displayMaster.location_id || 54,
+                            price_type: 'general',
+                            category_id: prod.category_id
+                        });
+                        const matRes = await fetch(`{{ route('user_get_materials') }}?${matParams}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        const matJson = await matRes.json();
+                        this.displayForm.lfMaterials = Array.isArray(matJson.data) ? matJson.data : (Array.isArray(matJson) ? matJson : []);
+                        if (this.displayForm.lfMaterials.length > 0) {
+                            await this.selectLfRollMaterial(this.displayForm.lfMaterials[0]);
+                        }
+                    } catch (e) {
+                        this.displayCalc.error = 'Gagal memuat material Large Format.';
+                    } finally {
+                        this.displayForm.lfMaterialsLoading = false;
+                    }
+                    try {
+                        const lamParams = new URLSearchParams({
+                            location_id: this.displayMaster.location_id || 54,
+                            price_type: 'general',
+                            category_id: prod.category_id
+                        });
+                        const lamRes = await fetch(`{{ route('user_get_laminations') }}?${lamParams}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        if (lamRes.ok && (lamRes.headers.get('content-type') || '').includes('application/json')) {
+                            const lamJson = await lamRes.json();
+                            this.displayForm.lfLaminations = Array.isArray(lamJson.data) ? lamJson.data : (Array.isArray(lamJson) ? lamJson : []);
+                        }
+                    } catch (e) {
+                        this.displayForm.lfLaminations = [];
+                    }
+                },
+
+                async selectLfRollMaterial(mat) {
+                    this.displayForm.lfMaterialId = mat.id;
+                    this.displayForm.lfRollMaterialSizes = [];
+                    this.displayForm.lfRollMaterialSizeId = null;
+                    this.displayForm.lfRollMaterialSizesLoading = true;
+                    try {
+                        const params = new URLSearchParams({
+                            location_id: this.displayMaster.location_id || 54,
+                            category_id: this.selectedProduct?.category_id || '',
+                            material_id: mat.id
+                        });
+                        const res = await fetch(`{{ route('user_get_material_sizes') }}?${params}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        const json = await res.json();
+                        this.displayForm.lfRollMaterialSizes = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
+                        if (this.displayForm.lfRollMaterialSizes.length > 0) {
+                            this.displayForm.lfRollMaterialSizeId = this.displayForm.lfRollMaterialSizes[0].id;
+                            this.scheduleDisplayCalc();
+                        }
+                    } catch (e) {
+                        this.displayCalc.error = 'Gagal memuat ukuran lebar roll.';
+                    } finally {
+                        this.displayForm.lfRollMaterialSizesLoading = false;
+                    }
+                },
+
+                addPosA3SizeRow() {
+                    this.displayForm.a3SheetSizes.push({ length: 10, width: 7, qty: 50 });
+                    this.scheduleDisplayCalc();
+                },
+
+                removePosA3SizeRow(idx) {
+                    if (this.displayForm.a3SheetSizes.length <= 1) return;
+                    this.displayForm.a3SheetSizes.splice(idx, 1);
+                    this.scheduleDisplayCalc();
+                },
+
+                async loadA3PlusSheetOptions(prod) {
+                    this.displayForm.a3SheetLoading = true;
+                    this.displayForm.a3SheetMaterials = [];
+                    this.displayForm.a3SheetLaminations = [];
+                    this.displayForm.a3SheetCuttings = [];
+                    this.displayForm.a3SheetMaterialId = null;
+                    try {
+                        const res = await fetch(`{{ route('pos_a3plus_options') }}?category_id=${encodeURIComponent(prod.category_id || '')}&engine_id=${encodeURIComponent(prod.engine_id || '')}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        const json = await res.json();
+                        this.displayForm.a3SheetMaterials = Array.isArray(json.materials) ? json.materials : [];
+                        this.displayForm.a3SheetLaminations = Array.isArray(json.laminations) ? json.laminations : [];
+                        this.displayForm.a3SheetCuttings = Array.isArray(json.cuttings) ? json.cuttings : [];
+                        if (this.displayForm.a3SheetMaterials.length > 0) {
+                            this.displayForm.a3SheetMaterialId = this.displayForm.a3SheetMaterials[0].id;
+                            this.scheduleDisplayCalc();
+                        }
+                    } catch (err) {
+                        this.displayCalc.error = 'Gagal memuat opsi Digital Print A3+.';
+                    } finally {
+                        this.displayForm.a3SheetLoading = false;
+                    }
+                },
+
+                async loadDisplayA3Options(prod) {
+                    this.displayForm.a3MaterialsLoading = true;
+                    this.displayForm.a3Materials = [];
+                    this.displayForm.a3MaterialId = null;
+                    try {
+                        const params = new URLSearchParams({
+                            location_id: this.displayMaster.location_id || 54,
+                            price_type: 'general',
+                            category_id: prod.category_id,
+                            display_product_id: prod.display_id,
+                            print_color: 'fc'
+                        });
+                        const res = await fetch(`{{ route('user_get_materials_a3plus') }}?${params}`);
+                        const json = await res.json();
+                        this.displayForm.a3Materials = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
+                        if (this.displayForm.a3Materials.length > 0) {
+                            this.displayForm.a3MaterialId = this.displayForm.a3Materials[0].id;
+                            this.scheduleDisplayCalc();
+                        }
+                    } catch (e) {
+                        this.displayCalc.error = 'Gagal memuat material A3+ display.';
+                    } finally {
+                        this.displayForm.a3MaterialsLoading = false;
+                    }
+                },
+
+                scheduleDisplayCalc() {
+                    clearTimeout(this.displayCalcTimer);
+                    this.displayCalcTimer = setTimeout(() => this.calculateDisplayRemote(), 180);
+                },
+
+                async calculateDisplayRemote() {
+                    const p = this.selectedProduct;
+                    if (!p || !p.display_engine_type) return;
+                    const seq = ++this.displayCalcSeq;
+                    this.displayCalc.loading = true;
+                    this.displayCalc.error = '';
+
+                    try {
+                        let url = '';
+                        let payload = {};
+                        const t = p.display_engine_type;
+
+                        if (t === 'brochure') {
+                            if (!this.displayForm.brochureProductId || !this.displayForm.brochureMaterialId) {
+                                this.displayCalc.loading = false;
+                                return;
+                            }
+                            url = `{{ route('user_preview_brosur_estimation') }}`;
+                            payload = {
+                                product_id: this.displayForm.brochureProductId,
+                                plano_material_id: this.displayForm.brochureMaterialId,
+                                print_sides: this.displayForm.brochureSides,
+                                quantity: Math.max(1, parseInt(this.displayForm.brochureQty, 10) || 1),
+                                quantity_type: this.displayForm.brochureQtyType
+                            };
+                        } else if (t === 'calendar') {
+                            if (!this.displayForm.calendarProductId || !this.displayForm.calendarMaterialId) {
+                                this.displayCalc.loading = false;
+                                return;
+                            }
+                            url = `{{ route('user_preview_calendar_estimation') }}`;
+                            payload = {
+                                calendar_type: this.displayForm.calendarType,
+                                product_id: this.displayForm.calendarProductId,
+                                material_id: this.displayForm.calendarMaterialId,
+                                leaf_count: this.displayForm.calendarLeaf,
+                                lamination: this.displayForm.calendarLam,
+                                finishing: this.displayForm.calendarFinishing,
+                                support_type: this.displayForm.calendarSupportType,
+                                board_type: this.displayForm.calendarBoardType,
+                                qty: Math.max(1, parseInt(this.displayForm.qty, 10) || 1)
+                            };
+                        } else if (t === 'display_lf') {
+                            if (!this.displayForm.lfMaterialId) {
+                                this.displayCalc.loading = false;
+                                return;
+                            }
+                            url = `{{ route('user_preview_lf_estimation') }}`;
+                            payload = {
+                                location_id: this.displayMaster.location_id || 54,
+                                price_type: 'general',
+                                category_id: p.category_id,
+                                material_id: this.displayForm.lfMaterialId,
+                                qty: Math.max(1, parseInt(this.displayForm.qty, 10) || 1),
+                                lamination_id: this.displayForm.lfLaminationId === 'none' ? '' : this.displayForm.lfLaminationId,
+                                lamination_size_id: this.displayForm.lfLaminationId === 'none' ? '' : this.displayForm.lfLamSizeId,
+                                lamination_price_size_id: this.displayForm.lfLaminationId === 'none' ? '' : this.displayForm.lfLamSizeId,
+                                display_configuration_id: this.displayForm.lfConfigId,
+                                display_product_id: p.display_id,
+                                display_component_id: this.displayForm.lfComponentId,
+                                display_component_type: this.displayForm.lfComponentType
+                            };
+                        } else if (t === 'display_a3') {
+                            if (!this.displayForm.a3MaterialId) {
+                                this.displayCalc.loading = false;
+                                return;
+                            }
+                            url = `{{ route('user_preview_a3plus_estimation') }}`;
+                            payload = {
+                                production_mode: 'display',
+                                print_color: 'fc',
+                                print_side: this.displayForm.a3PrintSide,
+                                material_id: this.displayForm.a3MaterialId,
+                                qty: Math.max(1, parseInt(this.displayForm.qty, 10) || 1),
+                                category_id: p.category_id,
+                                display_product_id: p.display_id
+                            };
+                        } else if (t === 'a3plus_sheet') {
+                            if (!this.displayForm.a3SheetMaterialId) {
+                                this.displayCalc.loading = false;
+                                return;
+                            }
+                            const mode = this.displayForm.a3SheetMode || 'layout';
+                            const side = p.is_sticker ? '1' : (this.displayForm.a3SheetPrintSide || '1');
+                            const sizes = (this.displayForm.a3SheetSizes || []).map(r => ({
+                                length: parseFloat(r.length) || 0,
+                                width: parseFloat(r.width) || 0,
+                                qty: parseInt(r.qty, 10) || 0
+                            })).filter(r => r.length > 0 && r.width > 0 && r.qty > 0);
+
+                            if (mode === 'layout' && sizes.length === 0) {
+                                this.displayCalc.loading = false;
+                                this.displayCalc.error = 'Lengkapi panjang, lebar, dan jumlah ukuran.';
+                                return;
+                            }
+
+                            url = `{{ route('user_preview_a3plus_estimation') }}`;
+                            payload = {
+                                production_mode: mode,
+                                print_color: p.is_bw ? 'bw' : 'fc',
+                                print_side: side,
+                                material_id: this.displayForm.a3SheetMaterialId,
+                                length: mode === 'layout' ? sizes[0].length : null,
+                                width: mode === 'layout' ? sizes[0].width : null,
+                                qty: mode === 'layout' ? sizes[0].qty : 1,
+                                sheet_qty: mode === 'direct' ? Math.max(1, parseInt(this.displayForm.a3SheetQty, 10) || 1) : null,
+                                lamination_type: this.displayForm.a3SheetLamination || 'none',
+                                cutting_type: this.displayForm.a3SheetCutting || 'none',
+                                potong_size_override: this.displayForm.a3SheetCutting === 'potong' ? (this.displayForm.a3SheetPotongOverride || null) : null,
+                                category_id: p.category_id
+                            };
+                            if (mode === 'layout' && sizes.length > 1) {
+                                payload.size_items = sizes;
+                            }
+                        } else if (t === 'lf_roll') {
+                            if (!this.displayForm.lfMaterialId || !this.displayForm.lfRollMaterialSizeId) {
+                                this.displayCalc.loading = false;
+                                return;
+                            }
+                            const sizes = (this.displayForm.lfRollSizes || []).map(r => ({
+                                length: parseFloat(r.length) || 0,
+                                width: parseFloat(r.width) || 0,
+                                qty: parseInt(r.qty, 10) || 0
+                            })).filter(r => r.length > 0 && r.width > 0 && r.qty > 0);
+                            if (sizes.length === 0) {
+                                this.displayCalc.loading = false;
+                                this.displayCalc.error = 'Lengkapi panjang, lebar, dan jumlah cetak.';
+                                return;
+                            }
+                            const totalQty = sizes.reduce((s, r) => s + r.qty, 0);
+                            url = `{{ route('user_preview_lf_estimation') }}`;
+                            payload = {
+                                location_id: this.displayMaster.location_id || 54,
+                                price_type: 'general',
+                                category_id: p.category_id,
+                                material_id: this.displayForm.lfMaterialId,
+                                material_size_id: this.displayForm.lfRollMaterialSizeId,
+                                length: String(sizes[0].length),
+                                width: String(sizes[0].width),
+                                qty: totalQty,
+                                size_items: sizes,
+                                lamination_id: this.displayForm.lfLaminationId === 'none' ? '' : this.displayForm.lfLaminationId,
+                                lamination_size_id: this.displayForm.lfLaminationId === 'none' ? '' : this.displayForm.lfLamSizeId,
+                                lamination_price_size_id: this.displayForm.lfLaminationId === 'none' ? '' : this.displayForm.lfLamSizeId
+                            };
+                        }
+
+                        const res = await fetch(url, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': this.csrfToken
+                            },
+                            body: JSON.stringify(payload)
+                        });
+                        const json = await res.json();
+                        if (seq !== this.displayCalcSeq) return;
+
+                        if (!res.ok || !json.success || !json.data) {
+                            this.displayCalc.subtotal = 0;
+                            this.displayCalc.error = json.message || 'Gagal menghitung estimasi.';
+                            return;
+                        }
+
+                        const d = json.data;
+                        if (t === 'brochure') {
+                            const bp = (this.displayMaster.brochureProducts || []).find(x => Number(x.id) === Number(this.displayForm.brochureProductId));
+                            const bm = (this.displayMaster.brochureMaterials || []).find(x => Number(x.id) === Number(this.displayForm.brochureMaterialId));
+                            const unitStr = this.displayForm.brochureQtyType === 'rims' ? 'rim' : 'lbr';
+                            const totalOffer = Number(d.totals?.grand_total ?? d.totals?.total_selling_price ?? d.grand_total ?? 0);
+                            const perPcs = Number(d.totals?.selling_price_per_pcs ?? d.price_per_pcs ?? 0);
+                            const method = d.method === 'digital' ? 'digital' : 'offset';
+                            const prodW = Number(d.product?.final_width) || (bp?.width_cm ? Number(bp.width_cm) : 14.8);
+                            const prodH = Number(d.product?.final_length) || (bp?.length_cm ? Number(bp.length_cm) : 21);
+                            const up = method === 'digital' ? (Number(d.specs?.a3_up_per_sheet) || 4) : (Number(d.specs?.up_per_sheet) || 4);
+                            const pressW = method === 'digital' ? 32.5 : (Number(d.product?.print_sheet_width) || 32.5);
+                            const pressH = method === 'digital' ? 48.5 : (Number(d.product?.print_sheet_length) || 45);
+                            const planoW = Number(d.material?.plano_width) || 65;
+                            const planoH = Number(d.material?.plano_length) || 90;
+                            const planoYield = Number(d.specs?.plano_yield) || 4;
+
+                            this.displayCalc.subtotal = totalOffer;
+                            this.displayCalc.qty = payload.quantity;
+                            this.displayCalc.unit = unitStr;
+                            this.displayCalc.meta = `${d.method_label || 'Brosur'} · ${this.formatRp(perPcs)}/pcs`;
+                            this.displayCalc.specs = `${bp?.product_name || 'Brosur'} · ${bm?.material_name || ''} · ${this.displayForm.brochureSides} Sisi`;
+                            this.displayCalc.previewSummary = method === 'digital'
+                                ? `${up} up / lembar A3+ · ${d.specs?.a3_sheets_needed || 0} lbr`
+                                : `${up} up/lembar mesin · ${planoYield} lbr/plano`;
+                            this.displayCalc.previewPayload = {
+                                kind: 'brochure',
+                                method: method,
+                                subtitle: `${bp?.product_name || 'Brosur'} · ${bm?.material_name || ''} · ${d.method_label || ''}`,
+                                pressW: pressW,
+                                pressH: pressH,
+                                prodW: prodW,
+                                prodH: prodH,
+                                up: up,
+                                pressCaption: method === 'digital'
+                                    ? `${d.specs?.pieces || 0} pcs · ${d.specs?.a3_sheets_needed || 0} lembar A3+`
+                                    : `${prodW} × ${prodH} cm · ${up} up per lembar mesin`,
+                                planoW: planoW,
+                                planoH: planoH,
+                                planoYield: planoYield,
+                                planoCaption: `${planoW} × ${planoH} cm · ${planoYield} lembar mesin per plano`
+                            };
+                        } else if (t === 'calendar') {
+                            const cp = (this.displayMaster.calendarProducts || []).find(x => Number(x.id) === Number(this.displayForm.calendarProductId));
+                            const cm = (this.displayMaster.calendarMaterials || []).find(x => Number(x.id) === Number(this.displayForm.calendarMaterialId));
+                            const totalOffer = Number(d.recommended_total_offer ?? d.totals?.total_selling_price ?? d.grand_total ?? 0);
+                            const perPcs = Number(d.recommended_price_pcs ?? d.totals?.selling_price_per_pcs ?? d.price_per_pcs ?? 0);
+                            const leafCount = Number(this.displayForm.calendarLeaf) || 7;
+                            this.displayCalc.subtotal = totalOffer;
+                            this.displayCalc.qty = payload.qty;
+                            this.displayCalc.unit = 'pcs';
+                            this.displayCalc.meta = `Satuan: ${this.formatRp(perPcs)} / pcs`;
+                            const cpLabel = cp?.product_name || cp?.name || 'Kalender';
+                            const cmLabel = cm?.material_name || cm?.name || '';
+                            const finSummary = this.displayForm.calendarType === 'meja'
+                                ? (this.displayForm.calendarSupportType === 'hardcover_polos' ? 'Dudukan Linen Hitam' : 'Dudukan Full Color')
+                                : this.resolvedCalendarFinishingLabel;
+                            this.displayCalc.specs = `${cpLabel}${cmLabel ? ' · ' + cmLabel : ''} · ${leafCount} Lbr · ${finSummary} · Lam: ${this.displayForm.calendarLam}`;
+                            this.displayCalc.previewSummary = `${leafCount} Lembar · ${this.displayForm.calendarType === 'meja' ? 'Kalender Meja' : 'Kalender Dinding'} · ${finSummary}`;
+                            this.displayCalc.previewPayload = {
+                                kind: 'calendar',
+                                calendarType: this.displayForm.calendarType,
+                                leafCount: leafCount,
+                                resolvedFinishing: this.resolvedCalendarFinishingKey,
+                                supportType: this.displayForm.calendarSupportType,
+                                subtitle: `${this.displayForm.calendarType === 'meja' ? 'Kalender Meja' : 'Kalender Dinding'} · ${cpLabel}${cmLabel ? ' · ' + cmLabel : ''} · ${finSummary}`,
+                                calWidth: Number(cp?.final_width ?? cp?.width_cm) || (this.displayForm.calendarType === 'meja' ? 21 : 32),
+                                calHeight: Number(cp?.final_height ?? cp?.height_cm) || (this.displayForm.calendarType === 'meja' ? 15 : 48)
+                            };
+                        } else if (t === 'display_lf') {
+                            this.displayCalc.subtotal = Number(d.grand_total) || 0;
+                            this.displayCalc.qty = payload.qty;
+                            this.displayCalc.unit = 'pcs';
+                            this.displayCalc.meta = `Satuan: ${this.formatRp(d.material_unit_price || 0)} / pcs`;
+                            this.displayCalc.specs = `${d.material_name || 'Display'}${d.lamination_name ? ' · Lam: ' + d.lamination_name : ''}`;
+                            this.displayCalc.previewPayload = null;
+                            this.displayCalc.previewSummary = '';
+                        } else if (t === 'display_a3') {
+                            const mat = (this.displayForm.a3Materials || []).find(x => Number(x.id) === Number(this.displayForm.a3MaterialId));
+                            const pkgUnit = p.package_unit || 'Box';
+                            this.displayCalc.subtotal = Number(d.grand_total) || 0;
+                            this.displayCalc.qty = payload.qty;
+                            this.displayCalc.unit = pkgUnit;
+                            this.displayCalc.meta = `${d.total_sheets || 0} lbr A3+ · ${this.formatRp(Math.round((Number(d.grand_total) || 0) / payload.qty))}/${pkgUnit}`;
+                            this.displayCalc.specs = `${mat?.name || d.material_name || 'A3+'} · ${this.displayForm.a3PrintSide} Sisi`;
+                            this.displayCalc.previewPayload = null;
+                            this.displayCalc.previewSummary = '';
+                        } else if (t === 'a3plus_sheet') {
+                            const mode = this.displayForm.a3SheetMode || 'layout';
+                            const mat = (this.displayForm.a3SheetMaterials || []).find(x => Number(x.id) === Number(this.displayForm.a3SheetMaterialId));
+                            const matName = d.material_name || mat?.name || 'Kertas A3+';
+                            const totalSheets = Number(d.total_sheets) || 1;
+                            const subtotal = Number(d.subtotal ?? d.grand_total ?? 0);
+                            const sizeItems = (Array.isArray(d.size_items) && d.size_items.length > 0)
+                                ? d.size_items
+                                : (payload.size_items || [{ length: payload.length, width: payload.width, qty: payload.qty }]);
+                            const totalPcs = sizeItems.reduce((s, r) => s + (parseInt(r.qty, 10) || 0), 0);
+                            const lamStr = (this.displayForm.a3SheetLamination !== 'none' && d.lamination_name) ? ` · Lam: ${d.lamination_name}` : '';
+                            const cutStr = (this.displayForm.a3SheetCutting !== 'none' && d.cutting_name) ? ` · Cut: ${d.cutting_name}` : '';
+
+                            this.displayCalc.subtotal = subtotal;
+                            this.displayCalc.qty = mode === 'direct' ? totalSheets : totalPcs;
+                            this.displayCalc.unit = mode === 'direct' ? 'lbr A3+' : 'pcs';
+                            this.displayCalc.meta = mode === 'direct'
+                                ? `${totalSheets} lbr A3+ · ${this.formatRp(Math.round(subtotal / Math.max(1, totalSheets)))}/lbr`
+                                : `${totalSheets} lbr A3+ · ${d.up_count || 1} up/lbr · ${this.formatRp(Math.round(subtotal / Math.max(1, totalPcs)))}/pcs`;
+                            const sizeDesc = mode === 'direct'
+                                ? `${totalSheets} Lembar A3+ (32.5×48.5 cm)`
+                                : sizeItems.map(r => `${r.length}×${r.width}cm (${r.qty}pcs)`).join(' + ');
+                            this.displayCalc.specs = `${matName} · ${payload.print_side} Sisi · ${sizeDesc}${lamStr}${cutStr}`;
+
+                            if (mode === 'layout') {
+                                const cutObj = (this.displayForm.a3SheetCuttings || []).find(c => String(c.value) === String(this.displayForm.a3SheetCutting));
+                                const gapCm = Number(cutObj?.gap_cm ?? (Number(d.cutting_gap_mm) ? Number(d.cutting_gap_mm) / 10 : 0)) || 0;
+                                const packed = this.buildPosA3LayoutData(sizeItems, gapCm, d.up_count, d.orientation);
+                                if (packed.layoutPreview.length > 0) {
+                                    this.displayCalc.previewSummary = `${d.up_count || packed.layoutPreview.length} up / lembar · ${totalSheets} lbr A3+`;
+                                    this.displayCalc.previewPayload = {
+                                        kind: 'a3plus',
+                                        subtitle: `${matName} · ${payload.print_side} Sisi · ${totalSheets} Lembar A3+`,
+                                        caption: `Area Cetak Efektif 47.5 × 31.5 cm pada Lembar A3+ (48.5 × 32.5 cm) · Kebutuhan ${totalSheets} lembar`,
+                                        isMixed: sizeItems.length > 1,
+                                        sizeItems: sizeItems,
+                                        layoutPreview: packed.layoutPreview,
+                                        layoutPreviewSheets: packed.layoutPreviewSheets
+                                    };
+                                } else {
+                                    this.displayCalc.previewPayload = null;
+                                    this.displayCalc.previewSummary = '';
+                                }
+                            } else {
+                                this.displayCalc.previewPayload = null;
+                                this.displayCalc.previewSummary = '';
+                            }
+                        } else if (t === 'lf_roll') {
+                            const subtotal = Number(d.grand_total) || 0;
+                            const sizeItems = (Array.isArray(d.size_items) && d.size_items.length > 0)
+                                ? d.size_items
+                                : (payload.size_items || [{ length: payload.length, width: payload.width, qty: payload.qty }]);
+                            const totalPcs = sizeItems.reduce((s, r) => s + (parseInt(r.qty, 10) || 0), 0);
+                            const matName = d.material_name || 'Material Roll';
+                            const rollW = Number(d.material_width) || 100;
+                            const prodL = Number(d.production_length) || Number(sizeItems[0]?.length) || 100;
+                            const lamStr = d.lamination_name ? ` · Lam: ${d.lamination_name}` : '';
+                            const sizeDesc = sizeItems.map(r => `${r.length}×${r.width}cm (${r.qty}pcs)`).join(' + ');
+
+                            this.displayCalc.subtotal = subtotal;
+                            this.displayCalc.qty = totalPcs;
+                            this.displayCalc.unit = 'pcs';
+                            this.displayCalc.meta = `Roll ${rollW} cm · Panjang ${prodL} cm · ${this.formatRp(Math.round(subtotal / Math.max(1, totalPcs)))}/pcs`;
+                            this.displayCalc.specs = `${matName} (${rollW}cm) · ${sizeDesc}${lamStr}`;
+
+                            if (Array.isArray(d.layout_preview) && d.layout_preview.length > 0) {
+                                this.displayCalc.previewSummary = `Roll ${rollW} × ${prodL} cm · ${totalPcs} pcs (${d.layout_preview.length} baris)`;
+                                this.displayCalc.previewPayload = {
+                                    kind: 'lf_roll',
+                                    subtitle: `${matName} · Lebar Roll ${rollW} cm · Panjang Produksi ${prodL} cm`,
+                                    caption: `Susunan pada Roll ${rollW} cm × Panjang ${prodL} cm (${totalPcs} pcs dalam ${d.layout_preview.length} baris)`,
+                                    isMixed: sizeItems.length > 1,
+                                    rollWidth: rollW,
+                                    prodLength: prodL,
+                                    sizeItems: sizeItems,
+                                    layoutPreview: d.layout_preview
+                                };
+                            } else {
+                                this.displayCalc.previewPayload = null;
+                                this.displayCalc.previewSummary = '';
+                            }
+                        }
+                    } catch (err) {
+                        if (seq === this.displayCalcSeq) {
+                            this.displayCalc.subtotal = 0;
+                            this.displayCalc.error = 'Terjadi kesalahan saat menghitung estimasi.';
+                        }
+                    } finally {
+                        if (seq === this.displayCalcSeq) {
+                            this.displayCalc.loading = false;
+                        }
+                    }
+                },
+
+                addConfiguredDisplayToCart() {
+                    if (!this.selectedProduct || !this.selectedProduct.display_engine_type || !(this.displayCalc.subtotal > 0)) return;
+                    const p = this.selectedProduct;
+                    const noteStr = this.displayForm.notes.trim();
+                    this.cart.push({
+                        uid: this.cartSeq++,
+                        name: p.name,
+                        tag: p.tag,
+                        specs: (this.displayCalc.specs || p.desc) + (noteStr ? ` · Catatan: ${noteStr}` : ''),
+                        qty: this.displayCalc.qty,
+                        unit: this.displayCalc.unit,
+                        subtotal: this.displayCalc.subtotal,
+                        previewPayload: this.displayCalc.previewPayload ? JSON.parse(JSON.stringify(this.displayCalc.previewPayload)) : null
+                    });
+                    this.selectedProduct = null;
+                },
+
+                get posPreviewSubtitle() {
+                    return this.posPreviewPayload?.subtitle || '';
+                },
+
+                get posCalMockupWidth() {
+                    const p = this.posPreviewPayload;
+                    if (!p || p.kind !== 'calendar') return 320;
+                    const w = Math.max(10, Number(p.calWidth) || 30);
+                    const h = Math.max(10, Number(p.calHeight) || 42);
+                    return Math.round(w * Math.min(400 / w, 420 / h));
+                },
+
+                get posCalSheets() {
+                    const n = Number(this.posPreviewPayload?.leafCount) || 7;
+                    const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+                    const shortMonths = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+                    const hasCover = (n === 13 || n === 7);
+                    const contentCount = hasCover ? (n - 1) : n;
+                    const perSheet = Math.max(1, Math.round(12 / Math.max(1, contentCount)));
+                    const sheets = [];
+                    if (hasCover) {
+                        sheets.push({ isCover: true, shortLabel: 'Cover', title: 'Cover Depan (Branding / Foto)', months: [] });
+                    }
+                    for (let m = 0; m < 12; m += perSheet) {
+                        const slice = months.slice(m, m + perSheet);
+                        const sSlice = shortMonths.slice(m, m + perSheet);
+                        sheets.push({
+                            isCover: false,
+                            shortLabel: n === 1 ? '12 Bulan' : (sSlice.length === 1 ? sSlice[0] : `${sSlice[0]}–${sSlice[sSlice.length - 1]}`),
+                            title: n === 1 ? 'Poster 12 Bulan (Januari – Desember)' : (slice.length === 1 ? slice[0] : `${slice[0]} – ${slice[slice.length - 1]}`),
+                            months: slice
+                        });
+                    }
+                    return sheets;
+                },
+
+                get posA3SheetCount() {
+                    const p = this.posPreviewPayload;
+                    if (!p || p.kind !== 'a3plus') return 1;
+                    return (Array.isArray(p.layoutPreviewSheets) && p.layoutPreviewSheets.length > 0) ? p.layoutPreviewSheets.length : 1;
+                },
+
+                get posA3ActiveSheetLabel() {
+                    const p = this.posPreviewPayload;
+                    if (!p || p.kind !== 'a3plus') return '';
+                    const sheets = p.layoutPreviewSheets;
+                    if (Array.isArray(sheets) && sheets[this.posA3Page]) {
+                        const sh = sheets[this.posA3Page];
+                        const rep = Number(sh.repeat_count) || 1;
+                        return (sh.label || `Pola ${this.posA3Page + 1}`) + (rep > 1 ? ` (× ${rep} lembar)` : '');
+                    }
+                    return `${(p.layoutPreview || []).length} item per lembar`;
+                },
+
+                getPosA3PaletteColor(idx) {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const darkColors = ['#c2a857', '#fb923c', '#34d399', '#c084fc', '#fb7185', '#38bdf8'];
+                    const lightColors = ['#2563eb', '#ea580c', '#059669', '#9333ea', '#e11d48', '#0891b2'];
+                    const arr = isDark ? darkColors : lightColors;
+                    return arr[idx % arr.length];
+                },
+
+                renderPosA3Svg() {
+                    const svg = document.getElementById('posA3SheetSvg');
+                    const p = this.posPreviewPayload;
+                    if (!svg || !p || p.kind !== 'a3plus') return;
+                    const ns = 'http://www.w3.org/2000/svg';
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const darkPal = [
+                        { stroke: '#c2a857', fill: 'rgba(194,168,87,0.24)', text: '#f8fafc' },
+                        { stroke: '#fb923c', fill: 'rgba(251,146,60,0.22)', text: '#ffedd5' },
+                        { stroke: '#34d399', fill: 'rgba(52,211,153,0.22)', text: '#d1fae5' },
+                        { stroke: '#c084fc', fill: 'rgba(192,132,252,0.22)', text: '#f3e8ff' },
+                        { stroke: '#fb7185', fill: 'rgba(251,113,133,0.22)', text: '#ffe4e6' },
+                        { stroke: '#38bdf8', fill: 'rgba(56,189,248,0.22)', text: '#e0f2fe' }
+                    ];
+                    const lightPal = [
+                        { stroke: '#2563eb', fill: 'rgba(37,99,235,0.14)', text: '#1e3a8a' },
+                        { stroke: '#ea580c', fill: 'rgba(234,88,12,0.14)', text: '#9a3412' },
+                        { stroke: '#059669', fill: 'rgba(5,150,105,0.14)', text: '#065f46' },
+                        { stroke: '#9333ea', fill: 'rgba(147,51,234,0.14)', text: '#581c87' },
+                        { stroke: '#e11d48', fill: 'rgba(225,29,72,0.14)', text: '#881337' },
+                        { stroke: '#0891b2', fill: 'rgba(8,145,178,0.14)', text: '#164e63' }
+                    ];
+                    const pal = isDark ? darkPal : lightPal;
+                    const vw = 520, vh = 340, pad = 18;
+                    const sL = 48.5, sW = 32.5, pL = 47.5, pW = 31.5;
+                    const scale = Math.min((vw - pad * 2) / sL, (vh - pad * 2) / sW);
+                    const rL = sL * scale, rW = sW * scale;
+                    const sx = (vw - rL) / 2, sy = (vh - rW) / 2;
+                    const px = sx + ((sL - pL) / 2) * scale, py = sy + ((sW - pW) / 2) * scale;
+
+                    const sheet = document.createElementNS(ns, 'rect');
+                    sheet.setAttribute('x', sx); sheet.setAttribute('y', sy);
+                    sheet.setAttribute('width', rL); sheet.setAttribute('height', rW);
+                    sheet.setAttribute('rx', '6');
+                    sheet.setAttribute('fill', isDark ? 'rgba(255,255,255,0.03)' : 'rgba(15,23,42,0.02)');
+                    sheet.setAttribute('stroke', isDark ? '#4b6ba8' : '#94a3b8');
+                    sheet.setAttribute('stroke-width', '1.4');
+
+                    const printBox = document.createElementNS(ns, 'rect');
+                    printBox.setAttribute('x', px); printBox.setAttribute('y', py);
+                    printBox.setAttribute('width', pL * scale); printBox.setAttribute('height', pW * scale);
+                    printBox.setAttribute('fill', 'none');
+                    printBox.setAttribute('stroke', isDark ? 'rgba(159,176,208,0.45)' : 'rgba(100,116,139,0.45)');
+                    printBox.setAttribute('stroke-dasharray', '4 3');
+                    printBox.setAttribute('stroke-width', '1');
+
+                    svg.replaceChildren(sheet, printBox);
+
+                    const sheets = p.layoutPreviewSheets;
+                    const placements = (Array.isArray(sheets) && sheets[this.posA3Page]?.layout)
+                        ? sheets[this.posA3Page].layout
+                        : (p.layoutPreview || []);
+
+                    placements.forEach((item, idx) => {
+                        const cIdx = Number.isFinite(Number(item.index)) ? Number(item.index) : 0;
+                        const st = pal[cIdx % pal.length];
+                        const bx = px + Number(item.x) * scale;
+                        const by = py + Number(item.y) * scale;
+                        const bw = Number(item.length) * scale;
+                        const bh = Number(item.width) * scale;
+
+                        const rect = document.createElementNS(ns, 'rect');
+                        rect.setAttribute('x', bx); rect.setAttribute('y', by);
+                        rect.setAttribute('width', Math.max(1, bw)); rect.setAttribute('height', Math.max(1, bh));
+                        rect.setAttribute('rx', '2');
+                        rect.setAttribute('fill', st.fill);
+                        rect.setAttribute('stroke', st.stroke);
+                        rect.setAttribute('stroke-width', '1.1');
+                        svg.appendChild(rect);
+
+                        if (bw >= 14 && bh >= 12) {
+                            const txt = document.createElementNS(ns, 'text');
+                            txt.setAttribute('x', bx + bw / 2);
+                            txt.setAttribute('y', by + bh / 2);
+                            txt.setAttribute('text-anchor', 'middle');
+                            txt.setAttribute('dominant-baseline', 'central');
+                            txt.setAttribute('fill', st.text);
+                            txt.setAttribute('font-size', Math.max(7, Math.min(13, bw * 0.34, bh * 0.42)));
+                            txt.setAttribute('font-weight', '700');
+                            txt.textContent = p.isMixed ? `U${cIdx + 1}` : String(idx + 1);
+                            svg.appendChild(txt);
+                        }
+                    });
+                    svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+                },
+
+                buildPosA3LayoutData(sizeItems, gapCm, upCount, orientation) {
+                    const pL = 47.5, pW = 31.5, eps = 1e-6;
+                    const safeGap = Math.max(0, Number(gapCm) || 0);
+                    const items = (sizeItems || []).map((it, idx) => ({
+                        index: idx,
+                        length: Math.max(0.1, Number(it.length) || 0),
+                        width: Math.max(0.1, Number(it.width) || 0),
+                        qty: Math.max(1, parseInt(it.qty, 10) || 1)
+                    })).filter(it => it.length > 0 && it.width > 0);
+                    if (items.length === 0) return { layoutPreview: [], layoutPreviewSheets: [] };
+
+                    if (items.length === 1) {
+                        const it = items[0];
+                        const normalCols = Math.floor((pL + safeGap + eps) / (it.length + safeGap));
+                        const normalRows = Math.floor((pW + safeGap + eps) / (it.width + safeGap));
+                        const rotCols = Math.floor((pL + safeGap + eps) / (it.width + safeGap));
+                        const rotRows = Math.floor((pW + safeGap + eps) / (it.length + safeGap));
+                        const useRot = (String(orientation || '').toLowerCase().includes('rot') || String(orientation || '').toLowerCase().includes('putar'))
+                            ? (rotCols * rotRows > 0)
+                            : ((rotCols * rotRows) > (normalCols * normalRows));
+                        const cols = Math.max(1, useRot ? rotCols : normalCols);
+                        const rows = Math.max(1, useRot ? rotRows : normalRows);
+                        const pw = useRot ? it.width : it.length;
+                        const ph = useRot ? it.length : it.width;
+                        const placements = [];
+                        const maxBoxes = Math.min(Math.max(1, Number(upCount) || (cols * rows)), cols * rows);
+                        for (let r = 0; r < rows && placements.length < maxBoxes; r++) {
+                            for (let c = 0; c < cols && placements.length < maxBoxes; c++) {
+                                placements.push({
+                                    index: 0,
+                                    x: c * (pw + safeGap),
+                                    y: r * (ph + safeGap),
+                                    length: pw,
+                                    width: ph
+                                });
+                            }
+                        }
+                        return {
+                            layoutPreview: placements,
+                            layoutPreviewSheets: [{ label: `${placements.length} up / lembar`, repeat_count: 1, layout: placements }]
+                        };
+                    }
+
+                    // Multi-size guillotine packing into A3+ sheets
+                    const remaining = items.map(it => it.qty);
+                    const rawSheets = [];
+                    let safety = 0;
+                    while (remaining.some(q => q > 0) && safety < 40) {
+                        safety++;
+                        let freeRects = [{ x: 0, y: 0, width: pL + safeGap, height: pW + safeGap }];
+                        const sheetLayout = [];
+                        for (const prod of items) {
+                            const idx = prod.index;
+                            while (remaining[idx] > 0) {
+                                let best = null;
+                                for (const free of freeRects) {
+                                    for (const [len, wid] of [[prod.length, prod.width], [prod.width, prod.length]]) {
+                                        const fc = Math.floor((free.width + eps) / (len + safeGap));
+                                        const fr = Math.floor((free.height + eps) / (wid + safeGap));
+                                        if (fc < 1 || fr < 1) continue;
+                                        const cnt = Math.min(remaining[idx], fc * fr);
+                                        const cols = Math.min(fc, cnt);
+                                        const rows = Math.ceil(cnt / cols);
+                                        const pw = cols * (len + safeGap);
+                                        const ph = rows * (wid + safeGap);
+                                        if (!best || cnt > best.qty || (cnt === best.qty && (pw * ph) < (best.pw * best.ph))) {
+                                            best = { free, cnt, cols, len, wid, pw, ph };
+                                        }
+                                    }
+                                }
+                                if (!best) break;
+                                const u = best.free;
+                                const uRight = u.x + best.pw, uBottom = u.y + best.ph;
+                                const nextFree = [];
+                                for (const f of freeRects) {
+                                    const fR = f.x + f.width, fB = f.y + f.height;
+                                    if (!(u.x < fR - eps && uRight > f.x + eps && u.y < fB - eps && uBottom > f.y + eps)) {
+                                        nextFree.push(f);
+                                        continue;
+                                    }
+                                    const splits = [
+                                        { x: f.x, y: f.y, width: f.width, height: u.y - f.y },
+                                        { x: f.x, y: uBottom, width: f.width, height: fB - uBottom },
+                                        { x: f.x, y: f.y, width: u.x - f.x, height: f.height },
+                                        { x: uRight, y: f.y, width: fR - uRight, height: f.height }
+                                    ];
+                                    splits.forEach(s => { if (s.width > eps && s.height > eps) nextFree.push(s); });
+                                }
+                                freeRects = nextFree;
+                                for (let i = 0; i < best.cnt; i++) {
+                                    sheetLayout.push({
+                                        index: idx,
+                                        x: u.x + (i % best.cols) * (best.len + safeGap),
+                                        y: u.y + Math.floor(i / best.cols) * (best.wid + safeGap),
+                                        length: best.len,
+                                        width: best.wid
+                                    });
+                                }
+                                remaining[idx] -= best.cnt;
+                            }
+                        }
+                        if (sheetLayout.length === 0) break;
+                        const sig = JSON.stringify(sheetLayout.map(b => [b.index, Math.round(b.x * 10), Math.round(b.y * 10)]));
+                        const prev = rawSheets[rawSheets.length - 1];
+                        if (prev && prev.sig === sig) {
+                            prev.repeat_count++;
+                        } else {
+                            rawSheets.push({ sig, repeat_count: 1, layout: sheetLayout, label: `${sheetLayout.length} pcs campuran` });
+                        }
+                    }
+                    return {
+                        layoutPreview: rawSheets[0]?.layout || [],
+                        layoutPreviewSheets: rawSheets.map(({ label, repeat_count, layout }) => ({ label, repeat_count, layout }))
+                    };
+                },
+
+                renderPosLfSvg() {
+                    const svg = document.getElementById('posLfRollSvg');
+                    const p = this.posPreviewPayload;
+                    if (!svg || !p || p.kind !== 'lf_roll') return;
+                    const ns = 'http://www.w3.org/2000/svg';
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const darkPal = [
+                        { stroke: '#c2a857', fill: 'rgba(194,168,87,0.24)', text: '#f8fafc' },
+                        { stroke: '#fb923c', fill: 'rgba(251,146,60,0.22)', text: '#ffedd5' },
+                        { stroke: '#34d399', fill: 'rgba(52,211,153,0.22)', text: '#d1fae5' },
+                        { stroke: '#c084fc', fill: 'rgba(192,132,252,0.22)', text: '#f3e8ff' },
+                        { stroke: '#fb7185', fill: 'rgba(251,113,133,0.22)', text: '#ffe4e6' },
+                        { stroke: '#38bdf8', fill: 'rgba(56,189,248,0.22)', text: '#e0f2fe' }
+                    ];
+                    const lightPal = [
+                        { stroke: '#2563eb', fill: 'rgba(37,99,235,0.14)', text: '#1e3a8a' },
+                        { stroke: '#ea580c', fill: 'rgba(234,88,12,0.14)', text: '#9a3412' },
+                        { stroke: '#059669', fill: 'rgba(5,150,105,0.14)', text: '#065f46' },
+                        { stroke: '#9333ea', fill: 'rgba(147,51,234,0.14)', text: '#581c87' },
+                        { stroke: '#e11d48', fill: 'rgba(225,29,72,0.14)', text: '#881337' },
+                        { stroke: '#0891b2', fill: 'rgba(8,145,178,0.14)', text: '#164e63' }
+                    ];
+                    const pal = isDark ? darkPal : lightPal;
+                    const vw = 520, vh = 300, pad = 20;
+                    const rollL = Math.max(10, Number(p.prodLength) || 200);
+                    const rollW = Math.max(10, Number(p.rollWidth) || 100);
+                    const scale = Math.min((vw - pad * 2) / rollL, (vh - pad * 2) / rollW);
+                    const rL = rollL * scale, rW = rollW * scale;
+                    const sx = (vw - rL) / 2, sy = (vh - rW) / 2;
+
+                    const rollRect = document.createElementNS(ns, 'rect');
+                    rollRect.setAttribute('x', sx); rollRect.setAttribute('y', sy);
+                    rollRect.setAttribute('width', rL); rollRect.setAttribute('height', rW);
+                    rollRect.setAttribute('rx', '6');
+                    rollRect.setAttribute('fill', isDark ? 'rgba(255,255,255,0.03)' : 'rgba(15,23,42,0.02)');
+                    rollRect.setAttribute('stroke', isDark ? '#4b6ba8' : '#94a3b8');
+                    rollRect.setAttribute('stroke-width', '1.4');
+                    svg.replaceChildren(rollRect);
+
+                    let rowStartX = 0;
+                    (p.layoutPreview || []).forEach((row) => {
+                        const rowLen = Number(row.length || 0);
+                        (row.items || []).forEach((item) => {
+                            const cIdx = Number.isFinite(Number(item.index)) ? Number(item.index) : 0;
+                            const st = pal[cIdx % pal.length];
+                            const itemQty = Math.max(1, Number(item.qty || 1));
+                            const itemLen = Number(item.length || 0);
+                            const itemWid = Number(item.width || 0);
+                            const baseOffset = Number(item.x || 0);
+                            const info = (p.sizeItems || [])[cIdx] || {};
+
+                            for (let pieceIdx = 0; pieceIdx < itemQty; pieceIdx++) {
+                                const bx = sx + rowStartX * scale;
+                                const by = sy + (baseOffset + pieceIdx * itemWid) * scale;
+                                const bw = itemLen * scale;
+                                const bh = itemWid * scale;
+
+                                const rect = document.createElementNS(ns, 'rect');
+                                rect.setAttribute('x', bx + 1);
+                                rect.setAttribute('y', by + 1);
+                                rect.setAttribute('width', Math.max(2, bw - 2));
+                                rect.setAttribute('height', Math.max(2, bh - 2));
+                                rect.setAttribute('rx', '4');
+                                rect.setAttribute('fill', st.fill);
+                                rect.setAttribute('stroke', st.stroke);
+                                rect.setAttribute('stroke-width', '1.4');
+                                svg.appendChild(rect);
+
+                                if (bw >= 30 && bh >= 18) {
+                                    const txt = document.createElementNS(ns, 'text');
+                                    txt.setAttribute('x', bx + bw / 2);
+                                    txt.setAttribute('y', by + bh / 2);
+                                    txt.setAttribute('text-anchor', 'middle');
+                                    txt.setAttribute('dominant-baseline', 'central');
+                                    txt.setAttribute('fill', st.text);
+                                    txt.setAttribute('font-size', Math.max(8, Math.min(13, bw * 0.16, bh * 0.28)));
+                                    txt.setAttribute('font-weight', '700');
+                                    const dimLabel = `${info.length || itemLen}×${info.width || itemWid}`;
+                                    txt.textContent = p.isMixed ? `U${cIdx + 1} · ${dimLabel}` : `${dimLabel} cm`;
+                                    svg.appendChild(txt);
+                                }
+                            }
+                        });
+                        rowStartX += rowLen;
+                    });
+                    svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+                },
+
+                openPosLayoutPreview(payload, customTitle) {
+                    if (!payload) return;
+                    this.posPreviewPayload = payload;
+                    this.posPreviewTitle = customTitle || (payload.kind === 'calendar' ? 'Preview Halaman Kalender' : (payload.kind === 'a3plus' ? 'Preview Layout A3+' : (payload.kind === 'lf_roll' ? 'Preview Layout Large Format' : 'Preview Layout Brosur')));
+                    this.posCalPage = 0;
+                    this.posA3Page = 0;
+                    this.posPreviewOpen = true;
+                    if (payload.kind === 'brochure') {
+                        this.$nextTick(() => {
+                            const pressSvg = document.getElementById('posBrosurPressSvg');
+                            const planoSvg = document.getElementById('posBrosurPlanoSvg');
+                            this.drawPosBrosurSvg(pressSvg, payload.pressW, payload.pressH, payload.prodW, payload.prodH, payload.up, 'up');
+                            if (payload.method !== 'digital') {
+                                this.drawPosBrosurSvg(planoSvg, payload.planoW, payload.planoH, payload.pressW, payload.pressH, payload.planoYield, 'lembar mesin');
+                            }
+                        });
+                    } else if (payload.kind === 'a3plus') {
+                        this.$nextTick(() => this.renderPosA3Svg());
+                    } else if (payload.kind === 'lf_roll') {
+                        this.$nextTick(() => this.renderPosLfSvg());
+                    }
+                },
+
+                drawPosBrosurSvg(svg, sheetW, sheetH, pieceW, pieceH, count, label) {
+                    if (!svg) return;
+                    const ns = 'http://www.w3.org/2000/svg';
+                    const isDark = document.documentElement.classList.contains('dark');
+                    const vw = 360, vh = 220, padX = 24, padTop = 14, padBottom = 32;
+                    const safeCount = Math.max(1, Number(count) || 1);
+                    const sW = Math.max(1, Number(sheetW) || 32.5);
+                    const sH = Math.max(1, Number(sheetH) || 48.5);
+                    const pW = Math.max(1, Number(pieceW) || 10);
+                    const pH = Math.max(1, Number(pieceH) || 14.8);
+                    const scale = Math.min((vw - padX * 2) / sW, (vh - padTop - padBottom) / sH);
+                    const rectW = sW * scale, rectH = sH * scale;
+                    const sx = (vw - rectW) / 2, sy = padTop + ((vh - padTop - padBottom - rectH) / 2);
+
+                    const sheet = document.createElementNS(ns, 'rect');
+                    sheet.setAttribute('x', sx); sheet.setAttribute('y', sy);
+                    sheet.setAttribute('width', rectW); sheet.setAttribute('height', rectH);
+                    sheet.setAttribute('rx', '6');
+                    sheet.setAttribute('fill', isDark ? 'rgba(255,255,255,0.03)' : 'rgba(15,23,42,0.02)');
+                    sheet.setAttribute('stroke', isDark ? '#4b6ba8' : '#94a3b8');
+                    sheet.setAttribute('stroke-width', '1.4');
+                    svg.replaceChildren(sheet);
+
+                    let best = null;
+                    for (const rot of [false, true]) {
+                        const iw = rot ? pH : pW, ih = rot ? pW : pH;
+                        for (let cols = 1; cols <= safeCount; cols++) {
+                            const rows = Math.ceil(safeCount / cols);
+                            if (cols * iw > sW + 0.01 || rows * ih > sH + 0.01) continue;
+                            const fill = (cols * iw / sW) * (rows * ih / sH);
+                            const score = fill - Math.abs((cols * iw / sW) - (rows * ih / sH)) * 0.02;
+                            if (!best || score > best.score) best = { cols, rows, iw, ih, score };
+                        }
+                    }
+                    if (!best) {
+                        const cols = Math.ceil(Math.sqrt(safeCount));
+                        best = { cols, rows: Math.ceil(safeCount / cols), iw: sW / cols, ih: sH / Math.ceil(safeCount / cols) };
+                    }
+                    const cellW = best.iw * scale, cellH = best.ih * scale;
+                    const gx = Math.max(0, (rectW - best.cols * cellW) / (best.cols + 1));
+                    const gy = Math.max(0, (rectH - best.rows * cellH) / (best.rows + 1));
+
+                    for (let i = 0; i < safeCount; i++) {
+                        const c = i % best.cols, r = Math.floor(i / best.cols);
+                        const rect = document.createElementNS(ns, 'rect');
+                        rect.setAttribute('x', sx + gx + c * (cellW + gx));
+                        rect.setAttribute('y', sy + gy + r * (cellH + gy));
+                        rect.setAttribute('width', Math.max(1, cellW));
+                        rect.setAttribute('height', Math.max(1, cellH));
+                        rect.setAttribute('rx', '3');
+                        rect.setAttribute('fill', isDark ? 'rgba(194,168,87,0.22)' : 'rgba(37,99,235,0.14)');
+                        rect.setAttribute('stroke', isDark ? '#c2a857' : '#2563eb');
+                        rect.setAttribute('stroke-width', '1.2');
+                        svg.appendChild(rect);
+                    }
+                    const txt = document.createElementNS(ns, 'text');
+                    txt.setAttribute('x', vw / 2); txt.setAttribute('y', vh - 10);
+                    txt.setAttribute('text-anchor', 'middle');
+                    txt.setAttribute('fill', isDark ? '#9fb0d0' : '#475569');
+                    txt.setAttribute('font-size', '11'); txt.setAttribute('font-weight', '600');
+                    txt.textContent = `${sW} × ${sH} cm · ${safeCount} ${label}`;
+                    svg.appendChild(txt);
+                    svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
+                },
+
+                openProductModal(prod) {
+                    this.selectedProduct = prod;
+                    this.modalSlide = 0;
+                    this.zoomOpen = false;
+                    this.merchForm.notes = '';
+                    this.displayForm.notes = '';
+                    this.displayCalc = { loading: false, subtotal: 0, meta: '', specs: '', unit: 'pcs', qty: 1, error: '' };
+                    const t = prod.merch_type;
+                    if (t === 'lanyard') this.merchForm.qty = 10;
+                    else if (t === 'nametag') {
+                        this.merchForm.qty = 5;
+                        if (this.merchPricing.nametag?.length) {
+                            this.merchForm.nametagCode = this.merchPricing.nametag[0].type_code;
+                        }
+                    }
+                    else if (t === 'plakat') this.merchForm.qty = 1;
+                    else if (t === 'nota') this.merchForm.qty = 1;
+                    else if (t === 'mug') this.merchForm.qty = 12;
+                    else if (t === 'pvccard') this.merchForm.qty = 20;
+                    else if (t === 'akrilikuv') this.merchForm.qty = 10;
+
+                    const dt = prod.display_engine_type;
+                    if (dt === 'brochure') {
+                        this.displayForm.brochureProductId = this.displayMaster.brochureProducts?.[0]?.id || null;
+                        this.displayForm.brochureMaterialId = this.displayMaster.brochureMaterials?.[0]?.id || null;
+                        this.displayForm.brochureSides = 1;
+                        this.displayForm.brochureQtyType = 'pieces';
+                        this.displayForm.brochureQty = 100;
+                        this.scheduleDisplayCalc();
+                    } else if (dt === 'calendar') {
+                        this.displayForm.calendarType = 'dinding';
+                        const list = this.filteredCalendarProducts;
+                        this.displayForm.calendarProductId = list[0]?.id || null;
+                        this.displayForm.calendarMaterialId = this.displayMaster.calendarMaterials?.[0]?.id || null;
+                        this.displayForm.calendarLeaf = 7;
+                        this.displayForm.calendarLam = 'none';
+                        this.displayForm.calendarFinishing = 'auto';
+                        this.displayForm.calendarSupportType = 'printing_fc';
+                        this.displayForm.calendarBoardType = 'boot_30';
+                        this.displayForm.qty = 50;
+                        this.scheduleDisplayCalc();
+                    } else if (dt === 'display_lf') {
+                        this.displayForm.qty = 1;
+                        this.loadDisplayLfOptions(prod);
+                    } else if (dt === 'display_a3') {
+                        this.displayForm.qty = 1;
+                        this.displayForm.a3PrintSide = '1';
+                        this.loadDisplayA3Options(prod);
+                    } else if (dt === 'a3plus_sheet') {
+                        this.displayForm.a3SheetMode = 'layout';
+                        this.displayForm.a3SheetPrintSide = '1';
+                        this.displayForm.a3SheetQty = 10;
+                        this.displayForm.a3SheetLamination = 'none';
+                        this.displayForm.a3SheetCutting = 'none';
+                        this.displayForm.a3SheetPotongOverride = '';
+                        this.displayForm.a3SheetSizes = [{ length: 9, width: 5.5, qty: 100 }];
+                        this.loadA3PlusSheetOptions(prod);
+                    } else if (dt === 'lf_roll') {
+                        this.displayForm.lfRollSizes = [{ length: 200, width: 100, qty: 1 }];
+                        this.loadLfRollOptions(prod);
+                    }
+                },
+
+                addConfiguredMerchToCart() {
+                    if (!this.selectedProduct || !this.selectedProduct.merch_type) return;
+                    const p = this.selectedProduct;
+                    const calc = this.activeMerchCalc;
+                    const qty = Math.max(1, parseInt(this.merchForm.qty, 10) || 1);
+                    const noteStr = this.merchForm.notes.trim();
+                    this.cart.push({
+                        uid: this.cartSeq++,
+                        name: p.name,
+                        tag: p.tag,
+                        specs: calc.specs + (noteStr ? ` · Catatan: ${noteStr}` : ''),
+                        qty: qty,
+                        unit: calc.unit,
+                        subtotal: calc.subtotal
+                    });
+                    this.selectedProduct = null;
+                },
+
+                removeCartItem(uid) {
+                    this.cart = this.cart.filter(it => it.uid !== uid);
+                },
+
+                openZoomModal(idx) {
+                    this.zoomSlide = idx || 0;
+                    this.zoomOpen = true;
+                },
+
+                handleEscapeKey() {
+                    if (this.posPreviewOpen) {
+                        this.posPreviewOpen = false;
+                        return;
+                    }
+                    if (this.zoomOpen) {
+                        this.zoomOpen = false;
+                        return;
+                    }
+                    if (this.selectedProduct !== null) {
+                        this.selectedProduct = null;
+                        return;
+                    }
+                    if (this.showReceiptModal) {
+                        this.showReceiptModal = false;
+                    }
+                },
+
+                resetOrder() {
+                    this.cart = [];
+                    this.guestName = '';
+                    this.guestPhone = '';
+                    this.receiptCode = '#POS-' + String(Math.floor(100 + Math.random() * 900));
+                    this.searchQuery = '';
+                    this.activeCategory = 'all';
+                    this.selectedProduct = null;
+                    this.zoomOpen = false;
+                    this.showReceiptModal = false;
+                },
+
+                formatRp(val) {
+                    return 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(val) || 0);
+                }
+            };
+        }
+    </script>
+</body>
+</html>

@@ -42,6 +42,7 @@ use App\Http\Controllers\admin\VendorCT;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GetDataCT;
 use App\Http\Controllers\user\CatalogCT;
+use App\Http\Controllers\user\PosKioskCT;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -50,6 +51,8 @@ Route::get('/', [CatalogCT::class, 'index'])->name('user_home');
 Route::get('/user/products/data', [CatalogCT::class, 'data'])->name('user_products_data');
 Route::get('/product-details', [CatalogCT::class, 'productDetails'])->name('user_product_details');
 Route::get('/products', [CatalogCT::class, 'products'])->name('user_products');
+Route::get('/pos', [PosKioskCT::class, 'index'])->name('pos_kiosk');
+Route::get('/pos/a3plus-options', [PosKioskCT::class, 'a3PlusOptions'])->name('pos_a3plus_options');
 Route::get('/baskets', [CatalogCT::class, 'baskets'])->name('user_baskets');
 Route::get('/user/images/display/{id}', [CatalogCT::class, 'displayImage'])->name('user_display_image');
 Route::get('/user/images/gallery/{id}', [CatalogCT::class, 'galleryImage'])->name('user_gallery_image');
