@@ -53,6 +53,10 @@ Route::get('/product-details', [CatalogCT::class, 'productDetails'])->name('user
 Route::get('/products', [CatalogCT::class, 'products'])->name('user_products');
 Route::get('/pos', [PosKioskCT::class, 'index'])->name('pos_kiosk');
 Route::get('/pos/a3plus-options', [PosKioskCT::class, 'a3PlusOptions'])->name('pos_a3plus_options');
+Route::get('/pos/cetakia-customers', [PosKioskCT::class, 'cetakiaCustomers'])->name('pos_cetakia_customers');
+Route::post('/pos/cetakia-quotations', [PosKioskCT::class, 'sendQuotation'])->name('pos_cetakia_quotation_store');
+Route::get('/pos/csrf-token', [PosKioskCT::class, 'csrfToken'])->name('pos_csrf_token');
+Route::get('/pos/refresh-data', [PosKioskCT::class, 'refreshData'])->name('pos_refresh_data');
 Route::get('/baskets', [CatalogCT::class, 'baskets'])->name('user_baskets');
 Route::get('/user/images/display/{id}', [CatalogCT::class, 'displayImage'])->name('user_display_image');
 Route::get('/user/images/gallery/{id}', [CatalogCT::class, 'galleryImage'])->name('user_gallery_image');

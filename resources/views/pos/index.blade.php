@@ -182,37 +182,49 @@
         style="background: radial-gradient(600px circle at 92% 6%, rgba(194, 168, 87, 0.09), transparent 65%), radial-gradient(500px circle at 8% 94%, rgba(56, 189, 248, 0.06), transparent 65%);"></div>
 
     <!-- TOP KIOSK BAR -->
-    <header class="no-print sticky top-0 z-30 border-b border-slate-200/70 dark:border-white/[0.07] bg-white/95 dark:bg-[#0f1d38]/95 transition-colors duration-200">
+    <header class="no-print sticky top-0 z-30 border-b border-slate-200/80 dark:border-white/[0.08] bg-white/95 dark:bg-[#0f1d38]/95 transition-colors duration-200">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <!-- Left: Brand Logo + Title + Live Status -->
             <div class="flex items-center gap-3 min-w-0">
-                <div class="relative inline-flex items-center justify-center w-[42px] h-[34px] shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-slate-100/90 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-center shrink-0">
                     <img :src="dark ? '{{ asset('images/user-logo-dark.png') }}' : '{{ asset('images/user-logo-light.png') }}'"
-                        alt="Cipta Grafika" class="h-auto w-[42px]">
+                        alt="Cipta Grafika" class="h-auto w-7">
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-slate-900 dark:text-white truncate">
-                            Cipta Grafika · Kiosk Pemesanan
+                        <h1 class="text-sm sm:text-[15px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
+                            Cipta Grafika
                         </h1>
-                        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/12 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20 shrink-0">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            Siap Melayani
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-accent/15 text-accent border border-accent/25 shrink-0">
+                            Kiosk POS
                         </span>
                     </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-300/75 truncate">
+                    <p class="text-[11px] text-slate-500 dark:text-slate-300/75 leading-tight mt-0.5 truncate">
                         Pilih produk cetak, atur spesifikasi, dan dapatkan estimasi harga instan.
                     </p>
                 </div>
+
+                <div class="hidden lg:block h-7 w-px bg-slate-200 dark:bg-white/10 mx-1 shrink-0"></div>
+
+                <span class="hidden lg:inline-flex items-center gap-1.5 h-8 px-3 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20 shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Siap Melayani
+                </span>
             </div>
 
-            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
-                <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300"
-                    x-text="clockText"></span>
+            <!-- Right: Uniform Height Controls (h-9) -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-200">
+                    <i class="bi bi-clock text-accent text-[11px]"></i>
+                    <span x-text="clockText"></span>
+                </div>
+
+                <div class="hidden md:block h-5 w-px bg-slate-200 dark:bg-white/10 mx-0.5"></div>
 
                 <button type="button" @click="toggleTheme()"
                     :title="dark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap'"
                     :aria-label="dark ? 'Light mode' : 'Dark mode'"
-                    class="w-10 h-10 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-100 dark:bg-white/5 hover:border-accent dark:hover:border-accent flex items-center justify-center text-slate-700 dark:text-white transition cursor-pointer">
+                    class="w-9 h-9 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] hover:border-accent dark:hover:border-accent flex items-center justify-center text-slate-700 dark:text-white transition cursor-pointer">
                     <svg x-show="!dark" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -225,14 +237,22 @@
                     </svg>
                 </button>
 
+                <button type="button" @click="reloadPage()" :disabled="refreshingData"
+                    title="Segarkan Data Produk, Harga &amp; Sales (Tetap Mode Layar Penuh)"
+                    aria-label="Segarkan Data POS"
+                    class="relative w-9 h-9 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] hover:border-accent dark:hover:border-accent flex items-center justify-center text-slate-700 dark:text-white transition cursor-pointer disabled:opacity-60">
+                    <i class="bi text-sm"
+                        :class="refreshSuccessFlash ? 'bi-check-lg text-emerald-500' : (refreshingData ? 'bi-arrow-clockwise animate-spin text-accent' : 'bi-arrow-clockwise')"></i>
+                </button>
+
                 <button type="button" @click="toggleFullscreen()"
                     title="Layar Penuh (Kiosk)"
-                    class="hidden sm:flex w-10 h-10 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-100 dark:bg-white/5 hover:border-accent dark:hover:border-accent items-center justify-center text-slate-700 dark:text-white transition cursor-pointer">
-                    <i class="bi bi-arrows-fullscreen text-sm"></i>
+                    class="hidden sm:flex w-9 h-9 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] hover:border-accent dark:hover:border-accent items-center justify-center text-slate-700 dark:text-white transition cursor-pointer">
+                    <i class="bi bi-arrows-fullscreen text-xs"></i>
                 </button>
 
                 <button type="button" @click="resetOrder()"
-                    class="inline-flex items-center gap-1.5 px-3.5 h-10 rounded-xl border border-red-500/25 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 text-xs font-bold transition cursor-pointer">
+                    class="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-xl border border-red-500/25 bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-300 text-xs font-bold transition cursor-pointer">
                     <i class="bi bi-arrow-counterclockwise"></i>
                     <span class="hidden sm:inline">Pesanan Baru</span>
                 </button>
@@ -269,7 +289,7 @@
                                 <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                                 <input type="text" x-model="searchQuery" autocomplete="off"
                                     placeholder="Cari produk cetak..."
-                                    class="w-full pl-9 pr-8 py-2 rounded-xl text-xs sm:text-sm bg-slate-50 focus:bg-white dark:bg-[#0f1d38]/90 dark:focus:bg-[#0f1d38] border border-slate-200/80 dark:border-white/[0.08] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/80 transition-colors duration-200">
+                                    class="w-full pl-9 pr-8 py-2 rounded-xl text-xs sm:text-sm bg-slate-50/90 focus:bg-white dark:bg-white/[0.04] dark:focus:bg-white/[0.07] border border-slate-200/80 dark:border-white/[0.08] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/80 transition-colors duration-200">
                                 <button type="button" x-show="searchQuery.length > 0" @click="searchQuery = ''"
                                     class="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-white text-[10px] flex items-center justify-center cursor-pointer">
                                     <i class="bi bi-x"></i>
@@ -1675,7 +1695,7 @@
     <div id="posReceiptModalWrap" x-show="showReceiptModal" x-cloak
         class="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
         @click.self="showReceiptModal = false">
-        <div id="posReceiptCard" class="w-full max-w-lg max-h-[92vh] flex flex-col rounded-2xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-2xl overflow-hidden">
+        <div id="posReceiptCard" class="w-full max-w-xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-2xl overflow-hidden">
             <div class="no-print px-5 py-4 border-b border-slate-200 dark:border-white/10 flex items-center justify-between shrink-0">
                 <div>
                     <span class="text-[11px] font-bold uppercase tracking-wider text-accent">Struk Pesanan POS</span>
@@ -1688,17 +1708,152 @@
             </div>
 
             <div id="posReceiptBody" class="p-5 space-y-4 text-xs overflow-y-auto pos-scroll">
-                <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Nama Pemesan (Opsional)</label>
-                        <input type="text" x-model="guestName" autocomplete="off" placeholder="Contoh: Budi / PT Maju Jaya"
-                            class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#0f1d38] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white">
+                <!-- Data Pemesan, Sales & Alamat (User-Friendly, Tidak Ikut Tercetak di Struk) -->
+                <div class="no-print rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-[#0f1d38]/75 p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-accent/15 text-accent flex items-center justify-center text-xs shrink-0">
+                                <i class="bi bi-person-lines-fill"></i>
+                            </span>
+                            <p class="text-xs font-extrabold text-slate-900 dark:text-white">Data Pemesan &amp; Pengiriman</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+                            :class="cetakiaCustomerId
+                                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                                : 'bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 border-slate-300/60 dark:border-white/10'"
+                            x-text="cetakiaCustomerId ? 'Pelanggan Cetakia' : 'Walk-In / Umum'"></span>
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">No. WhatsApp / HP (Opsional)</label>
-                        <input type="tel" x-model="guestPhone" autocomplete="off" placeholder="Contoh: 0812xxxxxxxx"
-                            class="w-full px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-[#0f1d38] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Nama Pemesan / Cari Pelanggan Cetakia -->
+                        <div class="relative" @click.outside="custDropdownOpen = false">
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">
+                                Nama Pemesan / Pelanggan
+                            </label>
+                            <div class="relative">
+                                <input type="text" x-model="guestName" autocomplete="off"
+                                    @focus="openCustomerDropdown()"
+                                    @input="onCustomerInput()"
+                                    placeholder="Ketik nama atau cari pelanggan..."
+                                    class="w-full pl-3 pr-8 py-2 rounded-xl text-xs bg-white dark:bg-[#16294d] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white">
+                                <button type="button" x-show="guestName.length > 0 || cetakiaCustomerId"
+                                    @click="clearCustomerSelection()"
+                                    title="Hapus pilihan pelanggan"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-white text-[10px] flex items-center justify-center cursor-pointer">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+
+                            <!-- Searchable Dropdown Pelanggan Cetakia -->
+                            <div x-show="custDropdownOpen" x-cloak
+                                class="absolute left-0 right-0 mt-1 z-30 max-h-52 overflow-y-auto pos-scroll rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-xl p-1 space-y-0.5">
+                                <div x-show="custLoading && custResults.length === 0" class="px-3 py-2 text-[11px] text-slate-500 dark:text-slate-300">
+                                    Memuat daftar pelanggan...
+                                </div>
+                                <div x-show="!custLoading && custResults.length === 0" class="px-3 py-2 text-[11px] text-slate-500 dark:text-slate-300">
+                                    Tidak ditemukan di Cetakia — tetap bisa lanjut sebagai Walk-In.
+                                </div>
+                                <template x-for="cust in custResults" :key="cust.id">
+                                    <button type="button" @click="selectCetakiaCustomer(cust)"
+                                        class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-slate-900 dark:text-white truncate" x-text="cust.name"></p>
+                                            <p x-show="cust.bill_to" class="text-[10px] text-slate-500 dark:text-slate-400 truncate" x-text="cust.bill_to"></p>
+                                        </div>
+                                        <span x-show="cust.customer_code" class="shrink-0 text-[10px] font-semibold text-accent" x-text="cust.customer_code"></span>
+                                    </button>
+                                </template>
+                                <button type="button" x-show="custHasMore && !custLoading" @click="fetchCetakiaCustomers(custPage + 1, true)"
+                                    class="w-full py-1.5 text-[11px] font-bold text-accent hover:bg-accent/10 rounded-lg transition cursor-pointer">
+                                    Muat lebih banyak...
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- No. WhatsApp / HP -->
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">No. WhatsApp / HP (Opsional)</label>
+                            <input type="tel" x-model="guestPhone" autocomplete="off" placeholder="Contoh: 0812xxxxxxxx"
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#16294d] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white">
+                        </div>
                     </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <!-- Sales / PIC Penanggung Jawab (Searchable) -->
+                        <div class="relative" @click.outside="salesDropdownOpen = false">
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Sales / PIC Penanggung Jawab</label>
+                            <div class="relative">
+                                <input type="text" x-model="salesQuery" autocomplete="off"
+                                    @focus="salesDropdownOpen = true"
+                                    @input="onSalesInput()"
+                                    placeholder="Cari nama sales / PIC..."
+                                    class="w-full pl-3 pr-8 py-2 rounded-xl text-xs bg-white dark:bg-[#16294d] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white">
+                                <button type="button" x-show="salesQuery.length > 0 || cetakiaUserId"
+                                    @click="clearSalesSelection()"
+                                    title="Hapus pilihan sales"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-white text-[10px] flex items-center justify-center cursor-pointer">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+
+                            <div x-show="salesDropdownOpen" x-cloak
+                                class="absolute left-0 right-0 mt-1 z-30 max-h-48 overflow-y-auto pos-scroll rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-xl p-1 space-y-0.5">
+                                <div x-show="filteredSalesUsers.length === 0" class="px-3 py-2 text-[11px] text-slate-500 dark:text-slate-300">
+                                    Sales / PIC tidak ditemukan.
+                                </div>
+                                <template x-for="sales in filteredSalesUsers" :key="sales.id">
+                                    <button type="button" @click="selectSalesUser(sales)"
+                                        class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-white/10 transition cursor-pointer flex items-center justify-between gap-2"
+                                        :class="cetakiaUserId === String(sales.id) ? 'bg-accent/10 border border-accent/30' : ''">
+                                        <span class="text-xs font-bold text-slate-900 dark:text-white truncate" x-text="sales.name"></span>
+                                        <span class="shrink-0 text-[10px] font-semibold text-accent" x-text="sales.role_name || sales.role || 'Sales'"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Syarat Pembayaran (Terms) -->
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1">Syarat Pembayaran</label>
+                            <select x-model="cetakiaTerms"
+                                class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#16294d] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white">
+                                <option value="0">Cash / Tunai (0 Hari)</option>
+                                <option value="7">Kredit 7 Hari</option>
+                                <option value="14">Kredit 14 Hari</option>
+                                <option value="30">Kredit 30 Hari</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Alamat Penagihan & Pengiriman -->
+                    <div class="space-y-2 pt-0.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                                <i class="bi bi-geo-alt-fill text-accent mr-1"></i>Alamat Penagihan &amp; Pengiriman
+                            </span>
+                            <button type="button" @click="copyBillToShipTo()"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#16294d] hover:border-accent text-[10px] font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                <i class="bi" :class="copiedAddress ? 'bi-check2 text-emerald-500' : 'bi-copy'"></i>
+                                <span x-text="copiedAddress ? 'Tersalin' : 'Sama dgn Bill To'"></span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Alamat Penagihan (Bill To)</label>
+                                <textarea x-model="billTo" rows="2" placeholder="Alamat penagihan pelanggan..."
+                                    class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#16294d] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white resize-y"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Alamat Pengiriman (Ship To)</label>
+                                <textarea x-model="shipTo" rows="2" placeholder="Alamat tujuan pengiriman..."
+                                    class="w-full px-3 py-2 rounded-xl text-xs bg-white dark:bg-[#16294d] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white resize-y"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="text-[10px] text-slate-400 dark:text-slate-400">
+                        * Tanggal penawaran &amp; masa berlaku otomatis diset default <strong>30 hari</strong> dari hari ini.
+                    </p>
                 </div>
 
                 <div id="posPrintableReceipt" class="rounded-2xl border border-dashed border-slate-300 dark:border-white/20 p-4 space-y-3 bg-slate-50/80 dark:bg-[#0f1d38]/65">
@@ -1815,8 +1970,33 @@
                 </div>
             </div>
 
-            <div class="no-print px-5 py-3.5 border-t border-slate-200 dark:border-white/10 space-y-2 shrink-0">
-                <div class="grid grid-cols-2 gap-2">
+            <div class="no-print px-5 py-3.5 border-t border-slate-200 dark:border-white/10 space-y-2.5 shrink-0">
+                <!-- Feedback Status Kirim Quotation Cetakia -->
+                <div x-show="quotationFeedback.message" x-cloak
+                    class="rounded-2xl px-3.5 py-2.5 text-xs font-semibold flex items-start gap-2.5 border"
+                    :class="quotationFeedback.type === 'success'
+                        ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-800 dark:text-emerald-200'
+                        : 'bg-rose-500/15 border-rose-500/30 text-rose-700 dark:text-rose-300'">
+                    <i class="bi mt-0.5 shrink-0 text-sm" :class="quotationFeedback.type === 'success' ? 'bi-check-circle-fill text-emerald-500' : 'bi-exclamation-triangle-fill'"></i>
+                    <div class="min-w-0 flex-1 space-y-1.5">
+                        <p class="font-bold" x-text="quotationFeedback.message"></p>
+                        <div x-show="quotationFeedback.code"
+                            class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-500/15 dark:bg-emerald-400/15 border border-emerald-500/40 px-3 py-1.5">
+                            <div class="min-w-0">
+                                <span class="block text-[10px] uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-300">Kode Quotation Cetakia</span>
+                                <span class="font-mono text-sm sm:text-base font-extrabold tracking-wider text-emerald-900 dark:text-white select-all"
+                                    x-text="quotationFeedback.code"></span>
+                            </div>
+                            <button type="button" @click="copyQuotationCode()"
+                                class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-[#0f1d38] border border-emerald-500/35 hover:border-accent text-[11px] font-bold text-emerald-700 dark:text-emerald-300 transition cursor-pointer">
+                                <i class="bi" :class="copiedQuotationCode ? 'bi-check2 text-emerald-500' : 'bi-copy'"></i>
+                                <span x-text="copiedQuotationCode ? 'Tersalin' : 'Salin'"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     <button type="button" @click="window.print()"
                         class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] text-slate-700 dark:text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:border-accent cursor-pointer">
                         <i class="bi bi-printer-fill"></i>
@@ -1827,6 +2007,11 @@
                         <i class="bi bi-whatsapp"></i>
                         <span>Kirim ke WA</span>
                     </a>
+                    <button type="button" @click="submitCetakiaQuotation()" :disabled="sendingQuotation || cart.length === 0"
+                        class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i class="bi" :class="sendingQuotation ? 'bi-hourglass-split animate-spin' : 'bi-cloud-arrow-up-fill'"></i>
+                        <span x-text="sendingQuotation ? 'Mengirim...' : 'Kirim ke Cetakia'"></span>
+                    </button>
                 </div>
                 <button type="button" @click="resetOrder()"
                     class="w-full py-2.5 rounded-xl bg-accent text-white text-xs font-extrabold hover:brightness-110 transition cursor-pointer">
@@ -2153,6 +2338,27 @@
                 posA3Page: 0,
                 guestName: '',
                 guestPhone: '',
+                cetakiaCustomerId: '',
+                cetakiaCustomerCode: '',
+                salesUsers: @json($salesUsers ?? []),
+                cetakiaUserId: @json($salesUsers[0]['id'] ?? ''),
+                salesQuery: @json(isset($salesUsers[0]) ? ($salesUsers[0]['name'] . ' (' . ($salesUsers[0]['role_name'] ?? $salesUsers[0]['role'] ?? 'Sales') . ')') : ''),
+                salesDropdownOpen: false,
+                sendingQuotation: false,
+                quotationFeedback: { type: '', message: '', code: '' },
+                copiedQuotationCode: false,
+                refreshingData: false,
+                refreshSuccessFlash: false,
+                cetakiaTerms: '0',
+                billTo: '',
+                shipTo: '',
+                copiedAddress: false,
+                custDropdownOpen: false,
+                custResults: [],
+                custLoading: false,
+                custPage: 1,
+                custHasMore: false,
+                custSearchTimer: null,
                 copiedBank: '',
                 receiptCode: '#POS-' + String(Math.floor(100 + Math.random() * 900)),
                 merchPricing: @json($merchPricing ?? []),
@@ -2216,6 +2422,9 @@
                 displayCalc: { loading: false, subtotal: 0, meta: '', specs: '', unit: 'pcs', qty: 1, error: '', previewPayload: null, previewSummary: '' },
                 displayCalcTimer: null,
                 displayCalcSeq: 0,
+                displayCalcAbort: null,
+                posOptionsCache: {},
+                posCalcCache: {},
                 notaSizes: [
                     { code: '1/4', label: '1/4 Folio', books: 40 },
                     { code: '1/3', label: '1/3 Folio', books: 30 },
@@ -2260,6 +2469,12 @@
                     this.$watch('receiptCode', () => this.saveOrderState());
                     this.$watch('guestName', () => this.saveOrderState());
                     this.$watch('guestPhone', () => this.saveOrderState());
+                    this.$watch('cetakiaCustomerId', () => this.saveOrderState());
+                    this.$watch('cetakiaUserId', () => this.saveOrderState());
+                    this.$watch('salesQuery', () => this.saveOrderState());
+                    this.$watch('cetakiaTerms', () => this.saveOrderState());
+                    this.$watch('billTo', () => this.saveOrderState());
+                    this.$watch('shipTo', () => this.saveOrderState());
                     window.addEventListener('pagehide', () => this.saveOrderState());
                     window.addEventListener('beforeunload', () => this.saveOrderState());
                     window.addEventListener('storage', (e) => {
@@ -2275,6 +2490,12 @@
                         }
                     });
                     setInterval(() => this.updateClock(), 30000);
+                    setInterval(() => this.refreshCsrfToken(), 30 * 60 * 1000);
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'visible') {
+                            this.refreshCsrfToken();
+                        }
+                    });
                     setInterval(() => {
                         this.filteredProducts.forEach(p => {
                             if (p.images && p.images.length > 1 && this.hoveredId !== p.id) {
@@ -2283,6 +2504,68 @@
                             }
                         });
                     }, 3500);
+                },
+
+                async refreshCsrfToken() {
+                    try {
+                        const res = await fetch(`{{ route('pos_csrf_token') }}`, {
+                            method: 'GET',
+                            credentials: 'same-origin',
+                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+                        if (!res.ok) return null;
+                        const data = await res.json();
+                        if (data && data.token) {
+                            this.csrfToken = data.token;
+                            const meta = document.querySelector('meta[name="csrf-token"]');
+                            if (meta) meta.setAttribute('content', data.token);
+                            return data.token;
+                        }
+                    } catch (e) {}
+                    return null;
+                },
+
+                async posFetchJson(url) {
+                    if (Object.prototype.hasOwnProperty.call(this.posOptionsCache, url)) {
+                        return this.posOptionsCache[url];
+                    }
+                    const res = await fetch(url, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const raw = await res.text();
+                    let json = {};
+                    try { json = raw ? JSON.parse(raw) : {}; } catch (e) { json = {}; }
+                    if (res.ok && json && typeof json === 'object') {
+                        this.posOptionsCache[url] = json;
+                    }
+                    return json;
+                },
+
+                async posPostJson(url, payload, signal = null, _retried = false) {
+                    const res = await fetch(url, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        signal: signal || undefined,
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRF-TOKEN': this.csrfToken
+                        },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (res.status === 419 && !_retried) {
+                        await this.refreshCsrfToken();
+                        return this.posPostJson(url, payload, signal, true);
+                    }
+
+                    const raw = await res.text();
+                    let data = {};
+                    try { data = raw ? JSON.parse(raw) : {}; } catch (e) { data = {}; }
+                    return { res, data };
                 },
 
                 copyBankNumber(bank, number) {
@@ -2306,7 +2589,14 @@
                             cartSeq: this.cartSeq,
                             receiptCode: this.receiptCode,
                             guestName: this.guestName,
-                            guestPhone: this.guestPhone
+                            guestPhone: this.guestPhone,
+                            cetakiaCustomerId: this.cetakiaCustomerId,
+                            cetakiaCustomerCode: this.cetakiaCustomerCode,
+                            cetakiaUserId: this.cetakiaUserId,
+                            salesQuery: this.salesQuery,
+                            cetakiaTerms: this.cetakiaTerms,
+                            billTo: this.billTo,
+                            shipTo: this.shipTo
                         }));
                     } catch (e) {}
                 },
@@ -2331,7 +2621,235 @@
                         if (typeof data.guestPhone === 'string') {
                             this.guestPhone = data.guestPhone;
                         }
+                        if (typeof data.cetakiaCustomerId === 'string') {
+                            this.cetakiaCustomerId = data.cetakiaCustomerId;
+                        }
+                        if (typeof data.cetakiaCustomerCode === 'string') {
+                            this.cetakiaCustomerCode = data.cetakiaCustomerCode;
+                        }
+                        if (typeof data.cetakiaUserId === 'string' && data.cetakiaUserId) {
+                            this.cetakiaUserId = data.cetakiaUserId;
+                        }
+                        if (typeof data.salesQuery === 'string' && data.salesQuery) {
+                            this.salesQuery = data.salesQuery;
+                        }
+                        if (typeof data.cetakiaTerms === 'string') {
+                            this.cetakiaTerms = data.cetakiaTerms;
+                        }
+                        if (typeof data.billTo === 'string') {
+                            this.billTo = data.billTo;
+                        }
+                        if (typeof data.shipTo === 'string') {
+                            this.shipTo = data.shipTo;
+                        }
                     } catch (e) {}
+                },
+
+                get filteredSalesUsers() {
+                    const list = Array.isArray(this.salesUsers) ? this.salesUsers : [];
+                    const q = (this.salesQuery || '').trim().toLowerCase();
+                    if (!q) return list;
+                    const selected = list.find(s => String(s.id) === String(this.cetakiaUserId));
+                    const selectedLabel = selected ? `${selected.name} (${selected.role_name || selected.role || 'Sales'})`.toLowerCase() : '';
+                    if (selectedLabel && q === selectedLabel) return list;
+                    return list.filter(s => {
+                        const name = String(s.name || '').toLowerCase();
+                        const role = String(s.role_name || s.role || '').toLowerCase();
+                        return name.includes(q) || role.includes(q);
+                    });
+                },
+
+                onSalesInput() {
+                    this.cetakiaUserId = '';
+                    this.salesDropdownOpen = true;
+                },
+
+                selectSalesUser(sales) {
+                    this.cetakiaUserId = String(sales.id || '');
+                    this.salesQuery = `${sales.name} (${sales.role_name || sales.role || 'Sales'})`;
+                    this.salesDropdownOpen = false;
+                },
+
+                clearSalesSelection() {
+                    this.cetakiaUserId = '';
+                    this.salesQuery = '';
+                    this.salesDropdownOpen = true;
+                },
+
+                async submitCetakiaQuotation() {
+                    if (this.sendingQuotation) return;
+                    if (!this.cart || this.cart.length === 0) {
+                        this.quotationFeedback = { type: 'error', message: 'Keranjang pesanan masih kosong.', code: '' };
+                        return;
+                    }
+                    if (!this.cetakiaCustomerId) {
+                        this.quotationFeedback = { type: 'error', message: 'Pilih Pelanggan Cetakia terlebih dahulu dari dropdown pencarian.', code: '' };
+                        return;
+                    }
+                    if (!this.cetakiaUserId) {
+                        this.quotationFeedback = { type: 'error', message: 'Pilih Sales / PIC Penanggung Jawab terlebih dahulu.', code: '' };
+                        return;
+                    }
+                    const bill = (this.billTo || '').trim();
+                    const ship = (this.shipTo || '').trim();
+                    if (!bill || !ship) {
+                        this.quotationFeedback = { type: 'error', message: 'Alamat Penagihan (Bill To) dan Pengiriman (Ship To) wajib diisi.', code: '' };
+                        return;
+                    }
+
+                    this.sendingQuotation = true;
+                    this.quotationFeedback = { type: '', message: '', code: '' };
+
+                    const dates = this.getDefaultQuotationDates();
+                    const selectedSales = (this.salesUsers || []).find(s => String(s.id) === String(this.cetakiaUserId));
+                    const salesName = selectedSales ? String(selectedSales.name || '') : (this.salesQuery || '').trim();
+
+                    const mappedItems = this.cart.map(it => {
+                        const rawName = String(it.name || 'Produk Cetak');
+                        const specsStr = String(it.specs || rawName);
+                        const lowerCtx = (rawName + ' ' + specsStr + ' ' + (it.tag || '')).toLowerCase();
+                        let itemName = rawName;
+                        if (lowerCtx.includes('kalender') || lowerCtx.includes('calendar')) {
+                            itemName = lowerCtx.includes('meja') ? 'Desk Calendar' : 'Wall Calendar';
+                        }
+                        const firstSpec = specsStr.split('·')[0]?.trim() || rawName;
+                        const qtyVal = Math.max(0.01, Number(it.qty) || 1);
+                        const amountVal = Math.round((Number(it.subtotal) || 0) * 100) / 100;
+                        const priceVal = Math.round((amountVal / qtyVal) * 100) / 100;
+
+                        return {
+                            type: 'product',
+                            item: itemName,
+                            material_name: firstSpec,
+                            category: String(it.tag || ''),
+                            description: specsStr,
+                            unit: String(it.unit || 'pcs'),
+                            qty: qtyVal,
+                            price: priceVal,
+                            amount: amountVal,
+                            technical_details: it
+                        };
+                    });
+
+                    try {
+                        const { res, data } = await this.posPostJson(`{{ route('pos_cetakia_quotation_store') }}`, {
+                            customer_id: this.cetakiaCustomerId,
+                            customer_name: (this.guestName || '').trim() || 'Pelanggan Cetakia',
+                            customer_phone: (this.guestPhone || '').trim() || null,
+                            user_id: this.cetakiaUserId,
+                            sales_name: salesName,
+                            quotation_date: dates.quotation_date,
+                            quotation_expired: dates.quotation_expired,
+                            bill_to: bill,
+                            ship_to: ship,
+                            terms: parseInt(this.cetakiaTerms || '0', 10) || 0,
+                            notes: `POS Self-Order (${this.receiptCode})`,
+                            estimation_type: 'multi_product',
+                            price_type: 'general',
+                            sub_total: this.cartTotal,
+                            discount_enabled: false,
+                            tax_enabled: false,
+                            grand_total: this.cartTotal,
+                            items: mappedItems
+                        });
+
+                        if (res.ok && data.success) {
+                            const qCode = data?.data?.quotation_code || data?.data?.quotation?.quotation_code || data?.estimation_code || 'Berhasil';
+                            this.quotationFeedback = {
+                                type: 'success',
+                                message: 'Pesanan POS berhasil dikirim ke Quotation Cetakia.',
+                                code: qCode
+                            };
+                        } else {
+                            this.quotationFeedback = {
+                                type: 'error',
+                                message: data?.message || 'Gagal mengirim quotation ke Cetakia. Periksa kembali data Anda.',
+                                code: ''
+                            };
+                        }
+                    } catch (e) {
+                        this.quotationFeedback = {
+                            type: 'error',
+                            message: 'Terjadi gangguan koneksi saat mengirim ke Cetakia.',
+                            code: ''
+                        };
+                    } finally {
+                        this.sendingQuotation = false;
+                    }
+                },
+
+                openCustomerDropdown() {
+                    this.custDropdownOpen = true;
+                    if (this.custResults.length === 0 && !this.custLoading) {
+                        this.fetchCetakiaCustomers(1, false);
+                    }
+                },
+
+                onCustomerInput() {
+                    this.cetakiaCustomerId = '';
+                    this.cetakiaCustomerCode = '';
+                    this.custDropdownOpen = true;
+                    clearTimeout(this.custSearchTimer);
+                    this.custSearchTimer = setTimeout(() => {
+                        this.fetchCetakiaCustomers(1, false);
+                    }, 260);
+                },
+
+                async fetchCetakiaCustomers(page = 1, append = false) {
+                    this.custLoading = true;
+                    this.custPage = page;
+                    try {
+                        const q = encodeURIComponent((this.guestName || '').trim());
+                        const res = await fetch(`{{ route('pos_cetakia_customers') }}?page=${page}&limit=25&keyword=${q}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        const data = await res.json();
+                        const rows = Array.isArray(data.results) ? data.results : [];
+                        this.custResults = append ? [...this.custResults, ...rows] : rows;
+                        this.custHasMore = Boolean(data.pagination?.more);
+                    } catch (e) {
+                        if (!append) this.custResults = [];
+                        this.custHasMore = false;
+                    } finally {
+                        this.custLoading = false;
+                    }
+                },
+
+                selectCetakiaCustomer(cust) {
+                    this.cetakiaCustomerId = String(cust.id || '');
+                    this.cetakiaCustomerCode = String(cust.customer_code || '');
+                    this.guestName = String(cust.name || '');
+                    const fallbackAddr = String(cust.bill_to || '').trim() || this.guestName;
+                    this.billTo = fallbackAddr;
+                    this.shipTo = String(cust.ship_to || '').trim() || fallbackAddr;
+                    this.custDropdownOpen = false;
+                },
+
+                clearCustomerSelection() {
+                    this.cetakiaCustomerId = '';
+                    this.cetakiaCustomerCode = '';
+                    this.guestName = '';
+                    this.billTo = '';
+                    this.shipTo = '';
+                    this.fetchCetakiaCustomers(1, false);
+                },
+
+                copyBillToShipTo() {
+                    this.shipTo = this.billTo;
+                    this.copiedAddress = true;
+                    setTimeout(() => {
+                        this.copiedAddress = false;
+                    }, 1400);
+                },
+
+                getDefaultQuotationDates() {
+                    const today = new Date();
+                    const exp = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+                    const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    return {
+                        quotation_date: fmt(today),
+                        quotation_expired: fmt(exp),
+                    };
                 },
 
                 getSlideIndex(prod) {
@@ -2356,6 +2874,57 @@
                         document.documentElement.requestFullscreen?.().catch(() => {});
                     } else {
                         document.exitFullscreen?.().catch(() => {});
+                    }
+                },
+
+                async reloadPage() {
+                    if (this.refreshingData) return;
+                    this.refreshingData = true;
+                    this.saveOrderState();
+                    try {
+                        this.posOptionsCache = {};
+                        this.posCalcCache = {};
+                        this.custResults = [];
+
+                        const res = await fetch(`{{ route('pos_refresh_data') }}`, {
+                            method: 'GET',
+                            credentials: 'same-origin',
+                            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (Array.isArray(data.posProducts)) this.products = data.posProducts;
+                            if (Array.isArray(data.posCategories)) this.categories = data.posCategories;
+                            if (data.merchPricing && typeof data.merchPricing === 'object') this.merchPricing = data.merchPricing;
+                            if (data.displayMasterData && typeof data.displayMasterData === 'object') this.displayMaster = data.displayMasterData;
+                            if (Array.isArray(data.salesUsers)) this.salesUsers = data.salesUsers;
+                            if (data.csrf_token) {
+                                this.csrfToken = data.csrf_token;
+                                const meta = document.querySelector('meta[name="csrf-token"]');
+                                if (meta) meta.setAttribute('content', data.csrf_token);
+                            }
+                            this.updateClock();
+                            this.refreshSuccessFlash = true;
+                            setTimeout(() => { this.refreshSuccessFlash = false; }, 1600);
+                        }
+                    } catch (e) {
+                        await this.refreshCsrfToken();
+                    } finally {
+                        this.refreshingData = false;
+                    }
+                },
+
+                copyQuotationCode() {
+                    const code = this.quotationFeedback?.code || '';
+                    if (!code) return;
+                    const mark = () => {
+                        this.copiedQuotationCode = true;
+                        setTimeout(() => { this.copiedQuotationCode = false; }, 1600);
+                    };
+                    if (navigator.clipboard?.writeText) {
+                        navigator.clipboard.writeText(code).then(mark).catch(mark);
+                    } else {
+                        mark();
                     }
                 },
 
@@ -2686,42 +3255,39 @@
                     this.displayForm.lfLamSizes = [];
                     this.displayForm.lfLamSizeId = '';
                     const locId = this.displayMaster.location_id || 54;
-                    try {
-                        const matParams = new URLSearchParams({
-                            location_id: locId,
-                            price_type: 'general',
-                            category_id: prod.category_id,
-                            category_name: 'Display',
-                            display_product_id: prod.display_id
-                        });
-                        const matRes = await fetch(`{{ route('user_get_materials') }}?${matParams}`, {
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        const matJson = await matRes.json();
+                    const matParams = new URLSearchParams({
+                        location_id: locId,
+                        price_type: 'general',
+                        category_id: prod.category_id,
+                        category_name: 'Display',
+                        display_product_id: prod.display_id
+                    });
+                    const lamParams = new URLSearchParams({
+                        location_id: locId,
+                        price_type: 'general',
+                        category_id: prod.category_id
+                    });
+
+                    const [matSettled, lamSettled] = await Promise.allSettled([
+                        this.posFetchJson(`{{ route('user_get_materials') }}?${matParams}`),
+                        this.posFetchJson(`{{ route('user_get_laminations') }}?${lamParams}`)
+                    ]);
+
+                    if (matSettled.status === 'fulfilled') {
+                        const matJson = matSettled.value;
                         this.displayForm.lfMaterials = Array.isArray(matJson.data) ? matJson.data : (Array.isArray(matJson) ? matJson : []);
                         if (this.displayForm.lfMaterials.length > 0) {
                             this.selectDisplayLfMaterial(this.displayForm.lfMaterials[0]);
                         }
-                    } catch (e) {
+                    } else {
                         this.displayCalc.error = 'Gagal memuat material display.';
-                    } finally {
-                        this.displayForm.lfMaterialsLoading = false;
                     }
+                    this.displayForm.lfMaterialsLoading = false;
 
-                    try {
-                        const lamParams = new URLSearchParams({
-                            location_id: locId,
-                            price_type: 'general',
-                            category_id: prod.category_id
-                        });
-                        const lamRes = await fetch(`{{ route('user_get_laminations') }}?${lamParams}`, {
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        if (lamRes.ok && (lamRes.headers.get('content-type') || '').includes('application/json')) {
-                            const lamJson = await lamRes.json();
-                            this.displayForm.lfLaminations = Array.isArray(lamJson.data) ? lamJson.data : (Array.isArray(lamJson) ? lamJson : []);
-                        }
-                    } catch (e) {
+                    if (lamSettled.status === 'fulfilled') {
+                        const lamJson = lamSettled.value;
+                        this.displayForm.lfLaminations = Array.isArray(lamJson.data) ? lamJson.data : (Array.isArray(lamJson) ? lamJson : []);
+                    } else {
                         this.displayForm.lfLaminations = [];
                     }
                 },
@@ -2746,10 +3312,7 @@
                                 price_type: 'general',
                                 lamination_id: lamId
                             });
-                            const res = await fetch(`{{ route('user_get_laminations_sizes') }}?${params}`, {
-                                headers: { 'Accept': 'application/json' }
-                            });
-                            const json = await res.json();
+                            const json = await this.posFetchJson(`{{ route('user_get_laminations_sizes') }}?${params}`);
                             this.displayForm.lfLamSizes = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
                             if (this.displayForm.lfLamSizes.length > 0) {
                                 this.displayForm.lfLamSizeId = this.displayForm.lfLamSizes[0].id;
@@ -2780,40 +3343,38 @@
                     this.displayForm.lfLaminationId = 'none';
                     this.displayForm.lfLamSizes = [];
                     this.displayForm.lfLamSizeId = '';
-                    try {
-                        const matParams = new URLSearchParams({
-                            location_id: this.displayMaster.location_id || 54,
-                            price_type: 'general',
-                            category_id: prod.category_id
-                        });
-                        const matRes = await fetch(`{{ route('user_get_materials') }}?${matParams}`, {
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        const matJson = await matRes.json();
+                    const locId = this.displayMaster.location_id || 54;
+                    const matParams = new URLSearchParams({
+                        location_id: locId,
+                        price_type: 'general',
+                        category_id: prod.category_id
+                    });
+                    const lamParams = new URLSearchParams({
+                        location_id: locId,
+                        price_type: 'general',
+                        category_id: prod.category_id
+                    });
+
+                    const [matSettled, lamSettled] = await Promise.allSettled([
+                        this.posFetchJson(`{{ route('user_get_materials') }}?${matParams}`),
+                        this.posFetchJson(`{{ route('user_get_laminations') }}?${lamParams}`)
+                    ]);
+
+                    if (lamSettled.status === 'fulfilled') {
+                        const lamJson = lamSettled.value;
+                        this.displayForm.lfLaminations = Array.isArray(lamJson.data) ? lamJson.data : (Array.isArray(lamJson) ? lamJson : []);
+                    }
+
+                    if (matSettled.status === 'fulfilled') {
+                        const matJson = matSettled.value;
                         this.displayForm.lfMaterials = Array.isArray(matJson.data) ? matJson.data : (Array.isArray(matJson) ? matJson : []);
+                        this.displayForm.lfMaterialsLoading = false;
                         if (this.displayForm.lfMaterials.length > 0) {
                             await this.selectLfRollMaterial(this.displayForm.lfMaterials[0]);
                         }
-                    } catch (e) {
-                        this.displayCalc.error = 'Gagal memuat material Large Format.';
-                    } finally {
+                    } else {
                         this.displayForm.lfMaterialsLoading = false;
-                    }
-                    try {
-                        const lamParams = new URLSearchParams({
-                            location_id: this.displayMaster.location_id || 54,
-                            price_type: 'general',
-                            category_id: prod.category_id
-                        });
-                        const lamRes = await fetch(`{{ route('user_get_laminations') }}?${lamParams}`, {
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        if (lamRes.ok && (lamRes.headers.get('content-type') || '').includes('application/json')) {
-                            const lamJson = await lamRes.json();
-                            this.displayForm.lfLaminations = Array.isArray(lamJson.data) ? lamJson.data : (Array.isArray(lamJson) ? lamJson : []);
-                        }
-                    } catch (e) {
-                        this.displayForm.lfLaminations = [];
+                        this.displayCalc.error = 'Gagal memuat material Large Format.';
                     }
                 },
 
@@ -2828,10 +3389,7 @@
                             category_id: this.selectedProduct?.category_id || '',
                             material_id: mat.id
                         });
-                        const res = await fetch(`{{ route('user_get_material_sizes') }}?${params}`, {
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        const json = await res.json();
+                        const json = await this.posFetchJson(`{{ route('user_get_material_sizes') }}?${params}`);
                         this.displayForm.lfRollMaterialSizes = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
                         if (this.displayForm.lfRollMaterialSizes.length > 0) {
                             this.displayForm.lfRollMaterialSizeId = this.displayForm.lfRollMaterialSizes[0].id;
@@ -2862,10 +3420,7 @@
                     this.displayForm.a3SheetCuttings = [];
                     this.displayForm.a3SheetMaterialId = null;
                     try {
-                        const res = await fetch(`{{ route('pos_a3plus_options') }}?category_id=${encodeURIComponent(prod.category_id || '')}&engine_id=${encodeURIComponent(prod.engine_id || '')}`, {
-                            headers: { 'Accept': 'application/json' }
-                        });
-                        const json = await res.json();
+                        const json = await this.posFetchJson(`{{ route('pos_a3plus_options') }}?category_id=${encodeURIComponent(prod.category_id || '')}&engine_id=${encodeURIComponent(prod.engine_id || '')}`);
                         this.displayForm.a3SheetMaterials = Array.isArray(json.materials) ? json.materials : [];
                         this.displayForm.a3SheetLaminations = Array.isArray(json.laminations) ? json.laminations : [];
                         this.displayForm.a3SheetCuttings = Array.isArray(json.cuttings) ? json.cuttings : [];
@@ -2892,8 +3447,7 @@
                             display_product_id: prod.display_id,
                             print_color: 'fc'
                         });
-                        const res = await fetch(`{{ route('user_get_materials_a3plus') }}?${params}`);
-                        const json = await res.json();
+                        const json = await this.posFetchJson(`{{ route('user_get_materials_a3plus') }}?${params}`);
                         this.displayForm.a3Materials = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
                         if (this.displayForm.a3Materials.length > 0) {
                             this.displayForm.a3MaterialId = this.displayForm.a3Materials[0].id;
@@ -2908,7 +3462,7 @@
 
                 scheduleDisplayCalc() {
                     clearTimeout(this.displayCalcTimer);
-                    this.displayCalcTimer = setTimeout(() => this.calculateDisplayRemote(), 180);
+                    this.displayCalcTimer = setTimeout(() => this.calculateDisplayRemote(), 120);
                 },
 
                 async calculateDisplayRemote() {
@@ -3058,22 +3612,30 @@
                             };
                         }
 
-                        const res = await fetch(url, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Accept': 'application/json',
-                                'X-CSRF-TOKEN': this.csrfToken
-                            },
-                            body: JSON.stringify(payload)
-                        });
-                        const json = await res.json();
+                        if (this.displayCalcAbort) {
+                            try { this.displayCalcAbort.abort(); } catch (e) {}
+                        }
+                        const cacheKey = url + '|' + JSON.stringify(payload);
+                        let res = { ok: true };
+                        let json = this.posCalcCache[cacheKey];
+
+                        if (!json) {
+                            this.displayCalcAbort = new AbortController();
+                            const postOut = await this.posPostJson(url, payload, this.displayCalcAbort.signal);
+                            res = postOut.res;
+                            json = postOut.data;
+                        }
                         if (seq !== this.displayCalcSeq) return;
 
                         if (!res.ok || !json.success || !json.data) {
                             this.displayCalc.subtotal = 0;
                             this.displayCalc.error = json.message || 'Gagal menghitung estimasi.';
                             return;
+                        }
+                        if (!this.posCalcCache[cacheKey]) {
+                            const keys = Object.keys(this.posCalcCache);
+                            if (keys.length >= 60) delete this.posCalcCache[keys[0]];
+                            this.posCalcCache[cacheKey] = json;
                         }
 
                         const d = json.data;
@@ -3246,6 +3808,7 @@
                             }
                         }
                     } catch (err) {
+                        if (err && err.name === 'AbortError') return;
                         if (seq === this.displayCalcSeq) {
                             this.displayCalc.subtotal = 0;
                             this.displayCalc.error = 'Terjadi kesalahan saat menghitung estimasi.';
@@ -3837,6 +4400,17 @@
                     this.cartSeq = 1;
                     this.guestName = '';
                     this.guestPhone = '';
+                    this.cetakiaCustomerId = '';
+                    this.cetakiaCustomerCode = '';
+                    const defSales = this.salesUsers?.[0];
+                    this.cetakiaUserId = defSales?.id || '';
+                    this.salesQuery = defSales ? `${defSales.name} (${defSales.role_name || defSales.role || 'Sales'})` : '';
+                    this.salesDropdownOpen = false;
+                    this.quotationFeedback = { type: '', message: '', code: '' };
+                    this.cetakiaTerms = '0';
+                    this.billTo = '';
+                    this.shipTo = '';
+                    this.custDropdownOpen = false;
                     this.receiptCode = '#POS-' + String(Math.floor(100 + Math.random() * 900));
                     this.searchQuery = '';
                     this.activeCategory = 'all';

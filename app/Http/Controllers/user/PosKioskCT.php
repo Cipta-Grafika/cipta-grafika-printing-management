@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\user;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\admin\CetakiaQuotationCT;
+use App\Services\CetakiaApiService;
 use App\Support\A3PlusImposition;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,11 +13,39 @@ use Illuminate\Support\Facades\DB;
 
 class PosKioskCT extends Controller
 {
+    protected CetakiaApiService $cetakiaService;
+
+    public function __construct(CetakiaApiService $cetakiaService)
+    {
+        $this->cetakiaService = $cetakiaService;
+    }
     /**
      * Render the standalone touchscreen POS Self-Order Kiosk view
      * populated with live database products and their sample gallery images.
      */
     public function index(): Response
+    {
+        return response()
+            ->view('pos.index', $this->buildKioskPayload())
+            ->header('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    }
+
+    /**
+     * Return fresh POS catalog, pricing masters, sales users, and CSRF token
+     * so kiosk staff can refresh data in-place without exiting fullscreen.
+     */
+    public function refreshData(): JsonResponse
+    {
+        return response()->json(array_merge([
+            'success' => true,
+            'csrf_token' => csrf_token(),
+        ], $this->buildKioskPayload()));
+    }
+
+    /**
+     * Build live POS catalog, categories, pricing masters, and Cetakia sales users.
+     */
+    private function buildKioskPayload(): array
     {
         // 1. Fetch all active display/merchandise/corporate/form products
         $displayRows = DB::table('m_display_products as p')
@@ -304,14 +334,20 @@ class PosKioskCT extends Controller
                 ->get(),
         ];
 
-        return response()
-            ->view('pos.index', [
-                'posProducts' => $products,
-                'posCategories' => $categories,
-                'merchPricing' => $merchPricing,
-                'displayMasterData' => $displayMasterData,
-            ])
-            ->header('X-Robots-Tag', 'noindex, nofollow, noarchive');
+        $salesUsers = [];
+        try {
+            $salesUsers = $this->cetakiaService->getSalesUsers();
+        } catch (\Throwable $e) {
+            $salesUsers = [];
+        }
+
+        return [
+            'posProducts' => $products,
+            'posCategories' => $categories,
+            'merchPricing' => $merchPricing,
+            'displayMasterData' => $displayMasterData,
+            'salesUsers' => $salesUsers,
+        ];
     }
 
     /**
@@ -474,6 +510,36 @@ class PosKioskCT extends Controller
             'materials' => $materials,
             'laminations' => $laminations,
             'cuttings' => $formattedCuttings,
+        ]);
+    }
+
+    /**
+     * Return paginated/searchable Cetakia customers for POS receipt/quotation form.
+     */
+    public function cetakiaCustomers(Request $request): JsonResponse
+    {
+        $page = max(1, (int) $request->input('page', 1));
+        $limit = max(1, min(100, (int) $request->input('limit', 30)));
+        $keyword = (string) ($request->input('keyword') ?? $request->input('q') ?? '');
+
+        return response()->json($this->cetakiaService->getCustomersPaginated($page, $limit, $keyword));
+    }
+
+    /**
+     * Dispatch POS multi-item cart to Cetakia Quotation via shared CetakiaQuotationCT::store().
+     */
+    public function sendQuotation(Request $request): JsonResponse
+    {
+        return app(CetakiaQuotationCT::class)->store($request);
+    }
+
+    /**
+     * Refresh CSRF token for long-running POS kiosk tabs to prevent HTTP 419 mismatches.
+     */
+    public function csrfToken(): JsonResponse
+    {
+        return response()->json([
+            'token' => csrf_token(),
         ]);
     }
 }
