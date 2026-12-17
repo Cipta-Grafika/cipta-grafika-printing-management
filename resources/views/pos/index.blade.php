@@ -457,16 +457,16 @@
                                 <div class="flex items-start justify-between gap-1.5">
                                     <h4 class="text-xs font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-1"
                                         x-text="(idx + 1) + '. ' + item.name"></h4>
-                                    <div class="flex items-center gap-0.5 shrink-0">
+                                    <div class="flex items-center gap-1.5 shrink-0">
                                         <button type="button" @click="editCartItem(item)" title="Edit spesifikasi &amp; jumlah"
                                             aria-label="Edit item"
-                                            class="p-1 rounded-md text-slate-400 hover:text-accent hover:bg-accent/10 transition cursor-pointer">
-                                            <i class="bi bi-pencil-square text-[11px]"></i>
+                                            class="w-7 h-7 rounded-lg border border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-white/[0.04] text-slate-500 dark:text-slate-300 hover:border-accent/60 hover:bg-accent/15 hover:text-accent dark:hover:border-accent/60 dark:hover:bg-accent/20 dark:hover:text-accent hover:shadow-sm active:scale-95 flex items-center justify-center transition-all duration-150 cursor-pointer">
+                                            <i class="bi bi-pencil-square text-xs"></i>
                                         </button>
                                         <button type="button" @click="removeCartItem(item.uid)" title="Hapus item"
                                             aria-label="Hapus item"
-                                            class="p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer">
-                                            <i class="bi bi-trash3 text-[11px]"></i>
+                                            class="w-7 h-7 rounded-lg border border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-white/[0.04] text-slate-500 dark:text-slate-300 hover:border-red-500/50 hover:bg-red-500/15 hover:text-red-600 dark:hover:border-red-400/50 dark:hover:bg-red-500/20 dark:hover:text-red-400 hover:shadow-sm active:scale-95 flex items-center justify-center transition-all duration-150 cursor-pointer">
+                                            <i class="bi bi-trash3 text-xs"></i>
                                         </button>
                                     </div>
                                 </div>
