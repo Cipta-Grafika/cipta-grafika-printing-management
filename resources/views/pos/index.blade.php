@@ -2707,10 +2707,20 @@
                     const mappedItems = this.cart.map(it => {
                         const rawName = String(it.name || 'Produk Cetak');
                         const specsStr = String(it.specs || rawName);
+                        const specsLower = specsStr.toLowerCase();
                         const lowerCtx = (rawName + ' ' + specsStr + ' ' + (it.tag || '')).toLowerCase();
                         let itemName = rawName;
-                        if (lowerCtx.includes('kalender') || lowerCtx.includes('calendar')) {
-                            itemName = lowerCtx.includes('meja') ? 'Desk Calendar' : 'Wall Calendar';
+                        if (it.previewPayload?.kind === 'calendar' || lowerCtx.includes('kalender') || lowerCtx.includes('calendar')) {
+                            const calType = it.previewPayload?.calendarType;
+                            if (calType === 'meja') {
+                                itemName = 'Desk Calendar';
+                            } else if (calType === 'dinding') {
+                                itemName = 'Wall Calendar';
+                            } else {
+                                itemName = (specsLower.includes('kalender meja') || specsLower.includes('desk calendar'))
+                                    ? 'Desk Calendar'
+                                    : 'Wall Calendar';
+                            }
                         }
                         const firstSpec = specsStr.split('·')[0]?.trim() || rawName;
                         const qtyVal = Math.max(0.01, Number(it.qty) || 1);
