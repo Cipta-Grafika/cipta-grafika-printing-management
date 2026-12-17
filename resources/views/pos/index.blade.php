@@ -457,10 +457,18 @@
                                 <div class="flex items-start justify-between gap-1.5">
                                     <h4 class="text-xs font-extrabold text-slate-900 dark:text-white leading-snug line-clamp-1"
                                         x-text="(idx + 1) + '. ' + item.name"></h4>
-                                    <button type="button" @click="removeCartItem(item.uid)" title="Hapus item"
-                                        class="p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer shrink-0">
-                                        <i class="bi bi-trash3 text-[11px]"></i>
-                                    </button>
+                                    <div class="flex items-center gap-0.5 shrink-0">
+                                        <button type="button" @click="editCartItem(item)" title="Edit spesifikasi &amp; jumlah"
+                                            aria-label="Edit item"
+                                            class="p-1 rounded-md text-slate-400 hover:text-accent hover:bg-accent/10 transition cursor-pointer">
+                                            <i class="bi bi-pencil-square text-[11px]"></i>
+                                        </button>
+                                        <button type="button" @click="removeCartItem(item.uid)" title="Hapus item"
+                                            aria-label="Hapus item"
+                                            class="p-1 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-500/10 transition cursor-pointer">
+                                            <i class="bi bi-trash3 text-[11px]"></i>
+                                        </button>
+                                    </div>
                                 </div>
                                 <p class="text-[10.5px] text-slate-500 dark:text-slate-300/80 line-clamp-2 leading-snug" x-text="item.specs"></p>
                                 <div class="flex items-center justify-between gap-2 pt-1">
@@ -519,7 +527,7 @@
     <!-- MODAL: KONFIGURATOR MERCHANDISE REAL-TIME & MULTI-ITEM -->
     <div x-show="selectedProduct !== null" x-cloak
         class="no-print fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5"
-        @click.self="selectedProduct = null">
+        @click.self="closeProductModal()">
         <div class="w-full max-w-2xl max-h-[92vh] flex flex-col rounded-2xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-2xl overflow-hidden">
             <!-- Modal Header -->
             <div class="flex items-start justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-white/10 shrink-0">
@@ -533,7 +541,7 @@
                         <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white truncate" x-text="selectedProduct?.name"></h3>
                     </div>
                 </div>
-                <button type="button" @click="selectedProduct = null"
+                <button type="button" @click="closeProductModal()"
                     class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white flex items-center justify-center hover:bg-red-500 hover:text-white transition cursor-pointer shrink-0">
                     <i class="bi bi-x-lg text-sm"></i>
                 </button>
@@ -1680,7 +1688,7 @@
                             : (displayCalc.loading ? '...' : formatRp(displayCalc.subtotal))"></strong>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" @click="selectedProduct = null"
+                    <button type="button" @click="closeProductModal()"
                         class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 text-xs font-bold text-slate-700 dark:text-white cursor-pointer">
                         Batal
                     </button>
@@ -1688,8 +1696,8 @@
                         :disabled="selectedProduct?.display_engine_type && (displayCalc.loading || !(displayCalc.subtotal > 0))"
                         @click="selectedProduct?.merch_type ? addConfiguredMerchToCart() : addConfiguredDisplayToCart()"
                         class="px-5 py-3 rounded-xl bg-accent text-white text-xs sm:text-sm font-extrabold hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed transition cursor-pointer flex items-center gap-1.5 shadow-md shadow-accent/20">
-                        <i class="bi bi-plus-circle-fill"></i>
-                        <span>Tambah ke Pesanan</span>
+                        <i class="bi" :class="editingCartUid ? 'bi-check-circle-fill' : 'bi-plus-circle-fill'"></i>
+                        <span x-text="editingCartUid ? 'Simpan Perubahan' : 'Tambah ke Pesanan'"></span>
                     </button>
                 </div>
             </div>
@@ -2327,6 +2335,7 @@
                 activeCategory: 'all',
                 searchQuery: '',
                 selectedProduct: null,
+                editingCartUid: null,
                 sampleQty: 1,
                 showReceiptModal: false,
                 cart: [],
@@ -3262,7 +3271,7 @@
                     this.scheduleDisplayCalc();
                 },
 
-                async loadDisplayLfOptions(prod) {
+                async loadDisplayLfOptions(prod, savedDf = null) {
                     this.displayForm.lfMaterialsLoading = true;
                     this.displayForm.lfMaterials = [];
                     this.displayForm.lfMaterialId = null;
@@ -3289,22 +3298,35 @@
                         this.posFetchJson(`{{ route('user_get_laminations') }}?${lamParams}`)
                     ]);
 
+                    if (lamSettled.status === 'fulfilled') {
+                        const lamJson = lamSettled.value;
+                        this.displayForm.lfLaminations = Array.isArray(lamJson.data) ? lamJson.data : (Array.isArray(lamJson) ? lamJson : []);
+                    } else {
+                        this.displayForm.lfLaminations = [];
+                    }
+
                     if (matSettled.status === 'fulfilled') {
                         const matJson = matSettled.value;
                         this.displayForm.lfMaterials = Array.isArray(matJson.data) ? matJson.data : (Array.isArray(matJson) ? matJson : []);
                         if (this.displayForm.lfMaterials.length > 0) {
-                            this.selectDisplayLfMaterial(this.displayForm.lfMaterials[0]);
+                            const matchedMat = (savedDf?.lfMaterialId != null)
+                                ? this.displayForm.lfMaterials.find(m => String(m.id) === String(savedDf.lfMaterialId))
+                                : null;
+                            this.selectDisplayLfMaterial(matchedMat || this.displayForm.lfMaterials[0]);
                         }
                     } else {
                         this.displayCalc.error = 'Gagal memuat material display.';
                     }
                     this.displayForm.lfMaterialsLoading = false;
 
-                    if (lamSettled.status === 'fulfilled') {
-                        const lamJson = lamSettled.value;
-                        this.displayForm.lfLaminations = Array.isArray(lamJson.data) ? lamJson.data : (Array.isArray(lamJson) ? lamJson : []);
-                    } else {
-                        this.displayForm.lfLaminations = [];
+                    if (savedDf) {
+                        this.displayForm.qty = Math.max(1, parseInt(savedDf.qty, 10) || 1);
+                        this.displayForm.notes = String(savedDf.notes || '');
+                        if (savedDf.lfLaminationId && savedDf.lfLaminationId !== 'none') {
+                            await this.selectDisplayLfLamination(savedDf.lfLaminationId, savedDf.lfLamSizeId);
+                        } else {
+                            this.scheduleDisplayCalc();
+                        }
                     }
                 },
 
@@ -3316,7 +3338,7 @@
                     this.scheduleDisplayCalc();
                 },
 
-                async selectDisplayLfLamination(lamId) {
+                async selectDisplayLfLamination(lamId, preferredLamSizeId = null) {
                     this.displayForm.lfLaminationId = lamId;
                     this.displayForm.lfLamSizes = [];
                     this.displayForm.lfLamSizeId = '';
@@ -3331,7 +3353,10 @@
                             const json = await this.posFetchJson(`{{ route('user_get_laminations_sizes') }}?${params}`);
                             this.displayForm.lfLamSizes = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
                             if (this.displayForm.lfLamSizes.length > 0) {
-                                this.displayForm.lfLamSizeId = this.displayForm.lfLamSizes[0].id;
+                                const matchedSize = (preferredLamSizeId != null && preferredLamSizeId !== '')
+                                    ? this.displayForm.lfLamSizes.find(s => String(s.id) === String(preferredLamSizeId))
+                                    : null;
+                                this.displayForm.lfLamSizeId = matchedSize ? matchedSize.id : this.displayForm.lfLamSizes[0].id;
                             }
                         } catch (e) {}
                     }
@@ -3349,7 +3374,7 @@
                     this.scheduleDisplayCalc();
                 },
 
-                async loadLfRollOptions(prod) {
+                async loadLfRollOptions(prod, savedDf = null) {
                     this.displayForm.lfMaterialsLoading = true;
                     this.displayForm.lfMaterials = [];
                     this.displayForm.lfMaterialId = null;
@@ -3386,15 +3411,30 @@
                         this.displayForm.lfMaterials = Array.isArray(matJson.data) ? matJson.data : (Array.isArray(matJson) ? matJson : []);
                         this.displayForm.lfMaterialsLoading = false;
                         if (this.displayForm.lfMaterials.length > 0) {
-                            await this.selectLfRollMaterial(this.displayForm.lfMaterials[0]);
+                            const matchedMat = (savedDf?.lfMaterialId != null)
+                                ? this.displayForm.lfMaterials.find(m => String(m.id) === String(savedDf.lfMaterialId))
+                                : null;
+                            await this.selectLfRollMaterial(matchedMat || this.displayForm.lfMaterials[0], savedDf?.lfRollMaterialSizeId || null);
                         }
                     } else {
                         this.displayForm.lfMaterialsLoading = false;
                         this.displayCalc.error = 'Gagal memuat material Large Format.';
                     }
+
+                    if (savedDf) {
+                        this.displayForm.notes = String(savedDf.notes || '');
+                        if (Array.isArray(savedDf.lfRollSizes) && savedDf.lfRollSizes.length > 0) {
+                            this.displayForm.lfRollSizes = JSON.parse(JSON.stringify(savedDf.lfRollSizes));
+                        }
+                        if (savedDf.lfLaminationId && savedDf.lfLaminationId !== 'none') {
+                            await this.selectDisplayLfLamination(savedDf.lfLaminationId, savedDf.lfLamSizeId);
+                        } else {
+                            this.scheduleDisplayCalc();
+                        }
+                    }
                 },
 
-                async selectLfRollMaterial(mat) {
+                async selectLfRollMaterial(mat, preferredSizeId = null) {
                     this.displayForm.lfMaterialId = mat.id;
                     this.displayForm.lfRollMaterialSizes = [];
                     this.displayForm.lfRollMaterialSizeId = null;
@@ -3408,7 +3448,10 @@
                         const json = await this.posFetchJson(`{{ route('user_get_material_sizes') }}?${params}`);
                         this.displayForm.lfRollMaterialSizes = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
                         if (this.displayForm.lfRollMaterialSizes.length > 0) {
-                            this.displayForm.lfRollMaterialSizeId = this.displayForm.lfRollMaterialSizes[0].id;
+                            const matchedSize = (preferredSizeId != null)
+                                ? this.displayForm.lfRollMaterialSizes.find(s => String(s.id) === String(preferredSizeId))
+                                : null;
+                            this.displayForm.lfRollMaterialSizeId = matchedSize ? matchedSize.id : this.displayForm.lfRollMaterialSizes[0].id;
                             this.scheduleDisplayCalc();
                         }
                     } catch (e) {
@@ -3429,7 +3472,7 @@
                     this.scheduleDisplayCalc();
                 },
 
-                async loadA3PlusSheetOptions(prod) {
+                async loadA3PlusSheetOptions(prod, savedDf = null) {
                     this.displayForm.a3SheetLoading = true;
                     this.displayForm.a3SheetMaterials = [];
                     this.displayForm.a3SheetLaminations = [];
@@ -3441,7 +3484,24 @@
                         this.displayForm.a3SheetLaminations = Array.isArray(json.laminations) ? json.laminations : [];
                         this.displayForm.a3SheetCuttings = Array.isArray(json.cuttings) ? json.cuttings : [];
                         if (this.displayForm.a3SheetMaterials.length > 0) {
-                            this.displayForm.a3SheetMaterialId = this.displayForm.a3SheetMaterials[0].id;
+                            const matchedMat = (savedDf?.a3SheetMaterialId != null)
+                                ? this.displayForm.a3SheetMaterials.find(m => String(m.id) === String(savedDf.a3SheetMaterialId))
+                                : null;
+                            this.displayForm.a3SheetMaterialId = matchedMat ? matchedMat.id : this.displayForm.a3SheetMaterials[0].id;
+                        }
+                        if (savedDf) {
+                            this.displayForm.a3SheetMode = savedDf.a3SheetMode || 'layout';
+                            this.displayForm.a3SheetPrintSide = String(savedDf.a3SheetPrintSide || '1');
+                            this.displayForm.a3SheetQty = Math.max(1, parseInt(savedDf.a3SheetQty, 10) || 10);
+                            this.displayForm.a3SheetLamination = savedDf.a3SheetLamination || 'none';
+                            this.displayForm.a3SheetCutting = savedDf.a3SheetCutting || 'none';
+                            this.displayForm.a3SheetPotongOverride = savedDf.a3SheetPotongOverride || '';
+                            this.displayForm.notes = String(savedDf.notes || '');
+                            if (Array.isArray(savedDf.a3SheetSizes) && savedDf.a3SheetSizes.length > 0) {
+                                this.displayForm.a3SheetSizes = JSON.parse(JSON.stringify(savedDf.a3SheetSizes));
+                            }
+                        }
+                        if (this.displayForm.a3SheetMaterialId) {
                             this.scheduleDisplayCalc();
                         }
                     } catch (err) {
@@ -3451,7 +3511,7 @@
                     }
                 },
 
-                async loadDisplayA3Options(prod) {
+                async loadDisplayA3Options(prod, savedDf = null) {
                     this.displayForm.a3MaterialsLoading = true;
                     this.displayForm.a3Materials = [];
                     this.displayForm.a3MaterialId = null;
@@ -3466,7 +3526,17 @@
                         const json = await this.posFetchJson(`{{ route('user_get_materials_a3plus') }}?${params}`);
                         this.displayForm.a3Materials = Array.isArray(json.data) ? json.data : (Array.isArray(json) ? json : []);
                         if (this.displayForm.a3Materials.length > 0) {
-                            this.displayForm.a3MaterialId = this.displayForm.a3Materials[0].id;
+                            const matchedMat = (savedDf?.a3MaterialId != null)
+                                ? this.displayForm.a3Materials.find(m => String(m.id) === String(savedDf.a3MaterialId))
+                                : null;
+                            this.displayForm.a3MaterialId = matchedMat ? matchedMat.id : this.displayForm.a3Materials[0].id;
+                        }
+                        if (savedDf) {
+                            this.displayForm.a3PrintSide = String(savedDf.a3PrintSide || '1');
+                            this.displayForm.qty = Math.max(1, parseInt(savedDf.qty, 10) || 1);
+                            this.displayForm.notes = String(savedDf.notes || '');
+                        }
+                        if (this.displayForm.a3MaterialId) {
                             this.scheduleDisplayCalc();
                         }
                     } catch (e) {
@@ -3840,8 +3910,8 @@
                     if (!this.selectedProduct || !this.selectedProduct.display_engine_type || !(this.displayCalc.subtotal > 0)) return;
                     const p = this.selectedProduct;
                     const noteStr = this.displayForm.notes.trim();
-                    this.cart.push({
-                        uid: this.cartSeq++,
+                    const itemObj = {
+                        uid: this.editingCartUid !== null ? this.editingCartUid : this.cartSeq++,
                         productId: p.id,
                         image: (p.images && p.images.length > 0) ? p.images[0] : null,
                         name: p.name,
@@ -3850,10 +3920,59 @@
                         qty: this.displayCalc.qty,
                         unit: this.displayCalc.unit,
                         subtotal: this.displayCalc.subtotal,
-                        previewPayload: this.displayCalc.previewPayload ? JSON.parse(JSON.stringify(this.displayCalc.previewPayload)) : null
-                    });
+                        previewPayload: this.displayCalc.previewPayload ? JSON.parse(JSON.stringify(this.displayCalc.previewPayload)) : null,
+                        editState: {
+                            kind: 'display',
+                            display_engine_type: p.display_engine_type,
+                            displayForm: {
+                                qty: this.displayForm.qty,
+                                notes: this.displayForm.notes,
+                                brochureProductId: this.displayForm.brochureProductId,
+                                brochureMaterialId: this.displayForm.brochureMaterialId,
+                                brochureSides: this.displayForm.brochureSides,
+                                brochureQty: this.displayForm.brochureQty,
+                                brochureQtyType: this.displayForm.brochureQtyType,
+                                calendarType: this.displayForm.calendarType,
+                                calendarProductId: this.displayForm.calendarProductId,
+                                calendarMaterialId: this.displayForm.calendarMaterialId,
+                                calendarLeaf: this.displayForm.calendarLeaf,
+                                calendarLam: this.displayForm.calendarLam,
+                                calendarFinishing: this.displayForm.calendarFinishing,
+                                calendarSupportType: this.displayForm.calendarSupportType,
+                                calendarBoardType: this.displayForm.calendarBoardType,
+                                lfMaterialId: this.displayForm.lfMaterialId,
+                                lfConfigId: this.displayForm.lfConfigId,
+                                lfComponentId: this.displayForm.lfComponentId,
+                                lfComponentType: this.displayForm.lfComponentType,
+                                lfLaminationId: this.displayForm.lfLaminationId,
+                                lfLamSizeId: this.displayForm.lfLamSizeId,
+                                a3MaterialId: this.displayForm.a3MaterialId,
+                                a3PrintSide: this.displayForm.a3PrintSide,
+                                a3SheetMode: this.displayForm.a3SheetMode,
+                                a3SheetPrintSide: this.displayForm.a3SheetPrintSide,
+                                a3SheetMaterialId: this.displayForm.a3SheetMaterialId,
+                                a3SheetQty: this.displayForm.a3SheetQty,
+                                a3SheetLamination: this.displayForm.a3SheetLamination,
+                                a3SheetCutting: this.displayForm.a3SheetCutting,
+                                a3SheetPotongOverride: this.displayForm.a3SheetPotongOverride,
+                                a3SheetSizes: JSON.parse(JSON.stringify(this.displayForm.a3SheetSizes || [])),
+                                lfRollMaterialSizeId: this.displayForm.lfRollMaterialSizeId,
+                                lfRollSizes: JSON.parse(JSON.stringify(this.displayForm.lfRollSizes || []))
+                            }
+                        }
+                    };
+                    if (this.editingCartUid !== null) {
+                        const idx = this.cart.findIndex(it => it.uid === this.editingCartUid);
+                        if (idx !== -1) {
+                            this.cart.splice(idx, 1, itemObj);
+                        } else {
+                            this.cart.push(itemObj);
+                        }
+                    } else {
+                        this.cart.push(itemObj);
+                    }
                     this.saveOrderState();
-                    this.selectedProduct = null;
+                    this.closeProductModal();
                 },
 
                 get posPreviewSubtitle() {
@@ -4296,7 +4415,13 @@
                     svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
                 },
 
+                closeProductModal() {
+                    this.selectedProduct = null;
+                    this.editingCartUid = null;
+                },
+
                 openProductModal(prod) {
+                    this.editingCartUid = null;
                     this.selectedProduct = prod;
                     this.modalSlide = 0;
                     this.zoomOpen = false;
@@ -4362,14 +4487,73 @@
                     }
                 },
 
+                editCartItem(item) {
+                    if (!item) return;
+                    const prod = (this.products || []).find(p => String(p.id) === String(item.productId))
+                        || (this.products || []).find(p => p.name === item.name);
+                    if (!prod) return;
+
+                    this.editingCartUid = item.uid;
+                    this.selectedProduct = prod;
+                    this.modalSlide = 0;
+                    this.zoomOpen = false;
+                    this.displayCalc = { loading: false, subtotal: 0, meta: '', specs: '', unit: 'pcs', qty: 1, error: '', previewPayload: null, previewSummary: '' };
+
+                    const st = item.editState;
+                    if (prod.merch_type) {
+                        if (st?.kind === 'merch' && st.merchForm) {
+                            this.merchForm = { ...this.merchForm, ...JSON.parse(JSON.stringify(st.merchForm)) };
+                        } else {
+                            this.merchForm.qty = Math.max(1, parseInt(item.qty, 10) || 1);
+                        }
+                        return;
+                    }
+
+                    const dt = prod.display_engine_type;
+                    const df = (st?.kind === 'display' && st.displayForm) ? st.displayForm : null;
+                    if (dt === 'brochure') {
+                        this.displayForm.brochureProductId = df?.brochureProductId ?? (this.displayMaster.brochureProducts?.[0]?.id || null);
+                        this.displayForm.brochureMaterialId = df?.brochureMaterialId ?? (this.displayMaster.brochureMaterials?.[0]?.id || null);
+                        this.displayForm.brochureSides = df?.brochureSides ?? 1;
+                        this.displayForm.brochureQtyType = df?.brochureQtyType ?? (item.unit === 'rim' ? 'rims' : 'pieces');
+                        this.displayForm.brochureQty = df?.brochureQty ?? (Math.max(1, parseInt(item.qty, 10) || 100));
+                        this.displayForm.notes = df?.notes ?? '';
+                        this.scheduleDisplayCalc();
+                    } else if (dt === 'calendar') {
+                        this.displayForm.calendarType = df?.calendarType ?? 'dinding';
+                        const list = this.filteredCalendarProducts;
+                        this.displayForm.calendarProductId = df?.calendarProductId ?? (list[0]?.id || null);
+                        this.displayForm.calendarMaterialId = df?.calendarMaterialId ?? (this.displayMaster.calendarMaterials?.[0]?.id || null);
+                        this.displayForm.calendarLeaf = df?.calendarLeaf ?? 7;
+                        this.displayForm.calendarLam = df?.calendarLam ?? 'none';
+                        this.displayForm.calendarFinishing = df?.calendarFinishing ?? 'auto';
+                        this.displayForm.calendarSupportType = df?.calendarSupportType ?? 'printing_fc';
+                        this.displayForm.calendarBoardType = df?.calendarBoardType ?? 'boot_30';
+                        this.displayForm.qty = df?.qty ?? (Math.max(1, parseInt(item.qty, 10) || 50));
+                        this.displayForm.notes = df?.notes ?? '';
+                        this.scheduleDisplayCalc();
+                    } else if (dt === 'display_lf') {
+                        this.displayForm.qty = df?.qty ?? (Math.max(1, parseInt(item.qty, 10) || 1));
+                        this.loadDisplayLfOptions(prod, df);
+                    } else if (dt === 'display_a3') {
+                        this.displayForm.qty = df?.qty ?? (Math.max(1, parseInt(item.qty, 10) || 1));
+                        this.displayForm.a3PrintSide = df?.a3PrintSide ?? '1';
+                        this.loadDisplayA3Options(prod, df);
+                    } else if (dt === 'a3plus_sheet') {
+                        this.loadA3PlusSheetOptions(prod, df);
+                    } else if (dt === 'lf_roll') {
+                        this.loadLfRollOptions(prod, df);
+                    }
+                },
+
                 addConfiguredMerchToCart() {
                     if (!this.selectedProduct || !this.selectedProduct.merch_type) return;
                     const p = this.selectedProduct;
                     const calc = this.activeMerchCalc;
                     const qty = Math.max(1, parseInt(this.merchForm.qty, 10) || 1);
                     const noteStr = this.merchForm.notes.trim();
-                    this.cart.push({
-                        uid: this.cartSeq++,
+                    const itemObj = {
+                        uid: this.editingCartUid !== null ? this.editingCartUid : this.cartSeq++,
                         productId: p.id,
                         image: (p.images && p.images.length > 0) ? p.images[0] : null,
                         name: p.name,
@@ -4377,10 +4561,25 @@
                         specs: calc.specs + (noteStr ? ` · Catatan: ${noteStr}` : ''),
                         qty: qty,
                         unit: calc.unit,
-                        subtotal: calc.subtotal
-                    });
+                        subtotal: calc.subtotal,
+                        editState: {
+                            kind: 'merch',
+                            merch_type: p.merch_type,
+                            merchForm: JSON.parse(JSON.stringify(this.merchForm))
+                        }
+                    };
+                    if (this.editingCartUid !== null) {
+                        const idx = this.cart.findIndex(it => it.uid === this.editingCartUid);
+                        if (idx !== -1) {
+                            this.cart.splice(idx, 1, itemObj);
+                        } else {
+                            this.cart.push(itemObj);
+                        }
+                    } else {
+                        this.cart.push(itemObj);
+                    }
                     this.saveOrderState();
-                    this.selectedProduct = null;
+                    this.closeProductModal();
                 },
 
                 removeCartItem(uid) {
@@ -4403,7 +4602,7 @@
                         return;
                     }
                     if (this.selectedProduct !== null) {
-                        this.selectedProduct = null;
+                        this.closeProductModal();
                         return;
                     }
                     if (this.showReceiptModal) {
@@ -4431,6 +4630,7 @@
                     this.searchQuery = '';
                     this.activeCategory = 'all';
                     this.selectedProduct = null;
+                    this.editingCartUid = null;
                     this.zoomOpen = false;
                     this.showReceiptModal = false;
                     try {
