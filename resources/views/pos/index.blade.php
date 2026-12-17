@@ -336,16 +336,21 @@
                                 x-data="{ loaded: false }"
                                 class="pos-card group flex flex-col h-full text-left rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#0f1d38]/85 hover:border-accent/70 dark:hover:border-accent/70 hover:-translate-y-0.5 pos-card-shadow transition-all duration-200 cursor-pointer">
 
-                                <!-- IMAGE AREA -->
+                                <!-- IMAGE AREA (GPU-composited smooth slide track) -->
                                 <div class="relative w-full h-40 overflow-hidden bg-slate-100 dark:bg-[#0b162c]/90 shrink-0">
                                     <template x-if="prod.images && prod.images.length > 0">
-                                        <div class="relative w-full h-full">
-                                            <div x-show="!loaded" class="absolute inset-0 bg-slate-200/80 dark:bg-white/5 pos-skeleton-wave"></div>
-                                            <img :src="prod.images[getSlideIndex(prod)]" :alt="prod.name" loading="lazy" decoding="async"
-                                                x-on:load="if ($el.naturalWidth > 0) loaded = true"
-                                                x-on:error="loaded = true"
-                                                class="w-full h-full object-cover transition-opacity duration-500 group-hover:scale-[1.03]"
-                                                :class="loaded ? 'opacity-100' : 'opacity-0'">
+                                        <div class="relative w-full h-full overflow-hidden">
+                                            <div x-show="!loaded" class="absolute inset-0 bg-slate-200/80 dark:bg-white/5 pos-skeleton-wave z-[1]"></div>
+                                            <div class="flex w-full h-full will-change-transform transition-transform duration-700 ease-out"
+                                                :style="'transform: translate3d(-' + (getSlideIndex(prod) * 100) + '%, 0, 0)'">
+                                                <template x-for="(imgUrl, imgIdx) in prod.images" :key="'slide-' + prod.id + '-' + imgIdx">
+                                                    <img :src="imgUrl" :alt="prod.name" loading="lazy" decoding="async"
+                                                        x-on:load="if (imgIdx === 0 && $el.naturalWidth > 0) loaded = true"
+                                                        x-on:error="if (imgIdx === 0) loaded = true"
+                                                        class="w-full h-full shrink-0 object-cover transition-opacity duration-500 group-hover:scale-[1.03]"
+                                                        :class="loaded ? 'opacity-100' : 'opacity-0'">
+                                                </template>
+                                            </div>
                                         </div>
                                     </template>
 
@@ -2497,13 +2502,14 @@
                         }
                     });
                     setInterval(() => {
+                        if (document.visibilityState !== 'visible' || this.selectedProduct !== null || this.showReceiptModal) return;
                         this.filteredProducts.forEach(p => {
                             if (p.images && p.images.length > 1 && this.hoveredId !== p.id) {
                                 const cur = this.slideIndices[p.id] || 0;
                                 this.slideIndices[p.id] = (cur + 1) % p.images.length;
                             }
                         });
-                    }, 3500);
+                    }, 6000);
                 },
 
                 async refreshCsrfToken() {
