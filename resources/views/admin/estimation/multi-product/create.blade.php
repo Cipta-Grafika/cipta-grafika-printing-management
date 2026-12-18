@@ -5370,7 +5370,7 @@
                                                             <input type="radio" name="merch_plakat_material" value="kayu" style="display:none;">
                                                             <div class="choice-title">Plakat Kayu (+ Box Beludru)</div>
                                                             <div class="choice-sub">Kayu solid ukir mewah, bonus box beludru.</div>
-                                                            <div class="choice-price">Rp 180.000 / pcs</div>
+                                                            <div class="choice-price">Rp 200.000 / pcs</div>
                                                         </label>
                                                     </div>
                                                 </div>
