@@ -146,6 +146,19 @@
                 });
             }
 
+            window.__getCatalogBasketSnapshot = function() {
+                const list = queue.length > 0
+                    ? queue
+                    : (latestActive && Number(latestActive.subtotal) > 0 ? [latestActive] : []);
+                return list.map(it => ({
+                    title: it.title || productLabel,
+                    specs: it.specsSummary || '',
+                    qty: Math.max(1, parseInt(it.qty, 10) || 1),
+                    unit: it.unit || 'pcs',
+                    subtotal: Number(it.subtotal) || 0
+                }));
+            };
+
             return {
                 syncActiveItem: function(item) {
                     latestActive = item || null;

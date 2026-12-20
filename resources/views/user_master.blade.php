@@ -1474,6 +1474,147 @@ summary
                 sc: false,
                 s: 'hero',
                 baskets: [],
+                basketGuestName: '',
+                basketGuestNotes: '',
+                editingBasketUid: new URLSearchParams(window.location.search).get('edit_basket') || '',
+
+                editBasketItemUrl(product) {
+                    const base = String(product?.url || '{{ route('user_products') }}');
+                    const uid = encodeURIComponent(String(product?.uid || product?.id || ''));
+                    if (!uid) return base;
+                    return base + (base.includes('?') ? '&' : '?') + 'edit_basket=' + uid;
+                },
+
+                captureCatalogFormSnapshot() {
+                    const snapshot = {};
+                    const root = document.getElementById('estimatorSection') || document.querySelector('main') || document.body;
+                    if (!root) return snapshot;
+                    const fields = root.querySelectorAll('input[id], select[id], textarea[id]');
+                    fields.forEach(el => {
+                        const id = el.id;
+                        if (!id || id.startsWith('swal') || el.closest('[data-quotation-modal]')) return;
+                        if (el.type === 'checkbox' || el.type === 'radio') {
+                            snapshot[id] = { type: el.type, checked: !!el.checked, value: el.value };
+                        } else {
+                            snapshot[id] = { type: el.tagName.toLowerCase(), value: el.value };
+                        }
+                    });
+                    return snapshot;
+                },
+
+                restoreEditingBasketItem() {
+                    if (!this.editingBasketUid) return;
+                    const target = (this.baskets || []).find(it => String(it.uid || it.id) === String(this.editingBasketUid));
+                    if (!target || !target.formState || typeof target.formState !== 'object') return;
+                    const state = target.formState;
+                    const syncEl = (id, triggerChange = true) => {
+                        const el = document.getElementById(id);
+                        const entry = state[id];
+                        if (!el || !entry) return true;
+                        if (entry.type === 'checkbox' || entry.type === 'radio') {
+                            if (el.checked !== !!entry.checked) {
+                                el.checked = !!entry.checked;
+                                if (triggerChange) el.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
+                            return true;
+                        }
+                        const val = entry.value ?? '';
+                        if (el.tagName === 'SELECT') {
+                            if (!val) return true;
+                            const hasOpt = Array.from(el.options).some(o => String(o.value) === String(val));
+                            if (!hasOpt) return false;
+                            if (String(el.value) !== String(val)) {
+                                el.value = val;
+                                if (triggerChange) {
+                                    if (window.jQuery) {
+                                        window.jQuery(el).val(val).trigger('change');
+                                    } else {
+                                        el.dispatchEvent(new Event('change', { bubbles: true }));
+                                    }
+                                }
+                            }
+                            return true;
+                        }
+                        if (String(el.value) !== String(val)) {
+                            el.value = val;
+                            if (triggerChange) {
+                                if (window.jQuery) {
+                                    window.jQuery(el).val(val).trigger('input').trigger('change');
+                                } else {
+                                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                                }
+                            }
+                        }
+                        return true;
+                    };
+
+                    const applyNonAsync = () => {
+                        Object.keys(state).forEach(id => {
+                            if (id === 'material_id' || id === 'material_size_id' || id === 'lamination_id' || id === 'lamination_size_id') return;
+                            syncEl(id, true);
+                        });
+                    };
+
+                    let attempts = 0;
+                    const timer = setInterval(() => {
+                        attempts++;
+                        if (!window.jQuery) {
+                            if (attempts >= 25) clearInterval(timer);
+                            return;
+                        }
+                        applyNonAsync();
+                        const mOk = syncEl('material_id', true);
+                        const msOk = mOk ? syncEl('material_size_id', true) : false;
+                        const lOk = syncEl('lamination_id', true);
+                        const lsOk = lOk ? syncEl('lamination_size_id', true) : false;
+                        if ((mOk && msOk && lOk && lsOk) || attempts >= 25) {
+                            clearInterval(timer);
+                        }
+                    }, 250);
+                },
+
+                formatBasketRp(val) {
+                    return 'Rp ' + new Intl.NumberFormat('id-ID', {
+                        maximumFractionDigits: 0
+                    }).format(Math.round(Number(val) || 0));
+                },
+
+                get basketGrandTotal() {
+                    return (this.baskets || []).reduce((sum, item) => sum + (Number(item.subtotal) || 0), 0);
+                },
+
+                get basketWhatsappUrl() {
+                    const list = this.baskets || [];
+                    if (list.length === 0) return 'https://wa.me/6285212821022';
+                    const blocks = list.map((it, idx) => {
+                        const qtyStr = `${it.qty || 1} ${it.unit || 'pcs'}`;
+                        const subStr = (Number(it.subtotal) || 0) > 0 ? this.formatBasketRp(it.subtotal) : 'Konfirmasi Admin';
+                        return [
+                            `*${idx + 1}. ${it.title || 'Produk Cetak'}*`,
+                            it.specs ? `   Spesifikasi: ${it.specs}` : null,
+                            `   Jumlah: ${qtyStr}`,
+                            `   Subtotal: ${subStr}`
+                        ].filter(Boolean).join('\n');
+                    }).join('\n\n');
+
+                    const lines = [
+                        'Halo Cipta Grafika, saya ingin memesan beberapa produk berikut dari Katalog Web:',
+                        this.basketGuestName.trim() ? `Pemesan: *${this.basketGuestName.trim()}*` : null,
+                        '',
+                        `Total Item: ${list.length} item`,
+                        '',
+                        'Rincian Pesanan:',
+                        blocks,
+                        '',
+                        this.basketGrandTotal > 0 ? `Total Estimasi Keseluruhan: *${this.formatBasketRp(this.basketGrandTotal)}*` : null,
+                        this.basketGuestNotes.trim() ? `Catatan: ${this.basketGuestNotes.trim()}` : null,
+                        '',
+                        'Mohon info proses selanjutnya. Terima kasih!'
+                    ].filter(v => v !== null);
+
+                    return 'https://wa.me/6285212821022?text=' + encodeURIComponent(lines.join('\n'));
+                },
 
                 loadBaskets() {
                     const savedBaskets = localStorage.getItem('baskets');
@@ -1507,30 +1648,86 @@ summary
                 },
 
                 isInBasket(productId) {
-                    return this.baskets.some(item => item.id === productId);
+                    return false;
                 },
 
                 addToBasket(product) {
-                    const existingItem = this.baskets.find(item => item.id === product.id);
+                    let snapshots = [];
+                    if (typeof window.__getCatalogBasketSnapshot === 'function') {
+                        try {
+                            snapshots = window.__getCatalogBasketSnapshot() || [];
+                        } catch (e) {
+                            snapshots = [];
+                        }
+                    }
 
-                    if (existingItem) {
+                    if (!Array.isArray(snapshots) || snapshots.length === 0) {
+                        const grandEl = document.getElementById('estimateGrandTotal');
+                        const parsedTotal = grandEl ? (parseInt((grandEl.textContent || '').replace(/[^\d]/g, ''), 10) || 0) : 0;
+                        const qtyEl = document.getElementById('qty');
+                        const qtyVal = qtyEl ? (parseInt(qtyEl.value, 10) || 1) : 1;
+                        snapshots = [{
+                            title: product.title || 'Produk Cetak',
+                            specs: product.category || 'Konfigurasi produk cetak',
+                            qty: Math.max(1, qtyVal),
+                            unit: 'pcs',
+                            subtotal: parsedTotal
+                        }];
+                    }
+
+                    const formState = this.captureCatalogFormSnapshot();
+                    const editIndex = this.editingBasketUid
+                        ? this.baskets.findIndex(item => String(item.uid || item.id) === String(this.editingBasketUid))
+                        : -1;
+
+                    if (editIndex !== -1 && snapshots.length > 0) {
+                        const firstSnap = snapshots[0];
+                        this.baskets[editIndex] = {
+                            ...this.baskets[editIndex],
+                            ...product,
+                            uid: this.baskets[editIndex].uid || this.editingBasketUid,
+                            title: firstSnap.title || product.title || 'Produk Cetak',
+                            specs: firstSnap.specs || '',
+                            qty: Math.max(1, Number(firstSnap.qty) || 1),
+                            unit: firstSnap.unit || 'pcs',
+                            subtotal: Number(firstSnap.subtotal) || 0,
+                            formState: formState,
+                            quantity: 1
+                        };
+                        if (snapshots.length > 1) {
+                            snapshots.slice(1).forEach((snap, idx) => {
+                                this.baskets.splice(editIndex + 1 + idx, 0, {
+                                    ...product,
+                                    uid: 'bk-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6),
+                                    title: snap.title || product.title || 'Produk Cetak',
+                                    specs: snap.specs || '',
+                                    qty: Math.max(1, Number(snap.qty) || 1),
+                                    unit: snap.unit || 'pcs',
+                                    subtotal: Number(snap.subtotal) || 0,
+                                    formState: formState,
+                                    quantity: 1
+                                });
+                            });
+                        }
+                        this.saveBaskets();
                         if (typeof Swal !== 'undefined') {
                             Swal.fire({
-                                icon: 'info',
-                                title: 'Sudah di Keranjang',
-                                text: `"${product.title || 'Produk'}" sudah ada di dalam keranjang belanja Anda.`,
-                                confirmButtonText: 'Lihat Keranjang',
-                                confirmButtonColor: '#c2a857',
+                                icon: 'success',
+                                title: 'Perubahan Disimpan!',
+                                text: `Konfigurasi "${product.title || 'Produk'}" di keranjang berhasil diperbarui.`,
                                 showCancelButton: true,
-                                cancelButtonText: 'Tutup',
+                                confirmButtonText: '<i class="bi bi-cart-check mr-1.5"></i> Kembali ke Keranjang',
+                                cancelButtonText: 'Tetap di Halaman Ini',
+                                confirmButtonColor: '#c2a857',
                                 cancelButtonColor: '#64748b',
+                                reverseButtons: true,
                                 customClass: {
                                     popup: 'rounded-2xl',
                                     confirmButton: 'rounded-xl font-medium px-4 py-2.5',
                                     cancelButton: 'rounded-xl font-medium px-4 py-2.5'
                                 }
-                            }).then((res) => {
-                                if (res.isConfirmed) {
+                            }).then((result) => {
+                                if (result.isConfirmed) {
                                     window.location.href = "{{ route('user_baskets') }}";
                                 }
                             });
@@ -1538,9 +1735,18 @@ summary
                         return;
                     }
 
-                    this.baskets.push({
-                        ...product,
-                        quantity: 1
+                    snapshots.forEach((snap, idx) => {
+                        this.baskets.push({
+                            ...product,
+                            uid: 'bk-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6),
+                            title: snap.title || product.title || 'Produk Cetak',
+                            specs: snap.specs || '',
+                            qty: Math.max(1, Number(snap.qty) || 1),
+                            unit: snap.unit || 'pcs',
+                            subtotal: Number(snap.subtotal) || 0,
+                            formState: formState,
+                            quantity: 1
+                        });
                     });
 
                     this.saveBaskets();
@@ -1549,10 +1755,10 @@ summary
                         Swal.fire({
                             icon: 'success',
                             title: 'Berhasil Masuk Keranjang!',
-                            text: `"${product.title || 'Produk'}" berhasil ditambahkan ke keranjang belanja Anda.`,
+                            text: `${snapshots.length} konfigurasi "${product.title || 'Produk'}" ditambahkan (Total ${this.baskets.length} item di keranjang).`,
                             showCancelButton: true,
                             confirmButtonText: '<i class="bi bi-cart-check mr-1.5"></i> Lihat Keranjang',
-                            cancelButtonText: 'Lanjut Belanja',
+                            cancelButtonText: 'Tambah Varian / Lanjut',
                             confirmButtonColor: '#c2a857',
                             cancelButtonColor: '#64748b',
                             reverseButtons: true,
@@ -1569,9 +1775,9 @@ summary
                     }
                 },
 
-                removeFromBasket(productId) {
-                    const removedItem = this.baskets.find(item => item.id === productId);
-                    this.baskets = this.baskets.filter(item => item.id !== productId);
+                removeFromBasket(targetId) {
+                    const removedItem = this.baskets.find(item => (item.uid || item.id) === targetId);
+                    this.baskets = this.baskets.filter(item => (item.uid || item.id) !== targetId);
                     this.saveBaskets();
 
                     if (typeof Swal !== 'undefined') {
@@ -1589,11 +1795,40 @@ summary
                     }
                 },
 
+                clearBaskets() {
+                    this.baskets = [];
+                    this.saveBaskets();
+                },
+
                 init() {
                     // load baskets
                     this.loadBaskets();
+                    this.restoreEditingBasketItem();
                     window.addEventListener('storage', () => this.loadBaskets());
                     window.addEventListener('basket-updated', () => this.loadBaskets());
+
+                    // Keep CSRF token fresh on long-running public catalog tabs
+                    const syncCatalogCsrf = async () => {
+                        try {
+                            const r = await fetch("{{ route('pos_csrf_token') }}", {
+                                credentials: 'same-origin',
+                                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                            });
+                            if (!r.ok) return;
+                            const j = await r.json();
+                            if (j && j.token) {
+                                const meta = document.querySelector('meta[name="csrf-token"]');
+                                if (meta) meta.setAttribute('content', j.token);
+                                if (typeof window.$ !== 'undefined' && window.$.ajaxSetup) {
+                                    window.$.ajaxSetup({ headers: { 'X-CSRF-TOKEN': j.token } });
+                                }
+                            }
+                        } catch (e) {}
+                    };
+                    setInterval(syncCatalogCsrf, 30 * 60 * 1000);
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'visible') syncCatalogCsrf();
+                    });
 
                     // dark mode
                     this.dark = localStorage.getItem('theme') === 'dark' ||
@@ -2176,17 +2411,64 @@ summary
 
                 mobileMenu: false,
 
-                /* =========================
-                  BASKET / CART
-                ========================= */
-
                 baskets: [],
+                basketGuestName: '',
+                basketGuestNotes: '',
+
+                formatBasketRp(val) {
+                    return 'Rp ' + new Intl.NumberFormat('id-ID', {
+                        maximumFractionDigits: 0
+                    }).format(Math.round(Number(val) || 0));
+                },
+
+                get basketGrandTotal() {
+                    return (this.baskets || []).reduce((sum, item) => sum + (Number(item.subtotal) || 0), 0);
+                },
+
+                get basketWhatsappUrl() {
+                    const list = this.baskets || [];
+                    if (list.length === 0) return 'https://wa.me/6285212821022';
+                    const blocks = list.map((it, idx) => {
+                        const qtyStr = `${it.qty || 1} ${it.unit || 'pcs'}`;
+                        const subStr = (Number(it.subtotal) || 0) > 0 ? this.formatBasketRp(it.subtotal) : 'Konfirmasi Admin';
+                        return [
+                            `*${idx + 1}. ${it.title || 'Produk Cetak'}*`,
+                            it.specs ? `   Spesifikasi: ${it.specs}` : null,
+                            `   Jumlah: ${qtyStr}`,
+                            `   Subtotal: ${subStr}`
+                        ].filter(Boolean).join('\n');
+                    }).join('\n\n');
+
+                    const lines = [
+                        'Halo Cipta Grafika, saya ingin memesan beberapa produk berikut dari Katalog Web:',
+                        this.basketGuestName.trim() ? `Pemesan: *${this.basketGuestName.trim()}*` : null,
+                        '',
+                        `Total Item: ${list.length} item`,
+                        '',
+                        'Rincian Pesanan:',
+                        blocks,
+                        '',
+                        this.basketGrandTotal > 0 ? `Total Estimasi Keseluruhan: *${this.formatBasketRp(this.basketGrandTotal)}*` : null,
+                        this.basketGuestNotes.trim() ? `Catatan: ${this.basketGuestNotes.trim()}` : null,
+                        '',
+                        'Mohon info proses selanjutnya. Terima kasih!'
+                    ].filter(v => v !== null);
+
+                    return 'https://wa.me/6285212821022?text=' + encodeURIComponent(lines.join('\n'));
+                },
 
                 /* =========================
                   LOAD BASKETS
                 ========================= */
 
                 loadBaskets() {
+                    const updatedAt = parseInt(localStorage.getItem('baskets_updated_at') || '0', 10);
+                    if (updatedAt > 0 && (Date.now() - updatedAt) > 24 * 60 * 60 * 1000) {
+                        localStorage.removeItem('baskets');
+                        localStorage.removeItem('baskets_updated_at');
+                        this.baskets = [];
+                        return;
+                    }
 
                     const savedBaskets = localStorage.getItem('baskets');
 
@@ -2229,7 +2511,7 @@ summary
                 ========================= */
 
                 saveBaskets() {
-
+                    localStorage.setItem('baskets_updated_at', String(Date.now()));
                     localStorage.setItem(
                         'baskets',
                         JSON.stringify(this.baskets)
@@ -2243,55 +2525,102 @@ summary
                 ========================= */
 
                 addToBasket(product) {
+                    let snapshots = [];
+                    if (typeof window.__getCatalogBasketSnapshot === 'function') {
+                        try {
+                            snapshots = window.__getCatalogBasketSnapshot() || [];
+                        } catch (e) {
+                            snapshots = [];
+                        }
+                    }
 
-                    const existingItem = this.baskets.find(
-                        item => item.id === product.id
-                    );
+                    if (!Array.isArray(snapshots) || snapshots.length === 0) {
+                        const grandEl = document.getElementById('estimateGrandTotal');
+                        const parsedTotal = grandEl ? (parseInt((grandEl.textContent || '').replace(/[^\d]/g, ''), 10) || 0) : 0;
+                        const qtyEl = document.getElementById('qty');
+                        const qtyVal = qtyEl ? (parseInt(qtyEl.value, 10) || 1) : 1;
+                        snapshots = [{
+                            title: product.title || 'Produk Cetak',
+                            specs: product.category || 'Konfigurasi produk cetak',
+                            qty: Math.max(1, qtyVal),
+                            unit: 'pcs',
+                            subtotal: parsedTotal
+                        }];
+                    }
 
+                    const formState = this.captureCatalogFormSnapshot();
+                    const editIndex = this.editingBasketUid
+                        ? this.baskets.findIndex(item => String(item.uid || item.id) === String(this.editingBasketUid))
+                        : -1;
 
-                    /* JIKA SUDAH ADA */
-
-                    if (existingItem) {
-
+                    if (editIndex !== -1 && snapshots.length > 0) {
+                        const firstSnap = snapshots[0];
+                        this.baskets[editIndex] = {
+                            ...this.baskets[editIndex],
+                            ...product,
+                            uid: this.baskets[editIndex].uid || this.editingBasketUid,
+                            title: firstSnap.title || product.title || 'Produk Cetak',
+                            specs: firstSnap.specs || '',
+                            qty: Math.max(1, Number(firstSnap.qty) || 1),
+                            unit: firstSnap.unit || 'pcs',
+                            subtotal: Number(firstSnap.subtotal) || 0,
+                            formState: formState,
+                            quantity: 1
+                        };
+                        if (snapshots.length > 1) {
+                            snapshots.slice(1).forEach((snap, idx) => {
+                                this.baskets.splice(editIndex + 1 + idx, 0, {
+                                    ...product,
+                                    uid: 'bk-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6),
+                                    title: snap.title || product.title || 'Produk Cetak',
+                                    specs: snap.specs || '',
+                                    qty: Math.max(1, Number(snap.qty) || 1),
+                                    unit: snap.unit || 'pcs',
+                                    subtotal: Number(snap.subtotal) || 0,
+                                    formState: formState,
+                                    quantity: 1
+                                });
+                            });
+                        }
+                        this.saveBaskets();
                         if (typeof Swal !== 'undefined') {
                             Swal.fire({
-                                icon: 'info',
-                                title: 'Sudah di Keranjang',
-                                text: `"${product.title || 'Produk'}" sudah ada di dalam keranjang belanja Anda.`,
-                                confirmButtonText: 'Lihat Keranjang',
-                                confirmButtonColor: '#c2a857',
+                                icon: 'success',
+                                title: 'Perubahan Disimpan!',
+                                text: `Konfigurasi "${product.title || 'Produk'}" di keranjang berhasil diperbarui.`,
                                 showCancelButton: true,
-                                cancelButtonText: 'Tutup',
+                                confirmButtonText: '<i class="bi bi-cart-check mr-1.5"></i> Kembali ke Keranjang',
+                                cancelButtonText: 'Tetap di Halaman Ini',
+                                confirmButtonColor: '#c2a857',
                                 cancelButtonColor: '#64748b',
+                                reverseButtons: true,
                                 customClass: {
                                     popup: 'rounded-2xl',
                                     confirmButton: 'rounded-xl font-medium px-4 py-2.5',
                                     cancelButton: 'rounded-xl font-medium px-4 py-2.5'
                                 }
-                            }).then((res) => {
-                                if (res.isConfirmed) {
+                            }).then((result) => {
+                                if (result.isConfirmed) {
                                     window.location.href = "{{ route('user_baskets') }}";
                                 }
                             });
                         }
-
                         return;
-
                     }
 
-
-                    /* TAMBAHKAN PRODUK */
-
-                    this.baskets.push({
-
-                        ...product,
-
-                        quantity: 1
-
+                    snapshots.forEach((snap, idx) => {
+                        this.baskets.push({
+                            ...product,
+                            uid: 'bk-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).slice(2, 6),
+                            title: snap.title || product.title || 'Produk Cetak',
+                            specs: snap.specs || '',
+                            qty: Math.max(1, Number(snap.qty) || 1),
+                            unit: snap.unit || 'pcs',
+                            subtotal: Number(snap.subtotal) || 0,
+                            formState: formState,
+                            quantity: 1
+                        });
                     });
-
-
-                    /* SIMPAN KE LOCAL STORAGE */
 
                     this.saveBaskets();
 
@@ -2299,10 +2628,10 @@ summary
                         Swal.fire({
                             icon: 'success',
                             title: 'Berhasil Masuk Keranjang!',
-                            text: `"${product.title || 'Produk'}" berhasil ditambahkan ke keranjang belanja Anda.`,
+                            text: `${snapshots.length} konfigurasi "${product.title || 'Produk'}" ditambahkan (Total ${this.baskets.length} item di keranjang).`,
                             showCancelButton: true,
                             confirmButtonText: '<i class="bi bi-cart-check mr-1.5"></i> Lihat Keranjang',
-                            cancelButtonText: 'Lanjut Belanja',
+                            cancelButtonText: 'Tambah Varian / Lanjut',
                             confirmButtonColor: '#c2a857',
                             cancelButtonColor: '#64748b',
                             reverseButtons: true,
@@ -2317,23 +2646,11 @@ summary
                             }
                         });
                     }
-
                 },
 
-
-                /* =========================
-                  HAPUS DARI KERANJANG
-                ========================= */
-
-                removeFromBasket(productId) {
-
-                    const removedItem = this.baskets.find(item => item.id === productId);
-
-                    this.baskets = this.baskets.filter(
-                        item => item.id !== productId
-                    );
-
-
+                removeFromBasket(targetId) {
+                    const removedItem = this.baskets.find(item => (item.uid || item.id) === targetId);
+                    this.baskets = this.baskets.filter(item => (item.uid || item.id) !== targetId);
                     this.saveBaskets();
 
                     if (typeof Swal !== 'undefined') {
@@ -2349,20 +2666,15 @@ summary
                             title: `"${removedItem ? removedItem.title : 'Produk'}" telah dihapus dari keranjang.`
                         });
                     }
-
                 },
 
-
-                /* =========================
-                  CEK PRODUK ADA DI KERANJANG
-                ========================= */
+                clearBaskets() {
+                    this.baskets = [];
+                    this.saveBaskets();
+                },
 
                 isInBasket(productId) {
-
-                    return this.baskets.some(
-                        item => item.id === productId
-                    );
-
+                    return false;
                 },
 
                 /* =========================

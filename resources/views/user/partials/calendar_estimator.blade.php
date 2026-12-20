@@ -571,27 +571,7 @@
                 <span id="calendarContinueBtnText" class="truncate">Lanjutkan Pesanan via WhatsApp</span>
             </button>
 
-            <!-- Tombol Tambahkan ke Keranjang -->
-            <button type="button"
-                @click="
-                    isInBasket(@js($product['basketItem']['id']))
-                        ? removeFromBasket(@js($product['basketItem']['id']))
-                        : addToBasket(@js($product['basketItem']))
-                "
-                class="w-full mt-2.5 py-3 px-4 rounded-xl text-white cart-button text-xs sm:text-sm font-medium hover:opacity-90 transition-opacity duration-200 flex items-center justify-center gap-2 cursor-pointer">
-                <template x-if="!isInBasket(@js($product['basketItem']['id']))">
-                    <span class="flex items-center justify-center gap-2">
-                        Tambahkan ke Keranjang
-                        <i class="bi bi-cart-plus"></i>
-                    </span>
-                </template>
-                <template x-if="isInBasket(@js($product['basketItem']['id']))">
-                    <span class="flex items-center justify-center gap-2">
-                        Hapus dari Keranjang
-                        <i class="bi bi-cart-x"></i>
-                    </span>
-                </template>
-            </button>
+            @include('user.partials.catalog_basket_quotation_actions')
         </div>
     </div>
 

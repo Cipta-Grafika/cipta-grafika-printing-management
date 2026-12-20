@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers\user;
 
+use App\Http\Controllers\admin\CetakiaQuotationCT;
 use App\Http\Controllers\admin\EstimationCT;
 use App\Http\Controllers\Controller;
+use App\Services\CetakiaApiService;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -580,9 +583,50 @@ class CatalogCT extends Controller
         return view('user.products');
     }
 
+    private function getSafeCetakiaSalesUsers(): array
+    {
+        try {
+            return app(CetakiaApiService::class)->getSalesUsers();
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
     public function baskets()
     {
-        return view('user.baskets');
+        return view('user.baskets', [
+            'salesUsers' => $this->getSafeCetakiaSalesUsers(),
+        ]);
+    }
+
+    /**
+     * Return paginated/searchable Cetakia customers for public catalog basket quotation.
+     */
+    public function cetakiaCustomers(Request $request): JsonResponse
+    {
+        $page = max(1, (int) $request->input('page', 1));
+        $limit = max(1, min(100, (int) $request->input('limit', 30)));
+        $keyword = (string) ($request->input('keyword') ?? $request->input('q') ?? '');
+
+        return response()->json(app(CetakiaApiService::class)->getCustomersPaginated($page, $limit, $keyword));
+    }
+
+    /**
+     * Dispatch public catalog multi-item basket to Cetakia Quotation via shared CetakiaQuotationCT::store().
+     */
+    public function sendQuotation(Request $request): JsonResponse
+    {
+        return app(CetakiaQuotationCT::class)->store($request);
+    }
+
+    /**
+     * Refresh CSRF token for public catalog basket page.
+     */
+    public function csrfToken(): JsonResponse
+    {
+        return response()->json([
+            'token' => csrf_token(),
+        ]);
     }
 
     private const ESTIMATOR_LOCATION_KEYWORD = 'purwakarta';
@@ -869,6 +913,7 @@ class CatalogCT extends Controller
                 'locations' => $locations,
                 'vendors'   => $vendors,
                 'activeDiscounts' => $activeDiscounts,
+                'salesUsers' => $this->getSafeCetakiaSalesUsers(),
             ], $a3Data, $brochureData, $calendarData, $lanyardData, $nameTagData, $plakatData, $notaData, $mugData, $pvcCardData, $akrilikUvData));
         }
 
@@ -992,6 +1037,7 @@ class CatalogCT extends Controller
             'locations' => $locations,
             'vendors'   => $vendors,
             'activeDiscounts' => $this->activeProductDiscounts($engineId ? (int) $engineId : null, (int) $categoryId),
+            'salesUsers' => $this->getSafeCetakiaSalesUsers(),
         ], $a3Data));
     }
 

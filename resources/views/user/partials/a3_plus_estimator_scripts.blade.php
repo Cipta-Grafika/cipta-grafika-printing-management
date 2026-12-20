@@ -1724,6 +1724,36 @@ document.addEventListener('DOMContentLoaded', function() {
         themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     })();
 
+    window.__getCatalogBasketSnapshot = function() {
+        if (typeof a3QuotationQueue !== 'undefined' && a3QuotationQueue.length > 0) {
+            return a3QuotationQueue.map(it => ({
+                title: it.materialName || defaultCategoryName || 'Digital Print A3+',
+                specs: it.specsSummary || '',
+                qty: Math.max(1, Number(it.sheetsNeeded) || 1),
+                unit: 'lbr A3+',
+                subtotal: Number(it.subtotal) || 0
+            }));
+        }
+        if (typeof latestActiveResult !== 'undefined' && latestActiveResult && Number(latestActiveResult.grand_total) > 0) {
+            const d = latestActiveResult;
+            const matName = $('#a3_material_id option:selected').text().trim() || defaultCategoryName || 'Digital Print A3+';
+            const sideText = ($('#a3_print_side').val() === '2') ? '2 Sisi' : '1 Sisi';
+            const lamText = $('#a3_lamination_id option:selected').text().trim();
+            const cutText = $('#a3_cutting_id option:selected').text().trim();
+            const qtyVal = Number(d.total_pcs || d.sheets_needed || $('#a3_display_qty').val() || 1);
+            const unitVal = d.production_mode === 'Direct Sheet' ? 'lbr A3+' : 'pcs';
+            const specs = [matName, sideText, lamText && !lamText.includes('Tanpa') ? lamText : '', cutText && !cutText.includes('Tanpa') ? cutText : '', `${d.sheets_needed || 1} lbr A3+`].filter(Boolean).join(' · ');
+            return [{
+                title: matName,
+                specs,
+                qty: Math.max(1, qtyVal),
+                unit: unitVal,
+                subtotal: Number(d.grand_total) || 0
+            }];
+        }
+        return [];
+    };
+
     /* =====================================================================
        CONTINUE TO WHATSAPP
        ===================================================================== */

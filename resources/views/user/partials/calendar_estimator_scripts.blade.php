@@ -1150,6 +1150,29 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         })();
 
+        window.__getCatalogBasketSnapshot = function() {
+            if (calendarQueue.length > 0) {
+                return calendarQueue.map(it => ({
+                    title: `${it.typeLabel} · ${it.productName}`,
+                    specs: it.specsSummary || '',
+                    qty: Math.max(1, Number(it.qty) || 1),
+                    unit: 'pcs',
+                    subtotal: Number(it.subtotal) || 0
+                }));
+            }
+            if (typeof latestActiveCalendarPayload !== 'undefined' && latestActiveCalendarPayload) {
+                const single = buildCalendarQueueItem(latestActiveCalendarPayload);
+                return [{
+                    title: `${single.typeLabel} · ${single.productName}`,
+                    specs: single.specsSummary || '',
+                    qty: Math.max(1, Number(single.qty) || 1),
+                    unit: 'pcs',
+                    subtotal: Number(single.subtotal) || 0
+                }];
+            }
+            return [];
+        };
+
         // WhatsApp Order Button Event
         if (continueBtn) {
             continueBtn.addEventListener('click', function(e) {

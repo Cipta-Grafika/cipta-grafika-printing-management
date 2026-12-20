@@ -208,27 +208,7 @@
                         <span>Pesan via WhatsApp Sekarang</span>
                     </a>
 
-                    {{-- Add to Cart Button (Konsisten Tema Emas & Terintegrasi Basket) --}}
-                    <button type="button" id="btnNameTagAddToCart"
-                        @click="
-                            isInBasket(@js($product['basketItem']['id']))
-                                ? removeFromBasket(@js($product['basketItem']['id']))
-                                : addToBasket(@js($product['basketItem']))
-                        "
-                        class="w-full py-3 rounded-xl cart-button text-xs sm:text-sm font-medium hover:opacity-90 transition-all duration-200 flex items-center justify-center gap-2">
-                        <template x-if="!isInBasket(@js($product['basketItem']['id']))">
-                            <span class="flex items-center justify-center gap-2">
-                                <i class="bi bi-cart-plus text-sm sm:text-base shrink-0"></i>
-                                <span>Tambah ke Keranjang</span>
-                            </span>
-                        </template>
-                        <template x-if="isInBasket(@js($product['basketItem']['id']))">
-                            <span class="flex items-center justify-center gap-2">
-                                <i class="bi bi-cart-x text-sm sm:text-base shrink-0"></i>
-                                <span>Hapus dari Keranjang</span>
-                            </span>
-                        </template>
-                    </button>
+                    @include('user.partials.catalog_basket_quotation_actions')
                 </div>
 
                 {{-- CS Assistance note --}}

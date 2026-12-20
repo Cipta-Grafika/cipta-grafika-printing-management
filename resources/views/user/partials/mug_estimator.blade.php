@@ -268,27 +268,7 @@
                 <span class="leading-tight">Konsultasi &amp; Pesan via WhatsApp</span>
             </button>
 
-            <!-- Tombol Tambahkan ke Keranjang -->
-            <button type="button"
-                @click="
-                    isInBasket(@js($product['basketItem']['id']))
-                        ? removeFromBasket(@js($product['basketItem']['id']))
-                        : addToBasket(@js($product['basketItem']))
-                "
-                class="w-full mt-3 py-3.5 px-4 rounded-xl text-white cart-button text-xs sm:text-sm font-medium hover:opacity-90 active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-2.5">
-                <template x-if="!isInBasket(@js($product['basketItem']['id']))">
-                    <span class="flex items-center justify-center gap-2">
-                        <i class="bi bi-cart-plus text-base shrink-0"></i>
-                        <span>Tambahkan ke Keranjang</span>
-                    </span>
-                </template>
-                <template x-if="isInBasket(@js($product['basketItem']['id']))">
-                    <span class="flex items-center justify-center gap-2">
-                        <i class="bi bi-cart-x text-base shrink-0"></i>
-                        <span>Hapus dari Keranjang</span>
-                    </span>
-                </template>
-            </button>
+            @include('user.partials.catalog_basket_quotation_actions')
         </div>
     </div>
 

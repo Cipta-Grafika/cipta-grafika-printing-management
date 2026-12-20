@@ -602,6 +602,29 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
+        window.__getCatalogBasketSnapshot = function() {
+            if (brosurQueue.length > 0) {
+                return brosurQueue.map(it => ({
+                    title: it.productName || 'Brosur & Flyer',
+                    specs: it.specsSummary || '',
+                    qty: Math.max(1, Number(it.totalPcs) || 1),
+                    unit: 'lbr',
+                    subtotal: Number(it.subtotal) || 0
+                }));
+            }
+            if (latestActiveBrosurPayload) {
+                const single = buildBrosurQueueItem(latestActiveBrosurPayload);
+                return [{
+                    title: single.productName || 'Brosur & Flyer',
+                    specs: single.specsSummary || '',
+                    qty: Math.max(1, Number(single.totalPcs) || 1),
+                    unit: 'lbr',
+                    subtotal: Number(single.subtotal) || 0
+                }];
+            }
+            return [];
+        };
+
         // Event: Lanjutkan Pesanan WhatsApp
         if (continueBtn) {
             continueBtn.addEventListener('click', function() {

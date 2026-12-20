@@ -1982,12 +1982,12 @@ class EstimationCT extends Controller
                     'production_width' => $rollLayout['max_width_used'],
                     'production_area' => $rollLayout['layout_area'],
                 ];
-            } elseif ($isMixedSizeLayout && $locationName === 'outsourcing' && strtolower(trim($material->category_name)) === 'outdoor') {
+            } elseif ($isMixedSizeLayout && in_array($locationName, ['outsourcing', 'karawang'], true) && strtolower(trim($material->category_name)) === 'outdoor') {
                 $areaCalculation = [
                     'production_width' => $materialWidth,
                     'production_area' => $rollLayout['actual_area'],
                 ];
-            } elseif ($isMixedSizeLayout && $locationName === 'outsourcing') {
+            } elseif ($isMixedSizeLayout && in_array($locationName, ['outsourcing', 'karawang'], true)) {
                 $areaCalculation = [
                     'production_width' => $materialWidth,
                     'production_area' => ($materialWidth * $productionLength) / 10000,
@@ -2010,7 +2010,7 @@ class EstimationCT extends Controller
                     $objectsPerRow,
                     $productionLength
                 );
-            } elseif ($locationName === 'outsourcing') {
+            } elseif (in_array($locationName, ['outsourcing', 'karawang'], true)) {
                 $areaCalculation = $this->calculateVendorArea(
                     $productLength,
                     $productWidth,

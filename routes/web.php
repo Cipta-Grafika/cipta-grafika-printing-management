@@ -58,6 +58,9 @@ Route::post('/pos/cetakia-quotations', [PosKioskCT::class, 'sendQuotation'])->na
 Route::get('/pos/csrf-token', [PosKioskCT::class, 'csrfToken'])->name('pos_csrf_token');
 Route::get('/pos/refresh-data', [PosKioskCT::class, 'refreshData'])->name('pos_refresh_data');
 Route::get('/baskets', [CatalogCT::class, 'baskets'])->name('user_baskets');
+Route::get('/baskets/cetakia-customers', [CatalogCT::class, 'cetakiaCustomers'])->name('user_baskets_cetakia_customers');
+Route::post('/baskets/cetakia-quotations', [CatalogCT::class, 'sendQuotation'])->name('user_baskets_cetakia_quotation_store');
+Route::get('/baskets/csrf-token', [CatalogCT::class, 'csrfToken'])->name('user_baskets_csrf_token');
 Route::get('/user/images/display/{id}', [CatalogCT::class, 'displayImage'])->name('user_display_image');
 Route::get('/user/images/gallery/{id}', [CatalogCT::class, 'galleryImage'])->name('user_gallery_image');
 Route::get('/user/products/filters', [CatalogCT::class, 'filters'])->name('user_products_filters');

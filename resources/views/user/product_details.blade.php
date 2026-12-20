@@ -1980,15 +1980,30 @@
 
                                 </button>
 
+                                <!-- Mode Edit Item Keranjang Banner -->
+                                <div x-show="editingBasketUid" x-cloak
+                                    class="mt-3 rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                                    <div class="flex items-center gap-2 text-amber-800 dark:text-amber-200 font-semibold">
+                                        <i class="bi bi-pencil-square text-amber-600 dark:text-amber-400"></i>
+                                        <span>Mode Edit Produk Keranjang</span>
+                                    </div>
+                                    <a href="{{ route('user_baskets') }}"
+                                        class="text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:underline shrink-0">
+                                        Batal
+                                    </a>
+                                </div>
+
                                 <!-- =========================
                                                                                                                 ADD TO BASKET BUTTON
                                                                                                             ========================= -->
 
                                 <button type="button"
                                     @click="
-                                        isInBasket(@js($product['basketItem']['id']))
-                                            ? removeFromBasket(@js($product['basketItem']['id']))
-                                            : addToBasket(@js($product['basketItem']))
+                                        editingBasketUid
+                                            ? addToBasket(@js($product['basketItem']))
+                                            : (isInBasket(@js($product['basketItem']['id']))
+                                                ? removeFromBasket(@js($product['basketItem']['id']))
+                                                : addToBasket(@js($product['basketItem'])))
                                     "
                                     class="w-full
                                         mt-3
@@ -2008,10 +2023,17 @@
                                         gap: 10px;
                                     ">
 
+                                    <!-- MODE EDIT KERANJANG -->
+                                    <template x-if="editingBasketUid">
+                                        <span class="flex items-center justify-center gap-2">
+                                            Simpan Perubahan ke Keranjang
+                                            <i class="bi bi-check2-circle"></i>
+                                        </span>
+                                    </template>
 
                                     <!-- TAMBAH KE KERANJANG -->
 
-                                    <template x-if="!isInBasket(@js($product['basketItem']['id']))">
+                                    <template x-if="!editingBasketUid && !isInBasket(@js($product['basketItem']['id']))">
 
                                         <span
                                             class="flex
@@ -2030,7 +2052,7 @@
 
                                     <!-- HAPUS DARI KERANJANG -->
 
-                                    <template x-if="isInBasket(@js($product['basketItem']['id']))">
+                                    <template x-if="!editingBasketUid && isInBasket(@js($product['basketItem']['id']))">
 
                                         <span
                                             class="flex
@@ -2047,6 +2069,14 @@
                                     </template>
 
 
+                                </button>
+
+                                <!-- AJUKAN PENAWARAN RESMI LANGSUNG -->
+                                <button type="button"
+                                    @click="$dispatch('open-detail-quotation-modal', @js($product['basketItem']))"
+                                    class="w-full mt-2.5 py-3 px-4 rounded-xl border border-accent/60 bg-accent/10 hover:bg-accent hover:text-white text-accent dark:text-[#e6c970] dark:hover:text-white text-sm font-semibold flex items-center justify-center gap-2 transition cursor-pointer">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                    <span>Ajukan Penawaran Resmi</span>
                                 </button>
                             </div>
 
@@ -2173,6 +2203,229 @@
 
 
         </article>
+
+        <!-- MODAL AJUKAN PENAWARAN RESMI (DIRECT FROM DETAIL PRODUK) -->
+        <div x-data="detailQuotationModal()" data-quotation-modal="1"
+            @open-detail-quotation-modal.window="openModal($event.detail)"
+            @keydown.escape.window="if (open) closeModal()"
+            x-show="open" x-cloak
+            class="fixed inset-0 z-[90] flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm"
+            @click.self="closeModal()">
+            <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-2xl">
+                <!-- Header -->
+                <div class="sticky top-0 z-10 px-5 py-4 bg-white/95 dark:bg-[#16294d]/95 backdrop-blur border-b border-zinc-100 dark:border-white/10 flex items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-display font-bold text-base text-zinc-900 dark:text-white flex items-center gap-2">
+                            <i class="bi bi-file-earmark-text text-accent"></i>
+                            <span>Ajukan Penawaran Resmi</span>
+                        </h3>
+                        <p class="text-[11px] text-zinc-500 dark:text-[#9fb0d0]">Kirim estimasi produk ini langsung ke sistem penawaran resmi.</p>
+                    </div>
+                    <button type="button" @click="closeModal()" aria-label="Tutup modal"
+                        class="w-8 h-8 rounded-xl border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-[#0f1d38] text-zinc-600 dark:text-white hover:border-accent flex items-center justify-center cursor-pointer transition">
+                        <i class="bi bi-x-lg text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- Body -->
+                <div class="p-5 space-y-4">
+                    <!-- Ringkasan Item Aktif -->
+                    <div class="rounded-xl border border-zinc-200/80 dark:border-white/15 bg-zinc-50/80 dark:bg-[#0f1d38] p-3.5 space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold text-zinc-800 dark:text-white">
+                            <span>Item Penawaran (<span x-text="items.length"></span>)</span>
+                            <span class="text-accent" x-text="formatRp(totalAmount)"></span>
+                        </div>
+                        <div class="space-y-1.5 max-h-28 overflow-y-auto pr-1">
+                            <template x-for="(it, idx) in items" :key="idx">
+                                <div class="flex items-start justify-between gap-2 text-[11px]">
+                                    <div class="min-w-0">
+                                        <p class="font-semibold text-zinc-800 dark:text-slate-200 truncate" x-text="(idx + 1) + '. ' + it.title"></p>
+                                        <p class="text-[10px] text-zinc-500 dark:text-[#9fb0d0] truncate" x-text="it.specs + ' · ' + it.qty + ' ' + it.unit"></p>
+                                    </div>
+                                    <span class="font-bold text-zinc-900 dark:text-white shrink-0" x-text="it.subtotal > 0 ? formatRp(it.subtotal) : 'Konfirmasi'"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Pelanggan Terdaftar -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="text-xs font-semibold text-zinc-700 dark:text-slate-200">
+                                Nama Pelanggan / Perusahaan <span class="text-rose-500">*</span>
+                            </label>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+                                :class="customerId
+                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+                                    : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25'"
+                                x-text="customerId ? 'Terdaftar' : 'Pilih Pelanggan'"></span>
+                        </div>
+
+                        <div class="relative" @click.outside="custDropdownOpen = false">
+                            <div class="relative">
+                                <input type="text" x-model="customerQuery" autocomplete="off"
+                                    @focus="openCustomerDropdown()"
+                                    @input="onCustomerInput()"
+                                    placeholder="Cari nama pelanggan / perusahaan..."
+                                    class="w-full pl-3.5 pr-8 py-2.5 rounded-xl text-xs bg-zinc-50 dark:bg-[#0f1d38] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-slate-400/70 focus:outline-none focus:border-accent transition">
+                                <button type="button" x-show="customerQuery.length > 0 || customerId"
+                                    @click="clearCustomerSelection()"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-zinc-200 dark:bg-white/10 text-zinc-600 dark:text-white text-[10px] flex items-center justify-center cursor-pointer">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+
+                            <div x-show="custDropdownOpen" x-cloak
+                                class="absolute left-0 right-0 mt-1 z-30 max-h-48 overflow-y-auto rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-xl p-1.5 space-y-1">
+                                <div x-show="custLoading && custResults.length === 0" class="px-3 py-2 text-[11px] text-zinc-500 dark:text-[#b4c3df]">
+                                    <i class="bi bi-arrow-repeat animate-spin mr-1"></i>Memuat daftar pelanggan...
+                                </div>
+                                <div x-show="!custLoading && custResults.length === 0" class="p-2.5 rounded-lg bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 space-y-1.5">
+                                    <p class="text-[11px] font-semibold text-amber-800 dark:text-amber-200">Nama pelanggan belum terdaftar.</p>
+                                    <p class="text-[10.5px] text-amber-700/90 dark:text-amber-200/80">Silakan hubungi WhatsApp Admin Cipta Grafika PWK untuk pendaftaran pelanggan.</p>
+                                    <a :href="registerWaUrl" target="_blank" rel="noopener noreferrer"
+                                        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-bold transition">
+                                        <i class="bi bi-whatsapp"></i>
+                                        <span>Hubungi WA Admin PWK</span>
+                                    </a>
+                                </div>
+                                <template x-for="cust in custResults" :key="cust.id">
+                                    <button type="button" @click="selectCustomer(cust)"
+                                        class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10 transition cursor-pointer flex items-center justify-between gap-2">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-bold text-zinc-900 dark:text-white truncate" x-text="cust.name"></p>
+                                            <p x-show="cust.bill_to" class="text-[10px] text-zinc-500 dark:text-[#9fb0d0] truncate" x-text="cust.bill_to"></p>
+                                        </div>
+                                        <span x-show="cust.customer_code" class="shrink-0 text-[10px] font-semibold text-accent" x-text="cust.customer_code"></span>
+                                    </button>
+                                </template>
+                                <button type="button" x-show="custHasMore && !custLoading" @click="fetchCustomers(custPage + 1, true)"
+                                    class="w-full py-1.5 text-[11px] font-bold text-accent hover:bg-accent/10 rounded-lg transition cursor-pointer">
+                                    Muat lebih banyak...
+                                </button>
+                            </div>
+                        </div>
+
+                        <div x-show="!customerId"
+                            class="rounded-xl border border-sky-200 dark:border-[#355693] bg-sky-50/80 dark:bg-[#0f1d38] p-3 flex items-start gap-2.5">
+                            <i class="bi bi-info-circle-fill text-sky-600 dark:text-sky-400 text-sm shrink-0 mt-0.5"></i>
+                            <div class="space-y-1 text-[11px] leading-snug">
+                                <p class="text-zinc-700 dark:text-slate-200">
+                                    Belum terdaftar sebagai pelanggan? Hubungi <strong class="text-zinc-900 dark:text-white">WhatsApp Admin Cipta Grafika PWK</strong> agar data Anda didaftarkan terlebih dahulu.
+                                </p>
+                                <a :href="registerWaUrl" target="_blank" rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 font-bold hover:underline">
+                                    <i class="bi bi-whatsapp"></i>
+                                    <span>Chat Admin Cipta Grafika PWK</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-zinc-600 dark:text-[#9fb0d0] mb-1">No. WhatsApp / HP (Opsional)</label>
+                            <input type="tel" x-model="phone" placeholder="Contoh: 0812xxxxxxxx"
+                                class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-zinc-50 dark:bg-[#0f1d38] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white focus:outline-none focus:border-accent transition">
+                        </div>
+
+                        <div class="relative" @click.outside="salesDropdownOpen = false">
+                            <label class="block text-[11px] font-semibold text-zinc-600 dark:text-[#9fb0d0] mb-1">
+                                Sales / PIC Penanggung Jawab <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <input type="text" x-model="salesQuery" autocomplete="off"
+                                    @focus="salesDropdownOpen = true"
+                                    @input="onSalesInput()"
+                                    placeholder="Cari sales / PIC..."
+                                    class="w-full pl-3.5 pr-8 py-2.5 rounded-xl text-xs bg-zinc-50 dark:bg-[#0f1d38] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white focus:outline-none focus:border-accent transition">
+                                <button type="button" x-show="salesQuery.length > 0 || userId"
+                                    @click="clearSalesSelection()"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-zinc-200 dark:bg-white/10 text-zinc-600 dark:text-white text-[10px] flex items-center justify-center cursor-pointer">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                            <div x-show="salesDropdownOpen" x-cloak
+                                class="absolute left-0 right-0 mt-1 z-30 max-h-40 overflow-y-auto rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-xl p-1 space-y-0.5">
+                                <template x-for="sales in filteredSales" :key="sales.id">
+                                    <button type="button" @click="selectSales(sales)"
+                                        class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-white/10 transition cursor-pointer flex items-center justify-between gap-2">
+                                        <span class="text-xs font-bold text-zinc-900 dark:text-white truncate" x-text="sales.name"></span>
+                                        <span class="shrink-0 text-[10px] font-semibold text-accent" x-text="sales.role_name || sales.role || 'Sales'"></span>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-600 dark:text-[#9fb0d0] mb-1">Syarat Pembayaran</label>
+                        <select x-model="terms"
+                            class="w-full px-3.5 py-2.5 rounded-xl text-xs bg-zinc-50 dark:bg-[#0f1d38] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white focus:outline-none focus:border-accent transition">
+                            <option value="0">Cash / Tunai (0 Hari)</option>
+                            <option value="7">Kredit 7 Hari</option>
+                            <option value="14">Kredit 14 Hari</option>
+                            <option value="30">Kredit 30 Hari</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold text-zinc-600 dark:text-[#9fb0d0]">
+                                <i class="bi bi-geo-alt-fill text-accent mr-1"></i>Alamat Penagihan &amp; Pengiriman <span class="text-rose-500">*</span>
+                            </span>
+                            <button type="button" @click="copyBillToShip()"
+                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-[#0f1d38] hover:border-accent text-[10px] font-bold text-zinc-700 dark:text-slate-200 transition cursor-pointer">
+                                <i class="bi" :class="copiedAddr ? 'bi-check2 text-emerald-500' : 'bi-copy'"></i>
+                                <span x-text="copiedAddr ? 'Tersalin' : 'Sama dgn Penagihan'"></span>
+                            </button>
+                        </div>
+                        <textarea x-model="billTo" rows="2" placeholder="Alamat Penagihan (Invoice)..."
+                            class="w-full px-3.5 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-[#0f1d38] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white focus:outline-none focus:border-accent transition"></textarea>
+                        <textarea x-model="shipTo" rows="2" placeholder="Alamat Pengiriman..."
+                            class="w-full px-3.5 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-[#0f1d38] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white focus:outline-none focus:border-accent transition"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-600 dark:text-[#9fb0d0] mb-1">Catatan Tambahan (Opsional)</label>
+                        <textarea x-model="notes" rows="2" placeholder="Catatan khusus untuk penawaran..."
+                            class="w-full px-3.5 py-2 rounded-xl text-xs bg-zinc-50 dark:bg-[#0f1d38] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white focus:outline-none focus:border-accent transition"></textarea>
+                    </div>
+
+                    @include('user.partials.catalog_payment_methods')
+
+                    <!-- Feedback -->
+                    <div x-show="feedback.message" x-cloak
+                        class="rounded-xl p-3 text-xs flex items-start gap-2 border"
+                        :class="feedback.type === 'success'
+                            ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
+                            : 'bg-rose-50 dark:bg-rose-500/15 border-rose-200 dark:border-rose-500/30 text-rose-800 dark:text-rose-200'">
+                        <i class="bi mt-0.5 shrink-0 text-sm" :class="feedback.type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'"></i>
+                        <div class="flex-1 min-w-0 space-y-1.5">
+                            <p class="font-bold" x-text="feedback.message"></p>
+                            <div x-show="feedback.code"
+                                class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-white/90 dark:bg-[#0f1d38] border border-emerald-300 dark:border-emerald-500/40">
+                                <div class="min-w-0">
+                                    <span class="block text-[9.5px] uppercase tracking-wider font-bold text-emerald-600 dark:text-emerald-400">Kode Penawaran</span>
+                                    <span class="block font-mono font-extrabold text-sm text-emerald-700 dark:text-emerald-300 truncate" x-text="feedback.code"></span>
+                                </div>
+                                <button type="button" @click="copyCode()"
+                                    class="shrink-0 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-bold flex items-center gap-1 transition cursor-pointer">
+                                    <i class="bi" :class="copiedCode ? 'bi-check2' : 'bi-copy'"></i>
+                                    <span x-text="copiedCode ? 'Tersalin' : 'Salin'"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" @click="submitQuotation()" :disabled="sending || items.length === 0"
+                        class="w-full py-3.5 px-4 rounded-xl bg-accent hover:bg-accent/90 disabled:opacity-50 text-white font-bold text-sm flex items-center justify-center gap-2 transition shadow-md shadow-accent/20 cursor-pointer">
+                        <i class="bi" :class="sending ? 'bi-hourglass-split animate-spin' : 'bi-send-check-fill'"></i>
+                        <span x-text="sending ? 'Mengirim Penawaran...' : 'Kirim Penawaran Resmi'"></span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 @endsection
 
@@ -3074,6 +3327,7 @@
 
             let lfUserQueue = [];
             let lfUserQueueNextId = 1;
+            let editingLfQueueId = null;
             let latestActiveLfResult = null;
 
             function renumberLfUserSizeRows() {
@@ -3197,6 +3451,11 @@
                                             <span>Preview Layout</span>
                                         </button>
                                     ` : ''}
+                                    <button type="button" data-edit-lf-queue-id="${it.queueId}"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:border-accent hover:text-accent text-zinc-700 dark:text-white text-[11px] font-semibold transition cursor-pointer">
+                                        <i class="bi bi-pencil-square text-accent"></i>
+                                        <span>Edit</span>
+                                    </button>
                                     <button type="button" data-remove-lf-queue-id="${it.queueId}"
                                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-red-500 hover:bg-red-500/10 transition cursor-pointer">
                                         <i class="bi bi-trash"></i>
@@ -3269,6 +3528,36 @@
                     'Mohon info proses selanjutnya. Terima kasih.'
                 ].filter(line => line !== null);
 
+                window.__getCatalogBasketSnapshot = function() {
+                    if (lfUserQueue.length > 0) {
+                        return lfUserQueue.map(it => ({
+                            title: it.materialName || @json($product['title'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS),
+                            specs: it.specsSummary || '',
+                            qty: Math.max(1, Number(it.totalQty) || 1),
+                            unit: 'pcs',
+                            subtotal: Number(it.subtotal) || 0
+                        }));
+                    }
+                    if (latestActiveLfResult && Number(latestActiveLfResult.grand_total) > 0) {
+                        const d = latestActiveLfResult;
+                        const matName = d.material_name || materialSelect.find('option:selected').text().trim() || 'Large Format';
+                        const sizeText = (Array.isArray(d.size_items) && d.size_items.length > 1)
+                            ? d.size_items.map(s => `${formatLfDim(s.length)} × ${formatLfDim(s.width)} cm (${s.qty} pcs)`).join(', ')
+                            : ($('#length').val() + ' × ' + $('#width').val() + ' cm');
+                        const totalQty = (Array.isArray(d.size_items) && d.size_items.length > 0)
+                            ? d.size_items.reduce((s, r) => s + (Number(r.qty) || 0), 0)
+                            : (parseInt($('#qty').val(), 10) || 1);
+                        return [{
+                            title: @json($product['title'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) + ' (' + matName + ')',
+                            specs: [matName, sizeText, d.lamination_name || ''].filter(Boolean).join(' · '),
+                            qty: Math.max(1, totalQty),
+                            unit: 'pcs',
+                            subtotal: Number(d.grand_total) || 0
+                        }];
+                    }
+                    return [];
+                };
+
                 latestEstimationMessage = orderLines.join('\n');
                 setContinueOrderAvailable(true);
             }
@@ -3288,27 +3577,87 @@
                     ? `${sizesSummary}${rollText}${lamText}`
                     : `${formatNumberResult(d.qty)} pcs${lamText}`;
 
-                lfUserQueue.push({
-                    queueId: lfUserQueueNextId++,
+                const formSnapshot = {
+                    material_id: $('#material_id').val() || '',
+                    material_size_id: $('#material_size_id').val() || '',
+                    length: $('#length').val() || '',
+                    width: $('#width').val() || '',
+                    qty: $('#qty').val() || '1',
+                    lamination_id: $('#lamination_id').val() || '',
+                    cutting_id: $('#cutting_id').val() || '',
+                    material_custom_width: $('#material_custom_width').val() || ''
+                };
+
+                const itemPayload = {
+                    queueId: editingLfQueueId !== null ? editingLfQueueId : lfUserQueueNextId++,
                     materialName: d.material_name || 'Material',
                     specsSummary: specsSummary,
+                    totalQty: (Array.isArray(d.size_items) && d.size_items.length > 0)
+                        ? d.size_items.reduce((s, r) => s + (Number(r.qty) || 0), 0)
+                        : (Number(d.qty) || 1),
                     subtotal: Number(d.subtotal) || 0,
-                    layoutData: JSON.parse(JSON.stringify(d))
-                });
+                    layoutData: JSON.parse(JSON.stringify(d)),
+                    formSnapshot: formSnapshot
+                };
+
+                const existingIdx = editingLfQueueId !== null
+                    ? lfUserQueue.findIndex(it => it.queueId === editingLfQueueId)
+                    : -1;
+                if (existingIdx !== -1) {
+                    lfUserQueue[existingIdx] = itemPayload;
+                    editingLfQueueId = null;
+                } else {
+                    lfUserQueue.push(itemPayload);
+                }
 
                 refreshUserLfSummaryTotals();
                 const btn = $(this);
-                const origHtml = btn.html();
-                btn.html('<i class="bi bi-check-circle-fill"></i> <span>Ditambahkan ke Daftar!</span>');
-                setTimeout(() => btn.html(origHtml), 1400);
+                btn.html(existingIdx !== -1
+                    ? '<i class="bi bi-check-circle-fill"></i> <span>Perubahan Disimpan!</span>'
+                    : '<i class="bi bi-check-circle-fill"></i> <span>Ditambahkan ke Daftar!</span>');
+                setTimeout(() => btn.html('<i class="bi bi-plus-circle"></i> <span>Tambah ke Daftar Item Pesanan</span>'), 1400);
             });
 
             $('#btnClearUserLfQueue').on('click', function() {
                 lfUserQueue = [];
+                editingLfQueueId = null;
+                $('#btnAddUserLfItemToQueue').html('<i class="bi bi-plus-circle"></i> <span>Tambah ke Daftar Item Pesanan</span>');
                 refreshUserLfSummaryTotals();
                 if (!latestActiveLfResult) {
                     resetEstimationPreview('Pilih lokasi, jenis harga, dan material untuk melihat estimasi.');
                 }
+            });
+
+            $('#lfUserQueueList').on('click', '[data-edit-lf-queue-id]', function() {
+                const qId = parseInt($(this).attr('data-edit-lf-queue-id'), 10);
+                const idx = lfUserQueue.findIndex(it => it.queueId === qId);
+                if (idx === -1) return;
+                const item = lfUserQueue[idx];
+                const snap = item.formSnapshot || {};
+                editingLfQueueId = qId;
+                if (snap.material_id) $('#material_id').val(snap.material_id).trigger('change');
+                if (snap.length !== undefined) $('#length').val(snap.length);
+                if (snap.width !== undefined) $('#width').val(snap.width);
+                if (snap.qty !== undefined) $('#qty').val(snap.qty);
+                if (snap.lamination_id !== undefined) $('#lamination_id').val(snap.lamination_id).trigger('change');
+                if (snap.cutting_id !== undefined) $('#cutting_id').val(snap.cutting_id).trigger('change');
+                if (snap.material_custom_width !== undefined) $('#material_custom_width').val(snap.material_custom_width);
+                if (snap.material_size_id) {
+                    let sizeTries = 0;
+                    const sizeTimer = setInterval(() => {
+                        sizeTries++;
+                        const optExists = $('#material_size_id option[value="' + snap.material_size_id + '"]').length > 0;
+                        if (optExists) {
+                            $('#material_size_id').val(snap.material_size_id).trigger('change');
+                            clearInterval(sizeTimer);
+                        } else if (sizeTries >= 12) {
+                            clearInterval(sizeTimer);
+                        }
+                    }, 200);
+                }
+                $('#btnAddUserLfItemToQueue').html('<i class="bi bi-check2-circle"></i> <span>Simpan Perubahan Item #' + (idx + 1) + '</span>');
+                if (typeof scheduleEstimationPreview === 'function') scheduleEstimationPreview();
+                document.getElementById('material_id')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             });
 
             $('#lfUserQueueList').on('click', '[data-preview-lf-queue-id]', function() {
@@ -3325,6 +3674,10 @@
             $('#lfUserQueueList').on('click', '[data-remove-lf-queue-id]', function() {
                 const qId = parseInt($(this).attr('data-remove-lf-queue-id'), 10);
                 lfUserQueue = lfUserQueue.filter(it => it.queueId !== qId);
+                if (editingLfQueueId === qId) {
+                    editingLfQueueId = null;
+                    $('#btnAddUserLfItemToQueue').html('<i class="bi bi-plus-circle"></i> <span>Tambah ke Daftar Item Pesanan</span>');
+                }
                 refreshUserLfSummaryTotals();
                 if (lfUserQueue.length === 0 && !latestActiveLfResult) {
                     resetEstimationPreview('Pilih lokasi, jenis harga, dan material untuk melihat estimasi.');
@@ -3711,6 +4064,36 @@
                     '',
                     'Mohon info proses selanjutnya. Terima kasih.'
                 );
+
+                window.__getCatalogBasketSnapshot = function() {
+                    if (lfUserQueue.length > 0) {
+                        return lfUserQueue.map(it => ({
+                            title: it.materialName || @json($product['title'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS),
+                            specs: it.specsSummary || '',
+                            qty: Math.max(1, Number(it.totalQty) || 1),
+                            unit: 'pcs',
+                            subtotal: Number(it.subtotal) || 0
+                        }));
+                    }
+                    if (latestActiveLfResult && Number(latestActiveLfResult.grand_total) > 0) {
+                        const d = latestActiveLfResult;
+                        const matName = d.material_name || materialSelect.find('option:selected').text().trim() || 'Large Format';
+                        const sizeText = (Array.isArray(d.size_items) && d.size_items.length > 1)
+                            ? d.size_items.map(s => `${formatLfDim(s.length)} × ${formatLfDim(s.width)} cm (${s.qty} pcs)`).join(', ')
+                            : ($('#length').val() + ' × ' + $('#width').val() + ' cm');
+                        const totalQty = (Array.isArray(d.size_items) && d.size_items.length > 0)
+                            ? d.size_items.reduce((s, r) => s + (Number(r.qty) || 0), 0)
+                            : (parseInt($('#qty').val(), 10) || 1);
+                        return [{
+                            title: @json($product['title'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS) + ' (' + matName + ')',
+                            specs: [matName, sizeText, d.lamination_name || ''].filter(Boolean).join(' · '),
+                            qty: Math.max(1, totalQty),
+                            unit: 'pcs',
+                            subtotal: Number(d.grand_total) || 0
+                        }];
+                    }
+                    return [];
+                };
 
                 latestEstimationMessage = orderLines.join('\n');
                 setContinueOrderAvailable(true);
@@ -4970,5 +5353,304 @@
         $(document).on('wheel', 'input[type="number"]', function() {
             this.blur();
         });
+
+        function detailQuotationModal() {
+            const initialSales = @json($salesUsers ?? []);
+            const firstSales = Array.isArray(initialSales) && initialSales.length > 0 ? initialSales[0] : null;
+            return {
+                open: false,
+                baseProduct: null,
+                items: [],
+                salesUsers: initialSales,
+                customerId: '',
+                customerCode: '',
+                customerQuery: '',
+                phone: '',
+                userId: firstSales ? String(firstSales.id || '') : '',
+                salesQuery: firstSales ? String(firstSales.name || '') : '',
+                salesDropdownOpen: false,
+                terms: '0',
+                billTo: '',
+                shipTo: '',
+                notes: '',
+                copiedAddr: false,
+                custDropdownOpen: false,
+                custLoading: false,
+                custResults: [],
+                custPage: 1,
+                custHasMore: false,
+                custTimer: null,
+                sending: false,
+                feedback: { type: '', message: '', code: '' },
+                copiedCode: false,
+
+                get totalAmount() {
+                    return (this.items || []).reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0);
+                },
+
+                get filteredSales() {
+                    const list = Array.isArray(this.salesUsers) ? this.salesUsers : [];
+                    const q = (this.salesQuery || '').trim().toLowerCase();
+                    if (!q) return list;
+                    const sel = list.find(s => String(s.id) === String(this.userId));
+                    if (sel && String(sel.name || '').trim().toLowerCase() === q) return list;
+                    return list.filter(s => String(s.name || '').toLowerCase().includes(q));
+                },
+
+                get registerWaUrl() {
+                    const typed = (this.customerQuery || '').trim();
+                    const msg = typed
+                        ? `Halo Admin Cipta Grafika PWK, saya ingin mendaftarkan nama pelanggan "${typed}" agar dapat mengajukan Penawaran Resmi melalui Katalog Web.`
+                        : 'Halo Admin Cipta Grafika PWK, saya ingin mendaftarkan nama pelanggan baru agar dapat mengajukan Penawaran Resmi melalui Katalog Web.';
+                    return 'https://wa.me/6285212821022?text=' + encodeURIComponent(msg);
+                },
+
+                formatRp(val) {
+                    return 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Math.round(Number(val) || 0));
+                },
+
+                openModal(product) {
+                    this.baseProduct = product || {};
+                    let snaps = [];
+                    if (typeof window.__getCatalogBasketSnapshot === 'function') {
+                        try { snaps = window.__getCatalogBasketSnapshot() || []; } catch (e) { snaps = []; }
+                    }
+                    if (!Array.isArray(snaps) || snaps.length === 0) {
+                        const grandEl = document.getElementById('estimateGrandTotal');
+                        const parsedTotal = grandEl ? (parseInt((grandEl.textContent || '').replace(/[^\d]/g, ''), 10) || 0) : 0;
+                        const qtyEl = document.getElementById('qty');
+                        const qtyVal = qtyEl ? (parseInt(qtyEl.value, 10) || 1) : 1;
+                        snaps = [{
+                            title: this.baseProduct.title || 'Produk Cetak',
+                            specs: this.baseProduct.category || 'Konfigurasi produk cetak',
+                            qty: Math.max(1, qtyVal),
+                            unit: 'pcs',
+                            subtotal: parsedTotal
+                        }];
+                    }
+                    this.items = snaps.map(s => ({
+                        title: s.title || this.baseProduct.title || 'Produk Cetak',
+                        specs: s.specs || '',
+                        category: this.baseProduct.category || '',
+                        qty: Math.max(1, Number(s.qty) || 1),
+                        unit: s.unit || 'pcs',
+                        subtotal: Number(s.subtotal) || 0
+                    }));
+                    this.feedback = { type: '', message: '', code: '' };
+                    this.open = true;
+                },
+
+                closeModal() {
+                    this.open = false;
+                    this.custDropdownOpen = false;
+                    this.salesDropdownOpen = false;
+                },
+
+                openCustomerDropdown() {
+                    this.custDropdownOpen = true;
+                    if (this.custResults.length === 0 && !this.custLoading) {
+                        this.fetchCustomers(1, false);
+                    }
+                },
+
+                onCustomerInput() {
+                    this.customerId = '';
+                    this.customerCode = '';
+                    this.custDropdownOpen = true;
+                    clearTimeout(this.custTimer);
+                    this.custTimer = setTimeout(() => this.fetchCustomers(1, false), 300);
+                },
+
+                async fetchCustomers(page = 1, append = false) {
+                    this.custLoading = true;
+                    try {
+                        const params = new URLSearchParams({
+                            page: String(page),
+                            limit: '25',
+                            keyword: (this.customerQuery || '').trim()
+                        });
+                        const res = await fetch(`{{ route('user_baskets_cetakia_customers') }}?${params.toString()}`, {
+                            headers: { 'Accept': 'application/json' }
+                        });
+                        const json = await res.json();
+                        const rows = Array.isArray(json.results) ? json.results : (Array.isArray(json.data) ? json.data : []);
+                        this.custResults = append ? [...this.custResults, ...rows] : rows;
+                        this.custPage = page;
+                        this.custHasMore = Boolean(json.pagination?.more ?? json.has_more);
+                    } catch (e) {
+                        if (!append) this.custResults = [];
+                        this.custHasMore = false;
+                    } finally {
+                        this.custLoading = false;
+                    }
+                },
+
+                selectCustomer(cust) {
+                    this.customerId = String(cust.id || '');
+                    this.customerCode = String(cust.customer_code || '');
+                    this.customerQuery = String(cust.name || '');
+                    if (cust.phone) this.phone = String(cust.phone);
+                    const fallbackAddr = String(cust.bill_to || '').trim() || this.customerQuery;
+                    this.billTo = fallbackAddr;
+                    this.shipTo = String(cust.ship_to || '').trim() || fallbackAddr;
+                    this.custDropdownOpen = false;
+                },
+
+                clearCustomerSelection() {
+                    this.customerId = '';
+                    this.customerCode = '';
+                    this.customerQuery = '';
+                    this.billTo = '';
+                    this.shipTo = '';
+                    this.fetchCustomers(1, false);
+                },
+
+                onSalesInput() {
+                    this.userId = '';
+                    this.salesDropdownOpen = true;
+                },
+
+                selectSales(sales) {
+                    this.userId = String(sales.id || '');
+                    this.salesQuery = String(sales.name || '');
+                    this.salesDropdownOpen = false;
+                },
+
+                clearSalesSelection() {
+                    this.userId = '';
+                    this.salesQuery = '';
+                    this.salesDropdownOpen = true;
+                },
+
+                copyBillToShip() {
+                    this.shipTo = this.billTo || '';
+                    this.copiedAddr = true;
+                    setTimeout(() => { this.copiedAddr = false; }, 1600);
+                },
+
+                copyCode() {
+                    if (!this.feedback?.code) return;
+                    navigator.clipboard?.writeText(this.feedback.code);
+                    this.copiedCode = true;
+                    setTimeout(() => { this.copiedCode = false; }, 1600);
+                },
+
+                async submitQuotation() {
+                    if (this.sending) return;
+                    if (!this.items || this.items.length === 0) {
+                        this.feedback = { type: 'error', message: 'Belum ada item produk yang dihitung.', code: '' };
+                        return;
+                    }
+                    if (!this.customerId) {
+                        this.feedback = { type: 'error', message: 'Pilih nama pelanggan yang terdaftar terlebih dahulu. Jika belum terdaftar, silakan hubungi WhatsApp Admin Cipta Grafika PWK.', code: '' };
+                        return;
+                    }
+                    if (!this.userId) {
+                        this.feedback = { type: 'error', message: 'Pilih Sales / PIC Penanggung Jawab terlebih dahulu.', code: '' };
+                        return;
+                    }
+                    const bill = (this.billTo || '').trim();
+                    const ship = (this.shipTo || '').trim();
+                    if (!bill || !ship) {
+                        this.feedback = { type: 'error', message: 'Alamat Penagihan dan Pengiriman wajib diisi.', code: '' };
+                        return;
+                    }
+                    if (this.items.some(it => (Number(it.subtotal) || 0) <= 0)) {
+                        this.feedback = { type: 'error', message: 'Pastikan estimasi harga produk sudah terhitung sebelum mengajukan penawaran resmi.', code: '' };
+                        return;
+                    }
+
+                    this.sending = true;
+                    this.feedback = { type: '', message: '', code: '' };
+
+                    const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    const today = new Date();
+                    const exp = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+                    const selSales = (this.salesUsers || []).find(s => String(s.id) === String(this.userId));
+                    const salesName = selSales ? String(selSales.name || '') : (this.salesQuery || '').trim();
+
+                    const mappedItems = this.items.map(it => {
+                        const rawName = String(it.title || 'Produk Cetak');
+                        const specsStr = String(it.specs || rawName);
+                        const lowerCtx = (rawName + ' ' + specsStr + ' ' + (it.category || '')).toLowerCase();
+                        let itemName = rawName;
+                        if (lowerCtx.includes('kalender') || lowerCtx.includes('calendar')) {
+                            itemName = (lowerCtx.includes('kalender meja') || lowerCtx.includes('desk calendar'))
+                                ? 'Desk Calendar'
+                                : 'Wall Calendar';
+                        }
+                        const qtyVal = Math.max(0.01, Number(it.qty) || 1);
+                        const amountVal = Math.round((Number(it.subtotal) || 0) * 100) / 100;
+                        const priceVal = Math.round((amountVal / qtyVal) * 100) / 100;
+                        return {
+                            type: 'product',
+                            item: itemName,
+                            material_name: specsStr.split('·')[0]?.trim() || rawName,
+                            category: String(it.category || ''),
+                            description: specsStr,
+                            unit: String(it.unit || 'pcs'),
+                            qty: qtyVal,
+                            price: priceVal,
+                            amount: amountVal,
+                            technical_details: it
+                        };
+                    });
+
+                    const subTotal = Math.round(mappedItems.reduce((sum, x) => sum + (Number(x.amount) || 0), 0) * 100) / 100;
+                    const noteText = (this.notes || '').trim() ? `Katalog Web Publik — ${this.notes.trim()}` : 'Katalog Web Publik';
+                    const payload = {
+                        customer_id: this.customerId,
+                        customer_name: (this.customerQuery || '').trim() || 'Pelanggan',
+                        customer_phone: (this.phone || '').trim() || null,
+                        user_id: this.userId,
+                        sales_name: salesName,
+                        quotation_date: fmt(today),
+                        quotation_expired: fmt(exp),
+                        bill_to: bill,
+                        ship_to: ship,
+                        terms: parseInt(this.terms || '0', 10) || 0,
+                        notes: noteText,
+                        estimation_type: 'multi_product',
+                        price_type: 'general',
+                        sub_total: subTotal,
+                        discount_enabled: false,
+                        tax_enabled: false,
+                        grand_total: subTotal,
+                        items: mappedItems
+                    };
+
+                    try {
+                        let token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || @json(csrf_token());
+                        const sendReq = (tok) => fetch(`{{ route('user_baskets_cetakia_quotation_store') }}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'X-CSRF-TOKEN': tok
+                            },
+                            body: JSON.stringify(payload)
+                        });
+                        let res = await sendReq(token);
+                        if (res.status === 419) {
+                            const tokRes = await fetch(`{{ route('user_baskets_csrf_token') }}`, { headers: { 'Accept': 'application/json' } });
+                            const tokJson = await tokRes.json().catch(() => ({}));
+                            if (tokJson?.token) res = await sendReq(tokJson.token);
+                        }
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok && data.success) {
+                            const qCode = data?.data?.quotation_code || data?.data?.quotation?.quotation_code || data?.estimation_code || 'Berhasil';
+                            this.feedback = { type: 'success', message: 'Penawaran resmi berhasil dibuat.', code: qCode };
+                        } else {
+                            this.feedback = { type: 'error', message: data?.message || 'Gagal mengirim penawaran resmi. Periksa kembali data Anda.', code: '' };
+                        }
+                    } catch (e) {
+                        this.feedback = { type: 'error', message: 'Terjadi gangguan koneksi saat mengirim penawaran resmi.', code: '' };
+                    } finally {
+                        this.sending = false;
+                    }
+                }
+            };
+        }
     </script>
 @endsection
