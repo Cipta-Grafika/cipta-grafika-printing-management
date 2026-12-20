@@ -820,11 +820,11 @@
                                         <tr>
                                             <th>Qty (Rim)</th>
                                             <th>Total Lembar Jadi</th>
-                                            <th>Total HPP</th>
-                                            <th>HPP / Rim</th>
                                             <th class="col-highlight">Harga Jual / Rim</th>
                                             <th class="col-highlight">Harga Jual / Pcs</th>
                                             <th class="col-highlight">Total Harga Jual</th>
+                                            <th>Total HPP</th>
+                                            <th>HPP / Rim</th>
                                             <th style="text-align: center;">Aksi</th>
                                         </tr>
                                     </thead>
@@ -1985,11 +1985,11 @@
                     <tr>
                         <th>Qty (Rim)</th>
                         <th>Total Lembar Jadi</th>
-                        <th>Total HPP</th>
-                        <th>HPP / Rim</th>
                         <th class="col-highlight">Harga Jual / Rim</th>
                         <th class="col-highlight">Harga Jual / Pcs</th>
                         <th class="col-highlight">Total Harga Jual</th>
+                        <th>Total HPP</th>
+                        <th>HPP / Rim</th>
                         <th style="text-align: center;">Aksi</th>
                     </tr>
                 `;
@@ -2016,11 +2016,11 @@
                                 ${isSelected ? '<span class="badge-selected">Dipilih</span>' : ''}
                             </td>
                             <td>${row.pcs.toLocaleString('id-ID')} pcs</td>
-                            <td>${formatRupiah(row.total_hpp)}</td>
-                            <td>${formatRupiah(row.hpp_per_rim)}</td>
                             <td class="col-highlight">${formatRupiah(row.selling_price_per_rim)}</td>
                             <td class="col-highlight">${formatRupiah(row.selling_price_per_pcs)}</td>
                             <td class="col-highlight">${formatRupiah(row.total_selling_price)}</td>
+                            <td>${formatRupiah(row.total_hpp)}</td>
+                            <td>${formatRupiah(row.hpp_per_rim)}</td>
                             <td style="text-align: center;">
                                 <button type="button" class="btn-select-qty" data-rims="${row.rims}">
                                     Pilih

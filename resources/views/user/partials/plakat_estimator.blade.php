@@ -1,6 +1,11 @@
 {{-- =====================================================================
      PLAKAT AKRILIK UV & KAYU ESTIMATOR (VERSI USER / CUSTOMER)
      ===================================================================== --}}
+@php
+    $plakatCollection = collect($plakatItems ?? []);
+    $minAkrilikPrice = (float) ($plakatCollection->where('material_type', 'akrilik')->min('price') ?: 120000);
+    $kayuPrice = (float) (optional($plakatCollection->where('material_type', 'kayu')->first())->price ?: 200000);
+@endphp
 <div class="estimator reveal d2 grid grid-cols-1 gap-4 py-8 border-t border-b border-zinc-100 dark:border-zinc-900"
     style="margin-top: 20px; border-bottom: none !important;">
 
@@ -39,7 +44,7 @@
                             <span class="font-semibold text-sm flex items-center gap-2">
                                 <span>✨</span> <span>Akrilik Cetak UV</span>
                             </span>
-                            <span class="text-xs font-bold text-accent">Mulai Rp 66.000</span>
+                            <span class="text-xs font-bold text-accent">Mulai Rp {{ number_format($minAkrilikPrice, 0, ',', '.') }}</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 leading-snug">
                             Akrilik bening kristal dengan cetak langsung flatbed UV tajam beresolusi tinggi, aneka ketebalan 2mm s.d 1cm.
@@ -52,7 +57,7 @@
                             <span class="font-semibold text-sm flex items-center gap-2">
                                 <span>🪵</span> <span>Plakat Kayu Solid + Box</span>
                             </span>
-                            <span class="text-xs font-bold text-accent">Rp 180.000</span>
+                            <span class="text-xs font-bold text-accent">Rp {{ number_format($kayuPrice, 0, ',', '.') }}</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 leading-snug">
                             Bahan kayu finishing plitur mewah &amp; plat ukir logam/akrilik, sudah lengkap termasuk box beludru eksklusif.

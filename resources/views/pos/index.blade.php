@@ -112,8 +112,11 @@
             box-shadow: 0 0 0 2px rgba(194, 168, 87, 0.22);
         }
         .pos-card {
-            content-visibility: auto;
-            contain-intrinsic-size: 290px;
+            contain: layout style;
+        }
+        .pos-scroll {
+            overscroll-behavior: contain;
+            -webkit-overflow-scrolling: touch;
         }
         .pos-card-shadow {
             box-shadow: none;
@@ -182,39 +185,30 @@
         style="background: radial-gradient(600px circle at 92% 6%, rgba(194, 168, 87, 0.09), transparent 65%), radial-gradient(500px circle at 8% 94%, rgba(56, 189, 248, 0.06), transparent 65%);"></div>
 
     <!-- TOP KIOSK BAR -->
-    <header class="no-print sticky top-0 z-30 border-b border-slate-200/80 dark:border-white/[0.08] bg-white/95 dark:bg-[#0f1d38]/95 transition-colors duration-200">
+    <header class="no-print sticky top-0 z-30 border-b border-slate-200/80 dark:border-white/[0.08] bg-white/95 dark:bg-[#16294d]/95 backdrop-blur-sm transition-colors duration-200">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <!-- Left: Brand Logo + Title + Live Status -->
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-slate-100/90 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] flex items-center justify-center shrink-0">
-                    <img :src="dark ? '{{ asset('images/user-logo-dark.png') }}' : '{{ asset('images/user-logo-light.png') }}'"
-                        alt="Cipta Grafika" class="h-auto w-7">
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-sm sm:text-[15px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
-                            Cipta Grafika
-                        </h1>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-accent/15 text-accent border border-accent/25 shrink-0">
-                            Kiosk POS
-                        </span>
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-300/75 leading-tight mt-0.5 truncate">
-                        Pilih produk cetak, atur spesifikasi, dan dapatkan estimasi harga instan.
-                    </p>
-                </div>
+            <!-- Left: Clean Wordmark Logo + Minimal Kiosk Status -->
+            <div class="flex items-center gap-3.5 min-w-0">
+                <img :src="dark ? '{{ asset('images/logo-cipta-dark.png') }}' : '{{ asset('images/logo-cipta-light.png') }}'"
+                    alt="Cipta Grafika" decoding="async"
+                    class="h-7 sm:h-8 w-auto object-contain select-none shrink-0">
 
-                <div class="hidden lg:block h-7 w-px bg-slate-200 dark:bg-white/10 mx-1 shrink-0"></div>
+                <div class="hidden sm:block h-5 w-px bg-slate-200 dark:bg-white/10 shrink-0"></div>
 
-                <span class="hidden lg:inline-flex items-center gap-1.5 h-8 px-3 rounded-xl text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20 shrink-0">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Siap Melayani
-                </span>
+                <div class="hidden sm:flex items-center gap-2.5 min-w-0">
+                    <span class="text-xs sm:text-sm font-extrabold tracking-tight text-slate-800 dark:text-white truncate">
+                        Self-Order Kiosk
+                    </span>
+                    <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20 shrink-0">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Siap Melayani
+                    </span>
+                </div>
             </div>
 
-            <!-- Right: Uniform Height Controls (h-9) -->
+            <!-- Right: Uniform Height Controls (h-9) matching panel surfaces -->
             <div class="flex items-center gap-2 shrink-0">
-                <div class="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-200">
+                <div class="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl text-xs font-semibold bg-slate-50 dark:bg-white/[0.05] border border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-200">
                     <i class="bi bi-clock text-accent text-[11px]"></i>
                     <span x-text="clockText"></span>
                 </div>
@@ -224,7 +218,7 @@
                 <button type="button" @click="toggleTheme()"
                     :title="dark ? 'Aktifkan tema terang' : 'Aktifkan tema gelap'"
                     :aria-label="dark ? 'Light mode' : 'Dark mode'"
-                    class="w-9 h-9 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] hover:border-accent dark:hover:border-accent flex items-center justify-center text-slate-700 dark:text-white transition cursor-pointer">
+                    class="w-9 h-9 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.05] hover:border-accent dark:hover:border-accent flex items-center justify-center text-slate-700 dark:text-white transition cursor-pointer">
                     <svg x-show="!dark" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
                         viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -240,14 +234,14 @@
                 <button type="button" @click="reloadPage()" :disabled="refreshingData"
                     title="Segarkan Data Produk, Harga &amp; Sales (Tetap Mode Layar Penuh)"
                     aria-label="Segarkan Data POS"
-                    class="relative w-9 h-9 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] hover:border-accent dark:hover:border-accent flex items-center justify-center text-slate-700 dark:text-white transition cursor-pointer disabled:opacity-60">
+                    class="relative w-9 h-9 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.05] hover:border-accent dark:hover:border-accent flex items-center justify-center text-slate-700 dark:text-white transition cursor-pointer disabled:opacity-60">
                     <i class="bi text-sm"
                         :class="refreshSuccessFlash ? 'bi-check-lg text-emerald-500' : (refreshingData ? 'bi-arrow-clockwise animate-spin text-accent' : 'bi-arrow-clockwise')"></i>
                 </button>
 
                 <button type="button" @click="toggleFullscreen()"
                     title="Layar Penuh (Kiosk)"
-                    class="hidden sm:flex w-9 h-9 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.04] hover:border-accent dark:hover:border-accent items-center justify-center text-slate-700 dark:text-white transition cursor-pointer">
+                    class="hidden sm:flex w-9 h-9 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.05] hover:border-accent dark:hover:border-accent items-center justify-center text-slate-700 dark:text-white transition cursor-pointer">
                     <i class="bi bi-arrows-fullscreen text-xs"></i>
                 </button>
 
@@ -334,14 +328,14 @@
                                 @mouseenter="hoveredId = prod.id"
                                 @mouseleave="if (hoveredId === prod.id) hoveredId = null"
                                 x-data="{ loaded: false }"
-                                class="pos-card group flex flex-col h-full text-left rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#0f1d38]/85 hover:border-accent/70 dark:hover:border-accent/70 hover:-translate-y-0.5 pos-card-shadow transition-all duration-200 cursor-pointer">
+                                class="pos-card group flex flex-col h-full text-left rounded-2xl overflow-hidden border border-slate-200/80 dark:border-white/[0.08] bg-white dark:bg-[#0f1d38]/85 hover:border-accent/70 dark:hover:border-accent/70 hover:-translate-y-0.5 pos-card-shadow transition-[border-color,box-shadow,transform] duration-200 ease-out cursor-pointer">
 
                                 <!-- IMAGE AREA (GPU-composited smooth slide track) -->
                                 <div class="relative w-full h-40 overflow-hidden bg-slate-100 dark:bg-[#0b162c]/90 shrink-0">
                                     <template x-if="prod.images && prod.images.length > 0">
                                         <div class="relative w-full h-full overflow-hidden">
                                             <div x-show="!loaded" class="absolute inset-0 bg-slate-200/80 dark:bg-white/5 pos-skeleton-wave z-[1]"></div>
-                                            <div class="flex w-full h-full will-change-transform transition-transform duration-700 ease-out"
+                                            <div class="flex w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
                                                 :style="'transform: translate3d(-' + (getSlideIndex(prod) * 100) + '%, 0, 0)'">
                                                 <template x-for="(imgUrl, imgIdx) in prod.images" :key="'slide-' + prod.id + '-' + imgIdx">
                                                     <img :src="imgUrl" :alt="prod.name" loading="lazy" decoding="async"

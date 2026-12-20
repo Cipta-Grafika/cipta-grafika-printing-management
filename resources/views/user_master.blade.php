@@ -1209,7 +1209,9 @@ summary
         :class="sc ? 'bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md shadow-sm shadow-black/5' : ''">
         <nav class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between" aria-label="Main navigation">
             @if (request()->routeIs('user_home'))
-                <a href="#hero" class="relative z-10 inline-flex shrink-0 items-center justify-center w-[40px] sm:w-[55px] h-[32px] sm:h-[44px]" aria-label="Cipta Grafika"
+                <a href="#hero"
+                    class="relative z-10 inline-flex shrink-0 items-center justify-center h-8 sm:h-10 w-auto"
+                    aria-label="Cipta Grafika"
                     x-data="{ logoLoaded: false }"
                     x-init="
                         const checkLogo = () => {
@@ -1228,8 +1230,9 @@ summary
                         class="absolute inset-0 rounded-lg bg-zinc-200/80 dark:bg-white/10 skeleton-wave pointer-events-none"></span>
                     <img x-ref="logoImg"
                         :src="dark
-                            ? '{{ asset('images/user-logo-dark.png') }}'
-                            : '{{ asset('images/user-logo-light.png') }}'"
+                            ? '{{ asset('images/logo-cipta-dark.png') }}'
+                            : '{{ asset('images/logo-cipta-light.png') }}'"
+                        style="height: 30px; width: 115px;"
                         decoding="async"
                         x-on:load="if ($el.naturalWidth > 0) logoLoaded = true"
                         x-on:error="logoLoaded = true"
@@ -1303,7 +1306,8 @@ summary
                     </button>
                 </div>
             @else
-                <a href="{{ route('user_home') }}" class="relative z-10 inline-flex shrink-0 items-center justify-center w-[40px] sm:w-[55px] h-[32px] sm:h-[44px]"
+                <a href="{{ route('user_home') }}"
+                    class="relative z-10 inline-flex shrink-0 items-center justify-center h-8 sm:h-10 w-auto"
                     aria-label="Cipta Grafika"
                     x-data="{ logoLoaded: false }"
                     x-init="
@@ -1323,8 +1327,9 @@ summary
                         class="absolute inset-0 rounded-lg bg-zinc-200/80 dark:bg-white/10 skeleton-wave pointer-events-none"></span>
                     <img x-ref="logoImg"
                         :src="dark
-                            ? '{{ asset('images/user-logo-dark.png') }}'
-                            : '{{ asset('images/user-logo-light.png') }}'"
+                            ? '{{ asset('images/logo-cipta-dark.png') }}'
+                            : '{{ asset('images/logo-cipta-light.png') }}'"
+                        style="height: 30px; width: 115px;"
                         decoding="async"
                         x-on:load="if ($el.naturalWidth > 0) logoLoaded = true"
                         x-on:error="logoLoaded = true"
