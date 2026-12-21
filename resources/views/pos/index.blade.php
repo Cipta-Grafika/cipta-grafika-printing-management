@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="robots" content="noindex, nofollow, noarchive">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta id="posThemeColorMeta" name="theme-color" content="#16294d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="POS Cipta">
+    <link rel="manifest" href="/manifest-pos.json">
+    <link id="posFavicon" rel="icon" type="image/png" sizes="64x64" href="/images/icons/pos-favicon-dark.png">
+    <link rel="apple-touch-icon" href="/images/icons/pos-icon-192.png">
     <title>POS Self-Order · Cipta Grafika</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -173,6 +180,52 @@
                 page-break-inside: avoid;
             }
         }
+        .no-scrollbar {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .pos-wco-drag-strip {
+            display: none;
+        }
+        @media (display-mode: window-controls-overlay) {
+            body {
+                padding-top: env(titlebar-area-height, 34px);
+            }
+            .pos-wco-drag-strip {
+                display: block;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                z-index: 9999;
+                height: env(titlebar-area-height, 34px);
+                width: 100%;
+                background-color: #ffffff;
+                -webkit-app-region: drag;
+                app-region: drag;
+                transition: background-color 0.2s ease;
+            }
+            html.dark .pos-wco-drag-strip {
+                background-color: #16294d;
+            }
+            .pos-kiosk-header {
+                top: env(titlebar-area-height, 34px) !important;
+            }
+            @media (min-width: 1024px) {
+                .pos-kiosk-main {
+                    height: calc(100dvh - 4.125rem - env(titlebar-area-height, 34px));
+                }
+            }
+            .pos-kiosk-header button,
+            .pos-kiosk-header a,
+            .pos-kiosk-header input {
+                -webkit-app-region: no-drag;
+                app-region: no-drag;
+            }
+        }
     </style>
 </head>
 <body class="relative min-h-screen bg-gradient-to-br from-slate-50 via-[#f8fafc] to-amber-50/35 text-slate-900 dark:from-[#0b162c] dark:via-[#112242] dark:to-[#16294d] dark:text-white antialiased selection:bg-accent/30 transition-colors duration-200"
@@ -184,8 +237,11 @@
     <div class="no-print pointer-events-none fixed inset-0 -z-10" aria-hidden="true"
         style="background: radial-gradient(600px circle at 92% 6%, rgba(194, 168, 87, 0.09), transparent 65%), radial-gradient(500px circle at 8% 94%, rgba(56, 189, 248, 0.06), transparent 65%);"></div>
 
+    <!-- Empty full-width draggable titlebar strip for Desktop PWA window-controls-overlay -->
+    <div class="pos-wco-drag-strip no-print" aria-hidden="true"></div>
+
     <!-- TOP KIOSK BAR -->
-    <header class="no-print sticky top-0 z-30 border-b border-slate-200/80 dark:border-white/[0.08] bg-white/95 dark:bg-[#16294d]/95 backdrop-blur-sm transition-colors duration-200">
+    <header class="pos-kiosk-header no-print sticky top-0 z-30 border-b border-slate-200/80 dark:border-white/[0.08] bg-white/95 dark:bg-[#16294d]/95 backdrop-blur-sm transition-colors duration-200">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <!-- Left: Clean Wordmark Logo + Minimal Kiosk Status -->
             <div class="flex items-center gap-3.5 min-w-0">
@@ -239,6 +295,13 @@
                         :class="refreshSuccessFlash ? 'bi-check-lg text-emerald-500' : (refreshingData ? 'bi-arrow-clockwise animate-spin text-accent' : 'bi-arrow-clockwise')"></i>
                 </button>
 
+                <button type="button" x-show="canInstallPwa && !isStandalonePwa" x-cloak @click="installPwa()"
+                    title="Install Aplikasi POS"
+                    class="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl border border-accent/35 bg-accent/15 hover:bg-accent/25 text-accent dark:text-[#e6c970] text-xs font-bold transition cursor-pointer">
+                    <i class="bi bi-download text-xs"></i>
+                    <span class="hidden sm:inline">Install App</span>
+                </button>
+
                 <button type="button" @click="toggleFullscreen()"
                     title="Layar Penuh (Kiosk)"
                     class="hidden sm:flex w-9 h-9 rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-slate-50 dark:bg-white/[0.05] hover:border-accent dark:hover:border-accent items-center justify-center text-slate-700 dark:text-white transition cursor-pointer">
@@ -255,23 +318,23 @@
     </header>
 
     <!-- MAIN 2-PANEL KIOSK WORKSPACE (POSPAY-INSPIRED LAYOUT) -->
-    <main class="no-print max-w-[1600px] mx-auto px-4 sm:px-6 py-4 sm:py-5 pb-24 lg:pb-5 lg:h-[calc(100dvh-4.125rem)] lg:overflow-hidden">
+    <main class="pos-kiosk-main no-print max-w-[1600px] mx-auto px-4 sm:px-6 py-4 sm:py-5 pb-24 lg:pb-5 lg:h-[calc(100dvh-4.125rem)] lg:overflow-hidden">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:h-full">
 
             <!-- LEFT / CENTER PANEL: KATEGORI TOOLBAR + 4-COLUMN PRODUCT GRID -->
             <section class="lg:col-span-8 xl:col-span-9 flex flex-col bg-white/95 dark:bg-[#16294d]/85 rounded-2xl border border-slate-200/80 dark:border-white/[0.08] p-4 sm:p-5 lg:h-full lg:overflow-hidden transition-colors duration-200">
-                <!-- Header + Search + Wrapping Category Pills Toolbar -->
+                <!-- Header + Search + Single-Row Category Pills Toolbar -->
                 <div class="flex flex-col gap-3 pb-3.5 border-b border-slate-200/70 dark:border-white/[0.08]">
                     <!-- Row 1: Active Category Summary + Search & Reset -->
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+                        <div class="flex items-center justify-between sm:justify-start gap-2.5 min-w-0">
                             <h2 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white tracking-tight truncate"
                                 x-text="categories.find(c => c.id === activeCategory)?.name || 'Semua Produk'"></h2>
                             <span class="shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 dark:bg-white/[0.07] text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/[0.08]"
                                 x-text="filteredProducts.length + ' produk'"></span>
                         </div>
 
-                        <div class="flex items-center gap-2 shrink-0">
+                        <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
                             <button type="button" x-show="activeCategory !== 'all' || searchQuery.length > 0"
                                 @click="activeCategory = 'all'; searchQuery = ''"
                                 class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] hover:border-accent text-xs font-bold text-slate-600 dark:text-slate-200 transition cursor-pointer shrink-0">
@@ -279,11 +342,11 @@
                                 <span>Reset</span>
                             </button>
 
-                            <div class="relative w-full sm:w-64 md:w-72">
+                            <div class="relative flex-1 sm:w-64 md:w-72">
                                 <i class="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                                 <input type="text" x-model="searchQuery" autocomplete="off"
                                     placeholder="Cari produk cetak..."
-                                    class="w-full pl-9 pr-8 py-2 rounded-xl text-xs sm:text-sm bg-slate-50/90 focus:bg-white dark:bg-white/[0.04] dark:focus:bg-white/[0.07] border border-slate-200/80 dark:border-white/[0.08] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/80 transition-colors duration-200">
+                                    class="w-full pl-9 pr-8 py-2 rounded-xl text-xs sm:text-sm bg-slate-50/90 focus:bg-white dark:bg-white/[0.04] dark:focus:bg-white/[0.07] border border-slate-200/80 dark:border-white/[0.08] text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-400/80 focus:outline-none focus:border-accent transition-colors duration-200">
                                 <button type="button" x-show="searchQuery.length > 0" @click="searchQuery = ''"
                                     class="absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-white text-[10px] flex items-center justify-center cursor-pointer">
                                     <i class="bi bi-x"></i>
@@ -292,16 +355,16 @@
                         </div>
                     </div>
 
-                    <!-- Row 2: Full-width Wrapping Category Pills (No Horizontal Scrollbar) -->
-                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <!-- Row 2: Clean Single-Row Category Pills (Swipeable on small screens, hidden scrollbar) -->
+                    <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                         <template x-for="cat in categories" :key="cat.id">
                             <button type="button" @click="activeCategory = cat.id"
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs transition-all duration-150 cursor-pointer"
+                                class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11.5px] transition-all duration-150 cursor-pointer whitespace-nowrap"
                                 :class="activeCategory === cat.id
                                     ? 'bg-slate-900 dark:bg-accent text-white border-slate-900 dark:border-accent font-bold shadow-sm'
                                     : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200/80 dark:border-white/[0.08] text-slate-700 dark:text-slate-200 hover:border-accent/60 font-semibold'">
                                 <i class="bi text-[11px]" :class="cat.icon"></i>
-                                <span class="whitespace-nowrap" x-text="cat.name"></span>
+                                <span x-text="cat.name"></span>
                                 <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold"
                                     :class="activeCategory === cat.id ? 'bg-white/20 text-white' : 'bg-slate-200/80 dark:bg-white/10 text-slate-600 dark:text-slate-300'"
                                     x-text="getCategoryCount(cat.id)"></span>
@@ -2357,6 +2420,9 @@
                 copiedQuotationCode: false,
                 refreshingData: false,
                 refreshSuccessFlash: false,
+                canInstallPwa: false,
+                isStandalonePwa: window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true,
+                deferredPwaPrompt: null,
                 cetakiaTerms: '0',
                 billTo: '',
                 shipTo: '',
@@ -2470,6 +2536,7 @@
                 products: @json($posProducts ?? []),
 
                 initApp() {
+                    this.initPwa();
                     this.restoreOrderState();
                     this.syncTheme();
                     this.updateClock();
@@ -2881,6 +2948,14 @@
 
                 syncTheme() {
                     document.documentElement.classList.toggle('dark', this.dark);
+                    const themeMeta = document.getElementById('posThemeColorMeta');
+                    if (themeMeta) {
+                        themeMeta.setAttribute('content', this.dark ? '#16294d' : '#ffffff');
+                    }
+                    const faviconEl = document.getElementById('posFavicon');
+                    if (faviconEl) {
+                        faviconEl.setAttribute('href', this.dark ? '/images/icons/pos-favicon-dark.png' : '/images/icons/pos-favicon-light.png');
+                    }
                 },
 
                 toggleTheme() {
@@ -2894,6 +2969,34 @@
                     } else {
                         document.exitFullscreen?.().catch(() => {});
                     }
+                },
+
+                initPwa() {
+                    window.addEventListener('beforeinstallprompt', (e) => {
+                        e.preventDefault();
+                        this.deferredPwaPrompt = e;
+                        this.canInstallPwa = true;
+                    });
+                    window.addEventListener('appinstalled', () => {
+                        this.deferredPwaPrompt = null;
+                        this.canInstallPwa = false;
+                        this.isStandalonePwa = true;
+                    });
+                    if ('serviceWorker' in navigator) {
+                        navigator.serviceWorker.register('/sw-pos.js', { scope: '/pos' }).catch(() => {});
+                    }
+                },
+
+                async installPwa() {
+                    if (!this.deferredPwaPrompt) return;
+                    this.deferredPwaPrompt.prompt();
+                    try {
+                        const choice = await this.deferredPwaPrompt.userChoice;
+                        if (choice?.outcome === 'accepted') {
+                            this.canInstallPwa = false;
+                        }
+                    } catch (e) {}
+                    this.deferredPwaPrompt = null;
                 },
 
                 async reloadPage() {
