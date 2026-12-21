@@ -140,8 +140,8 @@
                             class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-500">
                             Pilihan produk
                         </span>
-                        <span class="mt-1 block text-sm font-semibold text-zinc-800 dark:text-zinc-100">
-                            A3+, Large Format &amp; Merchandise
+                        <span class="mt-1 block text-sm font-semibold text-zinc-800 dark:text-zinc-100 leading-snug">
+                            A3+, Large Format, Brosur, Kalender, Souvenir, Form Administrasi &amp; Identitas Korporat
                         </span>
                     </span>
                 </div>

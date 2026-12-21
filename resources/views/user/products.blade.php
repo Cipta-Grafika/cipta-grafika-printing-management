@@ -23,9 +23,9 @@
                     siap dicetak.
                 </h1>
 
-                <p class="reveal text-lg text-zinc-500 dark:text-zinc-400 max-w-xl leading-relaxed">
-                    Pilih produk sesuai kebutuhan Anda dan temukan solusi percetakan
-                    yang tepat dari Digital Print A3+ hingga Large Format.
+                <p class="reveal text-lg text-zinc-500 dark:text-zinc-400 max-w-2xl leading-relaxed">
+                    Pilih produk sesuai kebutuhan Anda—mulai dari Digital Print A3+, Large Format,
+                    Brosur, Kalender, Souvenir, Form Administrasi, hingga Identitas Korporat.
                 </p>
 
             </div>
