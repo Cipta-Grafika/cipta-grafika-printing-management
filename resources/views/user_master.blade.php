@@ -2875,12 +2875,20 @@ summary
                                 this.printType === 'display' &&
                                 (
                                     (project.type === 'display' && !project.is_merchandise) ||
-                                    (project.engine_id === null && !project.is_merchandise && project.type !== 'souvenir' && project.type !== 'merchandise') ||
+                                    (
+                                        project.engine_id === null &&
+                                        !project.is_merchandise &&
+                                        project.type !== 'souvenir' &&
+                                        project.type !== 'merchandise' &&
+                                        project.type !== 'corporate_id' &&
+                                        project.type !== 'form_administrasi'
+                                    ) ||
                                     project.type === 'calendar' ||
                                     project.type === 'offset'
                                 )
                             ) ||
                             (
+                                project.type === 'gallery' &&
                                 project.engine_id !== null &&
                                 String(project.engine_id) === this.printType
                             );
