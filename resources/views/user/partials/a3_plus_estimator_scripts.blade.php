@@ -1759,7 +1759,8 @@ document.addEventListener('DOMContentLoaded', function() {
        ===================================================================== */
     $('#a3ContinueOrderButton').on('click', function() {
         if ($(this).prop('disabled') || !latestEstimationMessage) return;
-        const waUrl = 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(latestEstimationMessage);
+        const formattedMsg = window.formatCatalogWaOrderText ? window.formatCatalogWaOrderText(latestEstimationMessage) : latestEstimationMessage;
+        const waUrl = 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(formattedMsg);
         window.open(waUrl, '_blank', 'noopener,noreferrer');
     });
 

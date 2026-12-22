@@ -1467,6 +1467,81 @@ summary
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="{{ asset('vendor/select2/select2.min.js') }}"></script>
     <script>
+        window.formatCatalogWaOrderText = function(rawText) {
+            const text = String(rawText || '').replace(/\r\n/g, '\n').trim();
+            if (!text) return '';
+
+            const lines = text.split('\n');
+            const out = [];
+            let prevBlank = false;
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].replace(/\s+$/g, '');
+                const trimmed = line.trim();
+
+                if (!trimmed) {
+                    if (!prevBlank && out.length > 0) {
+                        out.push('');
+                        prevBlank = true;
+                    }
+                    continue;
+                }
+                prevBlank = false;
+
+                // Clean greeting line
+                if (/^halo\s+(admin\s+)?cipta\s+grafika/i.test(trimmed)) {
+                    const splitGreeting = trimmed.match(/^(Halo(?:\s+Admin)?\s+Cipta\s+Grafika)[,:\s]+(.+)$/i);
+                    if (splitGreeting) {
+                        out.push('Halo Admin Cipta Grafika,');
+                        out.push(splitGreeting[2].trim().replace(/^saya\s+/i, 'Saya '));
+                    } else {
+                        out.push(trimmed);
+                    }
+                    continue;
+                }
+
+                // Section header like "Rincian Pesanan:" or "Detail Pesanan:"
+                if (/^(Rincian Pesanan|Detail Pesanan|Daftar Item Pesanan|Ringkasan Biaya)\s*:?$/i.test(trimmed)) {
+                    const cleanHeader = trimmed.replace(/:$/, '').trim();
+                    out.push(`*${cleanHeader}*`);
+                    continue;
+                }
+
+                // Numbered item header like "1. ..." or "*1. ...*" or "#1 · ..."
+                if (/^(\*?\d+\.\s+|\*?#\d+\s+)/.test(trimmed)) {
+                    const cleanNum = trimmed.replace(/^\*|\*$/g, '').trim();
+                    out.push(`*${cleanNum}*`);
+                    continue;
+                }
+
+                // Normalize bullet prefixes (- , * , • )
+                let body = trimmed.replace(/^(?:[•\-*]\s+)/, '').trim();
+
+                // Highlight Total Estimasi / Total Harga
+                if (/^total\s*(estimasi|harga|penawaran)?\s*:/i.test(body)) {
+                    const cleanTotal = body.replace(/\*/g, '').trim();
+                    out.push(`• *${cleanTotal}*`);
+                    continue;
+                }
+
+                // Standard "Label: Value" detail lines
+                if (/^[A-Za-z0-9\/\s().&+-]{2,36}:\s+.+/.test(body) && !/^https?:/i.test(body)) {
+                    out.push(`• ${body}`);
+                    continue;
+                }
+
+                // If originally bulleted, keep uniform bullet
+                if (/^[•\-*]\s+/.test(trimmed)) {
+                    out.push(`• ${body}`);
+                    continue;
+                }
+
+                out.push(trimmed);
+            }
+
+            return out.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+        };
+
         function app() {
             return {
                 dark: false,

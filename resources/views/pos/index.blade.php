@@ -2001,11 +2001,11 @@
                             </span>
                             <div>
                                 <p class="text-xs font-extrabold text-slate-900 dark:text-white leading-tight">Metode Pembayaran</p>
-                                <p class="text-[10px] text-slate-500 dark:text-slate-400">Transfer Mobile Banking Resmi Cipta Grafika</p>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400">Transfer Bank &amp; QRIS Resmi Cipta Grafika</p>
                             </div>
                         </div>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                            Mobile Banking
+                            Bank &amp; QRIS
                         </span>
                     </div>
 
@@ -2036,6 +2036,54 @@
                     <div class="flex items-center justify-between gap-2 rounded-xl border border-dashed border-slate-300/80 dark:border-white/15 bg-white/70 dark:bg-[#16294d]/50 px-3 py-1.5 text-[11px]">
                         <span class="text-slate-500 dark:text-slate-400 font-medium">Atas Nama Rekening</span>
                         <span class="font-extrabold text-slate-900 dark:text-white">Fathi Bawazier</span>
+                    </div>
+
+                    <!-- QRIS Resmi Cipta Digital Print -->
+                    <div class="flex items-center gap-3 rounded-xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#16294d]/90 p-2.5">
+                        <button type="button" @click="qrisModalOpen = true" title="Perbesar QRIS"
+                            class="shrink-0 w-16 h-20 rounded-lg bg-white p-1 border border-slate-200 dark:border-white/15 overflow-hidden hover:border-accent transition cursor-pointer">
+                            <img src="{{ asset('images/qris-cipta-digital-print.png') }}" alt="QRIS Cipta Digital Print"
+                                loading="lazy" decoding="async"
+                                class="w-full h-full object-contain">
+                        </button>
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-extrabold uppercase tracking-wider">QRIS</span>
+                                <span class="text-[11px] font-extrabold text-slate-900 dark:text-white truncate">CIPTA DIGITAL PRINT</span>
+                            </div>
+                            <p class="text-[10.5px] text-slate-500 dark:text-slate-400 font-mono truncate">NMID: ID1024319687900</p>
+                            <button type="button" @click="qrisModalOpen = true"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-white/[0.05] hover:border-accent text-[10.5px] font-bold text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                                <i class="bi bi-qr-code-scan text-accent"></i>
+                                <span>Perbesar QRIS</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Zoom QRIS HD (POS) -->
+            <div x-show="qrisModalOpen" x-cloak @click.self="qrisModalOpen = false"
+                class="no-print fixed inset-0 z-[80] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+                <div class="w-full max-w-sm rounded-2xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-2xl overflow-hidden">
+                    <div class="px-4 py-3 border-b border-slate-100 dark:border-white/10 flex items-center justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-extrabold text-slate-900 dark:text-white">QRIS · CIPTA DIGITAL PRINT</p>
+                            <p class="text-[10.5px] text-slate-500 dark:text-slate-400">Scan via semua E-Wallet &amp; Mobile Banking</p>
+                        </div>
+                        <button type="button" @click="qrisModalOpen = false" aria-label="Tutup QRIS"
+                            class="w-7 h-7 rounded-lg border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-[#0f1d38] text-slate-600 dark:text-white flex items-center justify-center cursor-pointer">
+                            <i class="bi bi-x-lg text-[11px]"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 flex flex-col items-center gap-2.5 bg-slate-50/70 dark:bg-[#0f1d38]">
+                        <div class="w-full max-w-[280px] rounded-xl bg-white p-2.5 border border-slate-200 shadow-sm">
+                            <img src="{{ asset('images/qris-cipta-digital-print.png') }}" alt="QRIS Cipta Digital Print HD"
+                                class="w-full h-auto object-contain rounded-lg">
+                        </div>
+                        <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 text-center">
+                            NMID: ID1024319687900 · Satu QRIS Untuk Semua
+                        </p>
                     </div>
                 </div>
             </div>
@@ -2434,6 +2482,7 @@
                 custHasMore: false,
                 custSearchTimer: null,
                 copiedBank: '',
+                qrisModalOpen: false,
                 receiptCode: '#POS-' + String(Math.floor(100 + Math.random() * 900)),
                 merchPricing: @json($merchPricing ?? []),
                 displayMaster: @json($displayMasterData ?? []),
@@ -4690,6 +4739,10 @@
                 },
 
                 handleEscapeKey() {
+                    if (this.qrisModalOpen) {
+                        this.qrisModalOpen = false;
+                        return;
+                    }
                     if (this.posPreviewOpen) {
                         this.posPreviewOpen = false;
                         return;

@@ -1,12 +1,14 @@
 {{-- Metode Pembayaran Resmi Cipta Grafika --}}
 <div x-data="{
         copiedBank: '',
+        qrisModalOpen: false,
         copyBank(bank, num) {
             navigator.clipboard?.writeText(num);
             this.copiedBank = bank;
             setTimeout(() => { this.copiedBank = ''; }, 1600);
         }
     }"
+    @keydown.escape.window="if (qrisModalOpen) { qrisModalOpen = false; }"
     class="rounded-2xl border border-zinc-200/80 dark:border-white/15 bg-white/90 dark:bg-[#16294d]/90 p-4 space-y-2.5">
     <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
@@ -15,11 +17,11 @@
             </span>
             <div class="min-w-0">
                 <p class="text-xs font-extrabold text-zinc-900 dark:text-white leading-tight">Metode Pembayaran</p>
-                <p class="text-[10.5px] text-zinc-500 dark:text-[#9fb0d0] truncate">Transfer Mobile Banking Resmi Cipta Grafika</p>
+                <p class="text-[10.5px] text-zinc-500 dark:text-[#9fb0d0] truncate">Transfer Bank &amp; QRIS Resmi Cipta Grafika</p>
             </div>
         </div>
         <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
-            Mobile Banking
+            Bank &amp; QRIS
         </span>
     </div>
 
@@ -50,5 +52,53 @@
     <div class="flex items-center justify-between gap-2 rounded-xl border border-dashed border-zinc-300/80 dark:border-[#355693] bg-zinc-50/70 dark:bg-[#0f1d38]/70 px-3 py-1.5 text-[11px]">
         <span class="text-zinc-500 dark:text-[#9fb0d0] font-medium">Atas Nama Rekening</span>
         <span class="font-extrabold text-zinc-900 dark:text-white">Fathi Bawazier</span>
+    </div>
+
+    {{-- QRIS Resmi Cipta Digital Print --}}
+    <div class="flex items-center gap-3 rounded-xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50 dark:bg-[#0f1d38] p-2.5">
+        <button type="button" @click="qrisModalOpen = true" title="Perbesar QRIS"
+            class="shrink-0 w-16 h-20 rounded-lg bg-white p-1 border border-zinc-200 dark:border-white/15 overflow-hidden hover:border-accent transition cursor-pointer">
+            <img src="{{ asset('images/qris-cipta-digital-print.png') }}" alt="QRIS Cipta Digital Print"
+                loading="lazy" decoding="async"
+                class="w-full h-full object-contain">
+        </button>
+        <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-extrabold uppercase tracking-wider">QRIS</span>
+                <span class="text-[11px] font-extrabold text-zinc-900 dark:text-white truncate">CIPTA DIGITAL PRINT</span>
+            </div>
+            <p class="text-[10.5px] text-zinc-500 dark:text-[#9fb0d0] font-mono truncate">NMID: ID1024319687900</p>
+            <button type="button" @click="qrisModalOpen = true"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-white/15 bg-white dark:bg-white/[0.06] hover:border-accent text-[10.5px] font-bold text-zinc-700 dark:text-slate-200 transition cursor-pointer">
+                <i class="bi bi-qr-code-scan text-accent"></i>
+                <span>Perbesar QRIS</span>
+            </button>
+        </div>
+    </div>
+
+    {{-- Modal Zoom QRIS HD --}}
+    <div x-show="qrisModalOpen" x-cloak @click.self="qrisModalOpen = false"
+        class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-2xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#16294d] shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-zinc-100 dark:border-white/10 flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-xs font-extrabold text-zinc-900 dark:text-white">QRIS · CIPTA DIGITAL PRINT</p>
+                    <p class="text-[10.5px] text-zinc-500 dark:text-[#9fb0d0]">Scan via semua E-Wallet &amp; Mobile Banking</p>
+                </div>
+                <button type="button" @click="qrisModalOpen = false" aria-label="Tutup QRIS"
+                    class="w-7 h-7 rounded-lg border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-[#0f1d38] text-zinc-600 dark:text-white flex items-center justify-center cursor-pointer">
+                    <i class="bi bi-x-lg text-[11px]"></i>
+                </button>
+            </div>
+            <div class="p-4 flex flex-col items-center gap-2.5 bg-zinc-50/70 dark:bg-[#0f1d38]">
+                <div class="w-full max-w-[280px] rounded-xl bg-white p-2.5 border border-zinc-200 shadow-sm">
+                    <img src="{{ asset('images/qris-cipta-digital-print.png') }}" alt="QRIS Cipta Digital Print HD"
+                        class="w-full h-auto object-contain rounded-lg">
+                </div>
+                <p class="text-[11px] font-semibold text-zinc-600 dark:text-[#b4c3df] text-center">
+                    NMID: ID1024319687900 · Satu QRIS Untuk Semua
+                </p>
+            </div>
+        </div>
     </div>
 </div>

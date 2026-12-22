@@ -2415,6 +2415,16 @@
                                     <span x-text="copiedCode ? 'Tersalin' : 'Salin'"></span>
                                 </button>
                             </div>
+                            <div x-show="feedback.waUrl" class="rounded-lg bg-emerald-100/80 dark:bg-emerald-500/20 border border-emerald-300/80 dark:border-emerald-400/30 p-2.5 space-y-2">
+                                <p class="text-[11px] leading-snug text-emerald-900 dark:text-emerald-100">
+                                    <strong class="font-bold">Langkah Selanjutnya (Disarankan):</strong> Silakan kirim konfirmasi ke WhatsApp Admin Cipta Grafika PWK agar penawaran Anda segera dicek dan diproses.
+                                </p>
+                                <a :href="feedback.waUrl" target="_blank" rel="noopener noreferrer"
+                                    class="w-full py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-md shadow-emerald-600/20">
+                                    <i class="bi bi-whatsapp text-sm"></i>
+                                    <span>Konfirmasi ke WhatsApp Admin PWK</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
 
@@ -5221,9 +5231,12 @@
                     return;
                 }
 
+                const formattedWaMsg = window.formatCatalogWaOrderText
+                    ? window.formatCatalogWaOrderText(latestEstimationMessage)
+                    : latestEstimationMessage;
                 const whatsappUrl =
                     'https://wa.me/' + whatsappPhoneNumber +
-                    '?text=' + encodeURIComponent(latestEstimationMessage);
+                    '?text=' + encodeURIComponent(formattedWaMsg);
 
                 window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
             });
@@ -5381,7 +5394,7 @@
                 custHasMore: false,
                 custTimer: null,
                 sending: false,
-                feedback: { type: '', message: '', code: '' },
+                feedback: { type: '', message: '', code: '', waUrl: '' },
                 copiedCode: false,
 
                 get totalAmount() {
@@ -5535,6 +5548,40 @@
                     setTimeout(() => { this.copiedCode = false; }, 1600);
                 },
 
+                buildQuotationWaUrl({ code, customerName, salesName, items, subTotal, discountAmount, taxAmount, grandTotal, notes }) {
+                    const fmtRp = (v) => 'Rp ' + new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Math.round(Number(v) || 0));
+                    const itemBlocks = (items || []).map((it, idx) => [
+                        `*${idx + 1}. ${it.item || 'Produk Cetak'}*`,
+                        it.description ? `• Spesifikasi: ${it.description}` : null,
+                        `• Qty: ${it.qty || 1} ${it.unit || 'pcs'}`,
+                        `• Harga: ${fmtRp(it.amount)}`
+                    ].filter(Boolean).join('\n')).join('\n\n');
+
+                    const lines = [
+                        'Halo Admin Cipta Grafika PWK,',
+                        'Ada pengajuan *Penawaran Resmi* baru dari *Website Katalog Publik*:',
+                        '',
+                        '*Detail Pengajuan*',
+                        `• Kode Penawaran: *${code}*`,
+                        customerName ? `• Pelanggan: *${customerName}*` : null,
+                        salesName ? `• Sales / PIC: ${salesName}` : null,
+                        '',
+                        '*Daftar Produk*',
+                        itemBlocks,
+                        '',
+                        '*Ringkasan Biaya*',
+                        `• Subtotal: ${fmtRp(subTotal)}`,
+                        (Number(discountAmount) || 0) > 0 ? `• Diskon: -${fmtRp(discountAmount)}` : null,
+                        (Number(taxAmount) || 0) > 0 ? `• PPN: ${fmtRp(taxAmount)}` : null,
+                        `• Total Penawaran: *${fmtRp(grandTotal)}*`,
+                        notes ? `• Catatan: ${notes}` : null,
+                        '',
+                        'Mohon dibantu pengecekan & proses selanjutnya. Terima kasih!'
+                    ].filter(v => v !== null);
+
+                    return 'https://wa.me/6285212821022?text=' + encodeURIComponent(lines.join('\n'));
+                },
+
                 async submitQuotation() {
                     if (this.sending) return;
                     if (!this.items || this.items.length === 0) {
@@ -5640,12 +5687,24 @@
                         const data = await res.json().catch(() => ({}));
                         if (res.ok && data.success) {
                             const qCode = data?.data?.quotation_code || data?.data?.quotation?.quotation_code || data?.estimation_code || 'Berhasil';
-                            this.feedback = { type: 'success', message: 'Penawaran resmi berhasil dibuat.', code: qCode };
+                            const qData = data?.data?.quotation || data?.data || {};
+                            const waUrl = this.buildQuotationWaUrl({
+                                code: qCode,
+                                customerName: (this.customerQuery || '').trim() || 'Pelanggan',
+                                salesName,
+                                items: mappedItems,
+                                subTotal: Number(qData.sub_total ?? subTotal) || subTotal,
+                                discountAmount: Number(qData.discount_amount ?? 0) || 0,
+                                taxAmount: Number(qData.tax_amount ?? 0) || 0,
+                                grandTotal: Number(qData.grand_total ?? subTotal) || subTotal,
+                                notes: (this.notes || '').trim()
+                            });
+                            this.feedback = { type: 'success', message: 'Penawaran resmi berhasil dibuat.', code: qCode, waUrl };
                         } else {
-                            this.feedback = { type: 'error', message: data?.message || 'Gagal mengirim penawaran resmi. Periksa kembali data Anda.', code: '' };
+                            this.feedback = { type: 'error', message: data?.message || 'Gagal mengirim penawaran resmi. Periksa kembali data Anda.', code: '', waUrl: '' };
                         }
                     } catch (e) {
-                        this.feedback = { type: 'error', message: 'Terjadi gangguan koneksi saat mengirim penawaran resmi.', code: '' };
+                        this.feedback = { type: 'error', message: 'Terjadi gangguan koneksi saat mengirim penawaran resmi.', code: '', waUrl: '' };
                     } finally {
                         this.sending = false;
                     }

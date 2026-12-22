@@ -1180,7 +1180,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     e.preventDefault();
                     return;
                 }
-                const waUrl = 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(latestEstimationMessage);
+                const formattedMsg = window.formatCatalogWaOrderText ? window.formatCatalogWaOrderText(latestEstimationMessage) : latestEstimationMessage;
+                const waUrl = 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(formattedMsg);
                 window.open(waUrl, '_blank', 'noopener,noreferrer');
             });
         }

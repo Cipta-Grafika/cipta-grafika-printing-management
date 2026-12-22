@@ -215,7 +215,9 @@
                     singleWhatsappMessage: specLines.join('\n')
                 });
             } else if (btnWhatsApp) {
-                btnWhatsApp.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(specLines.join('\n'))}`;
+                const rawMsg = specLines.join('\n');
+                const formattedMsg = window.formatCatalogWaOrderText ? window.formatCatalogWaOrderText(rawMsg) : rawMsg;
+                btnWhatsApp.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(formattedMsg)}`;
             }
         }
 

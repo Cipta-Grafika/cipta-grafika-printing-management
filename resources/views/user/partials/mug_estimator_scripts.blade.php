@@ -183,7 +183,8 @@
         // WhatsApp Button Listener
         if (continueBtn) {
             continueBtn.addEventListener('click', function() {
-                const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(latestEstimationMessage)}`;
+                const formattedMsg = window.formatCatalogWaOrderText ? window.formatCatalogWaOrderText(latestEstimationMessage) : latestEstimationMessage;
+                const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(formattedMsg)}`;
                 window.open(url, '_blank');
             });
         }

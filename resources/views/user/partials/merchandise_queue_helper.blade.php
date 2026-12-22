@@ -35,11 +35,12 @@
             }
 
             function applyMessage(msg) {
+                const formatted = window.formatCatalogWaOrderText ? window.formatCatalogWaOrderText(msg || '') : (msg || '');
                 if (onMessageChange) {
-                    onMessageChange(msg);
+                    onMessageChange(formatted);
                 }
                 if (whatsappAnchor) {
-                    whatsappAnchor.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg || '')}`;
+                    whatsappAnchor.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(formatted)}`;
                 }
             }
 

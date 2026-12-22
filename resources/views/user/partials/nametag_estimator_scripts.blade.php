@@ -110,7 +110,8 @@
                     singleWhatsappMessage: msg
                 });
             } else if (btnWhatsApp) {
-                btnWhatsApp.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(msg)}`;
+                const formattedMsg = window.formatCatalogWaOrderText ? window.formatCatalogWaOrderText(msg) : msg;
+                btnWhatsApp.href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(formattedMsg)}`;
             }
         }
 

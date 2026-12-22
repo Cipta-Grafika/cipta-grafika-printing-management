@@ -151,7 +151,8 @@
         // WhatsApp Button Listener
         if (continueBtn) {
             continueBtn.addEventListener('click', function() {
-                const encodedMsg = encodeURIComponent(latestEstimationMessage);
+                const formattedMsg = window.formatCatalogWaOrderText ? window.formatCatalogWaOrderText(latestEstimationMessage) : latestEstimationMessage;
+                const encodedMsg = encodeURIComponent(formattedMsg);
                 const url = `https://wa.me/${whatsappNumber}?text=${encodedMsg}`;
                 window.open(url, '_blank');
             });
