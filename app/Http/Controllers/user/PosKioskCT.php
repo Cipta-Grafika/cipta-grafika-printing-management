@@ -336,7 +336,9 @@ class PosKioskCT extends Controller
 
         $salesUsers = [];
         try {
-            $salesUsers = $this->cetakiaService->getSalesUsers();
+            $salesUsers = $this->cetakiaService->filterAllowedPublicSalesUsers(
+                $this->cetakiaService->getSalesUsers()
+            );
         } catch (\Throwable $e) {
             $salesUsers = [];
         }

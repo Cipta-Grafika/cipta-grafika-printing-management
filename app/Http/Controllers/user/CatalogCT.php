@@ -586,7 +586,8 @@ class CatalogCT extends Controller
     private function getSafeCetakiaSalesUsers(): array
     {
         try {
-            return app(CetakiaApiService::class)->getSalesUsers();
+            $service = app(CetakiaApiService::class);
+            return $service->filterAllowedPublicSalesUsers($service->getSalesUsers());
         } catch (\Throwable $e) {
             return [];
         }

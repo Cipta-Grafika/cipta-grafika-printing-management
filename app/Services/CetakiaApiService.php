@@ -201,6 +201,25 @@ class CetakiaApiService
         ];
     }
 
+    public const PUBLIC_ALLOWED_SALES_NAMES = [
+        'ana bela nirwasita',
+        'erna siti puspita sari',
+        'jihan ariandy',
+        'dandan rolis',
+        'akun sendiri',
+    ];
+
+    /**
+     * Filter daftar Sales / PIC khusus untuk Web Katalog & POS (tidak memengaruhi Admin).
+     */
+    public function filterAllowedPublicSalesUsers(array $salesUsers): array
+    {
+        return array_values(array_filter($salesUsers, static function ($user) {
+            $name = strtolower((string) preg_replace('/\s+/', ' ', trim((string) ($user['name'] ?? ''))));
+            return in_array($name, self::PUBLIC_ALLOWED_SALES_NAMES, true);
+        }));
+    }
+
     /**
      * Ambil daftar Sales & Manajer dari Cetakia (dengan caching & fallback)
      *
