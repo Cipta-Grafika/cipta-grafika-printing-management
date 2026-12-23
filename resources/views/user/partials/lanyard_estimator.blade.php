@@ -32,7 +32,7 @@
                 <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
                     1. Lebar Tali Lanyard <span class="text-red-500">*</span>
                 </label>
-                <div class="estimator-choice-buttons" id="lanyardWidthButtons">
+                <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="lanyardWidthButtons">
                     <button type="button" class="estimator-choice-button lanyard-choice-width"
                         data-width="2cm" aria-checked="true">
                         <div class="font-semibold text-sm">Lebar 2.0 cm</div>
@@ -51,7 +51,7 @@
                 <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
                     2. Pilihan Paket Kelengkapan <span class="text-red-500">*</span>
                 </label>
-                <div class="estimator-choice-buttons" id="lanyardPackageButtons">
+                <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="lanyardPackageButtons">
                     <button type="button" class="estimator-choice-button lanyard-choice-pkg"
                         data-pkg="tali" aria-checked="false">
                         <div class="font-semibold text-sm">Hanya Tali Saja</div>
@@ -118,8 +118,7 @@
 
             {{-- 4. Spesifikasi Lengkap Produk --}}
             <div class="sm:col-span-2">
-                <div class="p-4 rounded-xl border border-accent/20 bg-accent/5 flex items-start gap-3">
-                    <div class="text-xl shrink-0 mt-0.5">🎖️</div>
+                <div class="p-4 rounded-xl border border-accent/20 bg-accent/5">
                     <div class="text-xs leading-relaxed">
                         <strong class="text-zinc-900 dark:text-white font-semibold block mb-0.5">
                             Spesifikasi Produksi Lanyard &amp; ID Card

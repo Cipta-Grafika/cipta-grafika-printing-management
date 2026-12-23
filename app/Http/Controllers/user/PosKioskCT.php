@@ -83,7 +83,7 @@ class PosKioskCT extends Controller
             }
         }
 
-        $displayItems = $displayRows->map(function ($row) use ($displayImagesByProduct) {
+        $displayItems = $displayRows->flatMap(function ($row) use ($displayImagesByProduct) {
             $length = (float) $row->length;
             $width = (float) $row->width;
             $desc = $row->category_name;
@@ -103,6 +103,7 @@ class PosKioskCT extends Controller
                 str_contains($nameLower, 'pvc') ||
                 str_contains($nameLower, 'kta') ||
                 str_contains($nameLower, 'akrilik') ||
+                str_contains($nameLower, 'gantungan kunci') ||
                 str_contains($nameLower, 'merchandise') ||
                 str_contains($nameLower, 'souvenir');
 
@@ -159,7 +160,54 @@ class PosKioskCT extends Controller
                 }
             }
 
-            return [
+            $akrilikGroup = null;
+            if ($merchType === 'akrilikuv') {
+                if (str_contains($nameLower, 'akrilik') && str_contains($nameLower, 'gantungan')) {
+                    $imgs = $displayImagesByProduct[$row->id] ?? [];
+                    $baseItem = [
+                        'source_type' => 'display',
+                        'display_id' => (int) $row->id,
+                        'engine_id' => $row->engine_id !== null ? (int) $row->engine_id : null,
+                        'category_id' => (int) $row->category_id,
+                        'category' => 'merch',
+                        'merch_type' => 'akrilikuv',
+                        'display_engine_type' => null,
+                        'package_qty' => (int) ($row->package_qty ?? 1),
+                        'package_unit' => $row->package_unit ?: 'pcs',
+                        'tag' => 'Souvenir',
+                        'icon' => 'bi-gift-fill',
+                        'images' => $imgs,
+                    ];
+
+                    return [
+                        array_merge($baseItem, [
+                            'id' => 'display-' . $row->id . '-akrilik',
+                            'akrilik_group' => 'akrilik',
+                            'name' => 'Akrilik UV',
+                            'desc' => 'Souvenir · Standee & Cetak Akrilik UV',
+                            'detail_url' => route('user_product_details', [
+                                'type' => 'display',
+                                'id' => (int) $row->id,
+                                'variant_group' => 'akrilik',
+                            ]),
+                        ]),
+                        array_merge($baseItem, [
+                            'id' => 'display-' . $row->id . '-ganci',
+                            'akrilik_group' => 'ganci',
+                            'name' => 'Gantungan Kunci Custom',
+                            'desc' => 'Souvenir · Acrylic 1/2 Muka & Plastik',
+                            'detail_url' => route('user_product_details', [
+                                'type' => 'display',
+                                'id' => (int) $row->id,
+                                'variant_group' => 'ganci',
+                            ]),
+                        ]),
+                    ];
+                }
+                $akrilikGroup = str_contains($nameLower, 'gantungan') ? 'ganci' : 'akrilik';
+            }
+
+            return [[
                 'id' => 'display-' . $row->id,
                 'source_type' => 'display',
                 'display_id' => (int) $row->id,
@@ -167,6 +215,7 @@ class PosKioskCT extends Controller
                 'category_id' => (int) $row->category_id,
                 'category' => $posCat,
                 'merch_type' => $merchType,
+                'akrilik_group' => $akrilikGroup,
                 'display_engine_type' => $displayEngineType,
                 'package_qty' => (int) ($row->package_qty ?? 1),
                 'package_unit' => $row->package_unit ?: 'pcs',
@@ -179,78 +228,106 @@ class PosKioskCT extends Controller
                     'type' => 'display',
                     'id' => (int) $row->id,
                 ]),
-            ];
+            ]];
         });
 
-        // 2. Fetch all active gallery products (Engine + Category) and all their sample images
-        $allGalleryRows = DB::table('m_sample_galleries as g')
-            ->join('m_engines as e', 'e.id', '=', 'g.engine_id')
-            ->join('m_categories as c', 'c.id', '=', 'g.category_id')
+        // 2. Fetch all active custom sample products (multi-category support) and their gallery images
+        $sampleProductRows = DB::table('m_sample_products as sp')
+            ->join('m_engines as e', 'e.id', '=', 'sp.engine_id')
             ->where('e.status', 'Active')
+            ->where('sp.status', 'Active')
             ->select(
-                'g.id',
-                'g.engine_id',
-                'g.category_id',
-                'g.title_alias',
-                'e.name as engine_name',
-                'c.name as category_name'
+                'sp.id as sample_product_id',
+                'sp.engine_id',
+                'sp.title',
+                'sp.disable_cutting',
+                'e.name as engine_name'
             )
-            ->orderByDesc('g.is_primary')
-            ->orderBy('g.sort_order')
-            ->orderBy('g.id')
+            ->orderBy('sp.title', 'asc')
+            ->orderBy('e.name', 'asc')
             ->get();
 
-        $galleryGroups = [];
-        foreach ($allGalleryRows as $row) {
-            $groupKey = $row->engine_id . '-' . $row->category_id;
-            if (!isset($galleryGroups[$groupKey])) {
-                $galleryGroups[$groupKey] = [
-                    'engine_id' => (int) $row->engine_id,
-                    'category_id' => (int) $row->category_id,
-                    'engine_name' => $row->engine_name,
-                    'category_name' => $row->category_name,
-                    'title_alias' => $row->title_alias,
-                    'images' => [],
-                ];
-            } elseif (empty($galleryGroups[$groupKey]['title_alias']) && !empty($row->title_alias)) {
-                $galleryGroups[$groupKey]['title_alias'] = $row->title_alias;
-            }
-            $galleryGroups[$groupKey]['images'][] = route('user_gallery_image', $row->id);
-        }
+        $spIds = $sampleProductRows->pluck('sample_product_id')->all();
+        $spCats = !empty($spIds)
+            ? DB::table('m_sample_product_categories as spc')
+                ->join('m_categories as c', 'c.id', '=', 'spc.category_id')
+                ->whereIn('spc.sample_product_id', $spIds)
+                ->orderBy('spc.id')
+                ->select('spc.sample_product_id', 'c.id as category_id', 'c.name as category_name')
+                ->get()
+                ->groupBy('sample_product_id')
+            : collect();
 
-        $galleryItems = collect($galleryGroups)->map(function ($grp, $groupKey) {
-            $title = !empty(trim($grp['title_alias'] ?? '')) ? trim($grp['title_alias']) : $grp['category_name'];
-            $engineLower = strtolower($grp['engine_name'] ?? '');
+        $galleryBySampleProduct = !empty($spIds)
+            ? DB::table('m_sample_galleries')
+                ->whereIn('sample_product_id', $spIds)
+                ->orderByDesc('is_primary')
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get(['id', 'sample_product_id'])
+                ->groupBy('sample_product_id')
+            : collect();
+
+        $galleryItems = $sampleProductRows->map(function ($sp) use ($spCats, $galleryBySampleProduct) {
+            $cats = $spCats->get($sp->sample_product_id, collect());
+            $firstCat = $cats->first();
+            $catIds = $cats->pluck('category_id')->map(fn ($id) => (int) $id)->values()->all();
+            $catNames = $cats->pluck('category_name')->values()->all();
+            $primaryCatId = $firstCat ? (int) $firstCat->category_id : 0;
+            $categoryLabel = !empty($catNames) ? implode(', ', $catNames) : 'Custom';
+            $title = trim((string) ($sp->title ?? '')) !== '' ? trim((string) $sp->title) : $categoryLabel;
+
+            $imgRows = $galleryBySampleProduct->get($sp->sample_product_id, collect());
+            if ($imgRows->isEmpty() && !empty($catIds)) {
+                $imgRows = DB::table('m_sample_galleries')
+                    ->where('engine_id', $sp->engine_id)
+                    ->whereIn('category_id', $catIds)
+                    ->orderByDesc('is_primary')
+                    ->orderBy('sort_order')
+                    ->orderBy('id')
+                    ->get(['id']);
+            }
+            $images = $imgRows->map(fn ($img) => route('user_gallery_image', $img->id))->values()->all();
+
+            $engineLower = strtolower($sp->engine_name ?? '');
             $isA3 = str_contains($engineLower, 'a3') || str_contains($engineLower, 'digital print');
             $posCat = $isA3 ? 'a3plus' : 'lf';
             $icon = $isA3 ? 'bi-printer-fill' : 'bi-aspect-ratio-fill';
 
-            $isSticker = str_contains(strtolower($title . ' ' . ($grp['category_name'] ?? '')), 'stiker') ||
-                str_contains(strtolower($title . ' ' . ($grp['category_name'] ?? '')), 'sticker') ||
-                (int) $grp['category_id'] === 221;
-            $isBw = strtoupper(trim($grp['category_name'] ?? '')) === 'BW';
+            $isSticker = str_contains(strtolower($title . ' ' . $categoryLabel), 'stiker') ||
+                str_contains(strtolower($title . ' ' . $categoryLabel), 'sticker') ||
+                in_array(221, $catIds, true);
+            $isBw = $cats->contains(fn ($c) => strtoupper(trim($c->category_name ?? '')) === 'BW');
 
             return [
-                'id' => 'gallery-' . $groupKey,
+                'id' => 'sample-' . $sp->sample_product_id,
+                'sample_product_id' => (int) $sp->sample_product_id,
                 'source_type' => 'gallery',
                 'display_id' => null,
-                'engine_id' => $grp['engine_id'],
-                'category_id' => $grp['category_id'],
-                'category_name' => $grp['category_name'],
+                'engine_id' => (int) $sp->engine_id,
+                'category_id' => $primaryCatId,
+                'category_ids' => $catIds,
+                'categories' => $cats->map(fn ($c) => [
+                    'id' => (int) $c->category_id,
+                    'name' => $c->category_name,
+                ])->values()->all(),
+                'category_name' => $categoryLabel,
+                'disable_cutting' => (bool) ($sp->disable_cutting ?? false),
                 'category' => $posCat,
                 'merch_type' => null,
                 'display_engine_type' => $isA3 ? 'a3plus_sheet' : 'lf_roll',
                 'is_sticker' => $isSticker,
                 'is_bw' => $isBw,
-                'tag' => $grp['engine_name'] ?: 'Large Format',
+                'tag' => $sp->engine_name ?: 'Large Format',
                 'name' => $title,
-                'desc' => 'Contoh hasil cetak ' . $title . ' dengan ' . $grp['engine_name'] . '.',
+                'desc' => 'Contoh hasil cetak ' . $title . ' dengan ' . $sp->engine_name . '.',
                 'icon' => $icon,
-                'images' => $grp['images'],
+                'images' => $images,
                 'detail_url' => route('user_product_details', [
                     'type' => 'gallery',
-                    'engine_id' => $grp['engine_id'],
-                    'category_id' => $grp['category_id'],
+                    'sample_product_id' => (int) $sp->sample_product_id,
+                    'engine_id' => (int) $sp->engine_id,
+                    'category_id' => $primaryCatId,
                 ]),
             ];
         });
@@ -354,24 +431,43 @@ class PosKioskCT extends Controller
 
     /**
      * Return Digital Print A3+ master options (materials, laminations, cuttings)
-     * scoped to the selected gallery category & engine at Purwakarta location.
+     * scoped to the selected gallery category/categories & engine at Purwakarta location.
      */
     public function a3PlusOptions(Request $request): JsonResponse
     {
         $categoryId = $request->integer('category_id') ?: null;
         $engineId = $request->integer('engine_id') ?: null;
+        $sampleProductId = $request->integer('sample_product_id') ?: null;
+
+        $categoryIds = collect(explode(',', (string) $request->input('category_ids', '')))
+            ->map(fn ($v) => (int) trim($v))
+            ->filter(fn ($v) => $v > 0)
+            ->values();
+
+        if ($sampleProductId && $categoryIds->isEmpty()) {
+            $categoryIds = DB::table('m_sample_product_categories')
+                ->where('sample_product_id', $sampleProductId)
+                ->orderBy('id')
+                ->pluck('category_id')
+                ->map(fn ($id) => (int) $id)
+                ->values();
+        }
+
+        if ($categoryIds->isEmpty() && $categoryId) {
+            $categoryIds = collect([(int) $categoryId]);
+        }
 
         $purwakarta = DB::table('m_locations')
             ->whereRaw('LOWER(TRIM(name)) = ?', ['purwakarta'])
             ->first();
         $purwakartaId = $purwakarta ? (int) $purwakarta->id : 54;
 
-        $isBw = false;
-        if ($categoryId) {
-            $cat = DB::table('m_categories')->where('id', $categoryId)->first();
-            if ($cat && strtoupper(trim($cat->name)) === 'BW') {
-                $isBw = true;
-            }
+        $hasBwCategory = false;
+        if ($categoryIds->isNotEmpty()) {
+            $hasBwCategory = DB::table('m_categories')
+                ->whereIn('id', $categoryIds->all())
+                ->whereRaw('UPPER(TRIM(name)) = ?', ['BW'])
+                ->exists();
         }
 
         $baseMaterialQuery = DB::table('m_materials as m')
@@ -381,14 +477,12 @@ class PosKioskCT extends Controller
             ->where('pc.location_id', $purwakartaId)
             ->where('m.status', 'Active');
 
-        if ($isBw) {
-            $baseMaterialQuery->whereRaw('LOWER(TRIM(c.name)) = ?', ['bw']);
-        } else {
+        if (!$hasBwCategory) {
             $baseMaterialQuery->whereRaw('LOWER(TRIM(c.name)) != ?', ['bw']);
         }
 
         $materials = (clone $baseMaterialQuery)
-            ->when($categoryId, fn ($q) => $q->where('m.category_id', $categoryId))
+            ->when($categoryIds->isNotEmpty(), fn ($q) => $q->whereIn('m.category_id', $categoryIds->all()))
             ->select('m.id', 'm.material_name as name', 'c.id as category_id', 'c.name as category_name')
             ->distinct()
             ->orderBy('c.name', 'asc')
@@ -403,6 +497,18 @@ class PosKioskCT extends Controller
                 ->orderBy('m.material_name', 'asc')
                 ->get();
         }
+
+        $categories = $materials
+            ->groupBy('category_id')
+            ->map(function ($group, $catId) {
+                $first = $group->first();
+                return [
+                    'id' => (int) $catId,
+                    'name' => $first->category_name ?? 'Kategori',
+                    'count' => $group->count(),
+                ];
+            })
+            ->values();
 
         $laminations = DB::table('m_laminations as l')
             ->leftJoin('m_digital_lamination_production_cost_details as d', 'd.lamination_id', '=', 'l.id')
@@ -425,12 +531,12 @@ class PosKioskCT extends Controller
             ->values();
 
         $cuttings = collect();
-        if ($categoryId) {
+        if ($categoryIds->isNotEmpty()) {
             $cuttingItems = DB::table('m_cuttings as c')
                 ->join('m_digital_cutting_production_cost_details as d', 'd.cutting_id', '=', 'c.id')
                 ->join('m_digital_cutting_production_costs as pc', 'pc.id', '=', 'd.digital_cutting_production_cost_id')
                 ->where('c.status', 'Active')
-                ->where('d.category_id', $categoryId)
+                ->whereIn('d.category_id', $categoryIds->all())
                 ->when($engineId, fn ($q) => $q->where('pc.engine_id', $engineId))
                 ->when($purwakartaId, fn ($q) => $q->where('pc.location_id', $purwakartaId))
                 ->select('c.id', 'c.name')
@@ -442,7 +548,7 @@ class PosKioskCT extends Controller
                     ->join('m_digital_cutting_production_cost_details as d', 'd.cutting_id', '=', 'c.id')
                     ->join('m_digital_cutting_production_costs as pc', 'pc.id', '=', 'd.digital_cutting_production_cost_id')
                     ->where('c.status', 'Active')
-                    ->where('d.category_id', $categoryId)
+                    ->whereIn('d.category_id', $categoryIds->all())
                     ->when($engineId, fn ($q) => $q->where('pc.engine_id', $engineId))
                     ->select('c.id', 'c.name')
                     ->distinct()
@@ -451,7 +557,7 @@ class PosKioskCT extends Controller
 
             $hasPotong = DB::table('m_digital_potong_production_cost_categories as pc_cat')
                 ->join('m_digital_potong_production_costs as pc', 'pc.id', '=', 'pc_cat.digital_potong_production_cost_id')
-                ->where('pc_cat.category_id', $categoryId)
+                ->whereIn('pc_cat.category_id', $categoryIds->all())
                 ->when($engineId, fn ($q) => $q->where('pc.engine_id', $engineId))
                 ->when($purwakartaId, fn ($q) => $q->where('pc.location_id', $purwakartaId))
                 ->exists();
@@ -459,7 +565,7 @@ class PosKioskCT extends Controller
             if (!$hasPotong) {
                 $hasPotong = DB::table('m_digital_potong_production_cost_categories as pc_cat')
                     ->join('m_digital_potong_production_costs as pc', 'pc.id', '=', 'pc_cat.digital_potong_production_cost_id')
-                    ->where('pc_cat.category_id', $categoryId)
+                    ->whereIn('pc_cat.category_id', $categoryIds->all())
                     ->when($engineId, fn ($q) => $q->where('pc.engine_id', $engineId))
                     ->exists();
             }
@@ -510,6 +616,7 @@ class PosKioskCT extends Controller
         return response()->json([
             'success' => true,
             'materials' => $materials,
+            'categories' => $categories,
             'laminations' => $laminations,
             'cuttings' => $formattedCuttings,
         ]);

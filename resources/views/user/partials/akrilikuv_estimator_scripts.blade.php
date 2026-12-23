@@ -15,10 +15,11 @@
 
         const whatsappNumber = '6285212821022';
         let latestEstimationMessage = '';
+        const akrilikProductLabel = @json(($estimator['akrilikVariantGroup'] ?? null) === 'akrilik' ? 'Akrilik UV' : (($estimator['akrilikVariantGroup'] ?? null) === 'ganci' ? 'Gantungan Kunci Custom' : 'Akrilik UV & Gantungan Kunci'));
         const akrilikQueue = typeof window.initMerchandiseUserQueue === 'function'
             ? window.initMerchandiseUserQueue({
                 prefix: 'akrilikUv',
-                productLabel: 'Akrilik UV & Gantungan Kunci',
+                productLabel: akrilikProductLabel,
                 whatsappNumber: whatsappNumber,
                 grandTotalEl: grandTotalText,
                 onMessageChange: (msg) => { latestEstimationMessage = msg; }
@@ -59,8 +60,8 @@
             return fallbacks[variantKey] || fallbacks['gantungan_1muka'];
         }
 
-        let selectedVariant = 'gantungan_1muka';
-        let currentQty = parseInt(quantityInput?.value || 12);
+        let selectedVariant = @json(($estimator['akrilikVariantGroup'] ?? null) === 'akrilik' ? 'standee' : 'gantungan_1muka');
+        let currentQty = parseInt(quantityInput?.value || @json(($estimator['akrilikVariantGroup'] ?? null) === 'akrilik' ? 1 : 12));
 
         function formatRupiah(number) {
             return new Intl.NumberFormat('id-ID', {
@@ -91,7 +92,7 @@
 
             // Siapkan Pesan WhatsApp & Multi-Item Queue
             const singleMsg =
-                `Halo Cipta Grafika, saya ingin konsultasi dan pesan Akrilik UV & Gantungan Kunci:\n\n` +
+                `Halo Cipta Grafika, saya ingin konsultasi dan pesan ${akrilikProductLabel}:\n\n` +
                 `*Rincian Estimasi Pesanan:*\n` +
                 `• Produk: ${currentItem.name}\n` +
                 `• Material & Spesifikasi: ${matLabel} · ${tierOrSpec}\n` +

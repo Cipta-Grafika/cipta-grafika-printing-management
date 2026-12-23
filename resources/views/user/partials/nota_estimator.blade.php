@@ -35,10 +35,8 @@
                 <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-3" id="notaPaperButtons">
                     <button type="button" class="estimator-choice-button nota-choice-paper text-left p-3.5 rounded-xl border transition-all"
                         data-paper="ncr" aria-checked="true">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-semibold text-sm flex items-center gap-2">
-                                <span>📄</span> <span>Kertas NCR Carbonless</span>
-                            </span>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-semibold text-sm">Kertas NCR Carbonless</span>
                             <span class="text-xs font-bold text-accent">Mulai Rp 329.000</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 leading-snug">
@@ -48,10 +46,8 @@
 
                     <button type="button" class="estimator-choice-button nota-choice-paper text-left p-3.5 rounded-xl border transition-all"
                         data-paper="hvs" aria-checked="false">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-semibold text-sm flex items-center gap-2">
-                                <span>📝</span> <span>Kertas HVS Putih (1 Ply)</span>
-                            </span>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-semibold text-sm">Kertas HVS Putih (1 Ply)</span>
                             <span class="text-xs font-bold text-accent">Mulai Rp 200.000</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 leading-snug">
@@ -222,7 +218,7 @@
                     </div>
                     <div class="text-xs flex-1">
                         <span class="font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
-                            <span>🔢 Tambah Nomorator (Numerator Otomatis 6 Digit)</span>
+                            <span>Tambah Nomorator (Numerator Otomatis 6 Digit)</span>
                             <span class="text-[10px] px-2 py-0.5 rounded bg-accent/15 text-accent font-bold border border-accent/25">Gratis / Standar</span>
                         </span>
                         <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
@@ -239,7 +235,7 @@
                     </div>
                     <div class="text-xs flex-1">
                         <span class="font-semibold text-zinc-900 dark:text-white flex items-center gap-2">
-                            <span>🎨 Jasa Pembuatan / Setting Desain Nota Form (+ Rp 30.000)</span>
+                            <span>Jasa Pembuatan / Setting Desain Nota Form (+ Rp 30.000)</span>
                         </span>
                         <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-relaxed">
                             Centang jika Anda belum memiliki file desain siap cetak (PDF/Corel/AI) atau butuh dibuatkan layout nota baru dari awal.

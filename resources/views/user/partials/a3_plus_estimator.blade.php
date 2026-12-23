@@ -86,19 +86,71 @@
             @endif
 
             <!-- Material Kertas / Stiker / Komponen Display -->
-            <div class="sm:col-span-2">
-                <label for="a3_material_id"
-                    class="block text-xs font-medium text-zinc-600 dark:text-[#9fb0d0] mb-1.5">
-                    {{ $isDisplayMode ? 'Pilihan Bahan & Finishing' : 'Material Kertas / Stiker' }} <span class="text-red-500">*</span>
-                </label>
-                <select id="a3_material_id" name="material_id" required class="estimator-choice-source">
-                    <option value="">{{ $isDisplayMode ? 'Pilih varian bahan...' : 'Pilih material...' }}</option>
-                    @foreach ($a3Materials ?? [] as $m)
-                        <option value="{{ $m->id }}">
-                            {{ $m->name }}
-                        </option>
-                    @endforeach
-                </select>
+            <div class="sm:col-span-2 space-y-2.5 estimator-material-wrap">
+                <div class="flex items-center justify-between gap-2">
+                    <label for="a3_material_id"
+                        class="block text-xs font-medium text-zinc-600 dark:text-[#9fb0d0]">
+                        {{ $isDisplayMode ? 'Pilihan Bahan & Finishing' : 'Material Kertas / Stiker' }} <span class="text-red-500">*</span>
+                    </label>
+                    @if (!$isDisplayMode && ($a3Materials ?? collect())->count() > 0)
+                        <span class="text-[11px] font-medium text-zinc-400 dark:text-[#9fb0d0]">
+                            {{ ($a3Materials ?? collect())->count() }} pilihan bahan
+                        </span>
+                    @endif
+                </div>
+
+                <div class="rounded-2xl border border-zinc-200/90 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] p-3 sm:p-4 space-y-3">
+                    @if (!$isDisplayMode && (($a3Categories ?? collect())->count() > 1 || ($a3Materials ?? collect())->count() > 5))
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-zinc-200/80 dark:border-white/10">
+                            @if (($a3Categories ?? collect())->count() > 1)
+                                <div id="a3MaterialCategoryFilter" class="flex flex-wrap items-center gap-1.5">
+                                    @foreach ($a3Categories as $idx => $a3Cat)
+                                        @php
+                                            $catMatCount = ($a3Materials ?? collect())->where('category_id', $a3Cat->id)->count();
+                                        @endphp
+                                        <button type="button"
+                                            data-a3-cat-filter="{{ $a3Cat->id }}"
+                                            aria-pressed="{{ $idx === 0 ? 'true' : 'false' }}"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer {{ $idx === 0 ? 'bg-zinc-900 dark:bg-accent text-white border-zinc-900 dark:border-accent shadow-sm' : 'bg-white dark:bg-white/[0.06] text-zinc-700 dark:text-slate-200 border-zinc-200 dark:border-white/15 hover:border-accent' }}">
+                                            <span>{{ $a3Cat->name }}</span>
+                                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold {{ $idx === 0 ? 'bg-white/20 text-white' : 'bg-zinc-100 dark:bg-white/10 text-zinc-500 dark:text-slate-300' }}">{{ $catMatCount }}</span>
+                                        </button>
+                                    @endforeach
+                                    <button type="button"
+                                        data-a3-cat-filter="all"
+                                        aria-pressed="false"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer bg-white dark:bg-white/[0.06] text-zinc-700 dark:text-slate-200 border-zinc-200 dark:border-white/15 hover:border-accent">
+                                        <span>Semua</span>
+                                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-zinc-100 dark:bg-white/10 text-zinc-500 dark:text-slate-300">{{ ($a3Materials ?? collect())->count() }}</span>
+                                    </button>
+                                </div>
+                            @endif
+
+                            <div class="relative w-full sm:w-52 shrink-0">
+                                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 pointer-events-none"></i>
+                                <input type="text" id="a3MaterialSearchInput" autocomplete="off" placeholder="Cari bahan..."
+                                    style="padding-left: 2.25rem !important; padding-right: 2rem !important;"
+                                    class="w-full h-9 py-1.5 rounded-xl text-xs bg-white dark:bg-white/[0.06] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-slate-400 focus:outline-none focus:border-accent transition">
+                                <button type="button" id="btnClearA3MaterialSearch" hidden
+                                    title="Hapus pencarian"
+                                    class="absolute right-2 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-zinc-200 dark:bg-white/10 text-zinc-600 dark:text-white text-[10px] flex items-center justify-center cursor-pointer">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        </div>
+                    @endif
+
+                    <select id="a3_material_id" name="material_id" required class="estimator-choice-source">
+                        <option value="">{{ $isDisplayMode ? 'Pilih varian bahan...' : 'Pilih material...' }}</option>
+                        @foreach ($a3Materials ?? [] as $m)
+                            <option value="{{ $m->id }}"
+                                data-category-id="{{ $m->category_id ?? ($estimator['categoryId'] ?? '') }}"
+                                data-category-name="{{ $m->category_name ?? '' }}">
+                                {{ $m->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
             @if ($isDisplayMode)
@@ -235,30 +287,33 @@
                 </div>
 
                 <!-- Finishing Laminasi -->
-                <div>
+                <div class="sm:col-span-2 space-y-2">
                     <label for="a3_lamination_type"
-                        class="block text-xs font-medium text-zinc-600 dark:text-[#9fb0d0] mb-1.5">
+                        class="block text-xs font-medium text-zinc-600 dark:text-[#9fb0d0]">
                         Finishing Laminasi
                     </label>
-                    <select id="a3_lamination_type" name="lamination_type" class="estimator-choice-source">
+                    <div class="rounded-2xl border border-zinc-200/90 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] p-3 sm:p-4">
+                        <select id="a3_lamination_type" name="lamination_type" class="estimator-choice-source">
                         <option value="">Pilih Laminasi...</option>
                         <option value="none">Tanpa Laminasi</option>
                         @foreach ($a3Laminations ?? [] as $lam)
                             <option value="{{ $lam->id }}_1">{{ $lam->name }} (1 Sisi)</option>
                             <option value="{{ $lam->id }}_2">{{ $lam->name }} (2 Sisi)</option>
                         @endforeach
-                    </select>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- Finishing Cutting / Jasa Potong -->
-                <div>
+                <div class="sm:col-span-2 space-y-2" @if (!empty($a3DisableCutting)) style="display: none;" @endif>
                     <label for="a3_cutting_type"
-                        class="block text-xs font-medium text-zinc-600 dark:text-[#9fb0d0] mb-1.5">
+                        class="block text-xs font-medium text-zinc-600 dark:text-[#9fb0d0]">
                         Finishing Cutting / Jasa Potong
                     </label>
-                    <select id="a3_cutting_type" name="cutting_type" class="estimator-choice-source">
+                    <div class="rounded-2xl border border-zinc-200/90 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] p-3 sm:p-4">
+                        <select id="a3_cutting_type" name="cutting_type" class="estimator-choice-source">
                         <option value="" data-gap-cm="0">Pilih Cutting...</option>
-                        <option value="none" data-gap-cm="0" data-cutting-label="Tanpa Cutting">Tanpa Cutting</option>
+                        <option value="none" data-gap-cm="0" data-cutting-label="Tanpa Cutting" @if (!empty($a3DisableCutting)) selected @endif>Tanpa Cutting</option>
                         @foreach ($a3Cuttings ?? [] as $cut)
                             @php
                                 $lowerName = strtolower(trim($cut->name));
@@ -278,7 +333,8 @@
                             @endphp
                             <option value="{{ $val }}" data-gap-cm="{{ $gapCm }}" data-cutting-label="{{ $cut->name }}">{{ $cut->name }}{{ $desc }}</option>
                         @endforeach
-                    </select>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- Potong Size Override -->

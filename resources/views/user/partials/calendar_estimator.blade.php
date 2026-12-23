@@ -34,36 +34,45 @@
                 <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
                     1. Jenis Kalender <span class="text-red-500">*</span>
                 </label>
-                <div class="estimator-choice-buttons" id="calendarTypeButtons">
+                <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="calendarTypeButtons">
                     <button type="button" class="estimator-choice-button cal-choice-type"
-                        data-type="dinding" aria-checked="true" style="flex: 1; min-width: 220px;">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-lg">📅</span>
-                            <div class="text-left">
-                                <div class="font-semibold text-sm">Kalender Dinding (Wall)</div>
-                                <div class="text-[11px] text-zinc-400 opacity-90">Cetak lembaran gantung, jepit klem seng / spiral hanger</div>
-                            </div>
+                        data-type="dinding" aria-checked="true">
+                        <div class="text-left">
+                            <div class="font-semibold text-sm">Kalender Dinding (Wall)</div>
+                            <div class="text-[11px] text-zinc-400 opacity-90">Cetak lembaran gantung, jepit klem seng / spiral hanger</div>
                         </div>
                     </button>
                     <button type="button" class="estimator-choice-button cal-choice-type"
-                        data-type="meja" aria-checked="false" style="flex: 1; min-width: 220px;">
-                        <div class="flex items-center gap-2.5">
-                            <span class="text-lg">🖥️</span>
-                            <div class="text-left">
-                                <div class="font-semibold text-sm">Kalender Meja (Desk)</div>
-                                <div class="text-[11px] text-zinc-400 opacity-90">Dudukan karton boot kokoh, jilid spiral kawat elegan</div>
-                            </div>
+                        data-type="meja" aria-checked="false">
+                        <div class="text-left">
+                            <div class="font-semibold text-sm">Kalender Meja (Desk)</div>
+                            <div class="text-[11px] text-zinc-400 opacity-90">Dudukan karton boot kokoh, jilid spiral kawat elegan</div>
                         </div>
                     </button>
                 </div>
             </div>
 
             {{-- 2. Pilihan Ukuran Kalender --}}
-            <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
-                    2. Ukuran Kalender <span class="text-red-500">*</span>
-                </label>
-                <div class="estimator-choice-buttons" id="calendarProductButtons">
+            <div class="sm:col-span-2 space-y-2.5 estimator-material-wrap">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                        2. Ukuran Kalender <span class="text-red-500">*</span>
+                    </label>
+                    <span class="text-[11px] font-medium text-zinc-400 dark:text-[#9fb0d0]">
+                        {{ ($calendarProducts ?? collect())->count() }} pilihan ukuran
+                    </span>
+                </div>
+                <div class="rounded-2xl border border-zinc-200/90 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] p-3 sm:p-4 space-y-3">
+                    <div class="flex items-center justify-end pb-2.5 border-b border-zinc-200/80 dark:border-white/10">
+                        <div class="relative w-full sm:w-56">
+                            <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 pointer-events-none"></i>
+                            <input type="text" autocomplete="off" placeholder="Cari ukuran kalender..."
+                                data-choice-search="#calendarProductButtons"
+                                style="padding-left: 2.25rem !important; padding-right: 2rem !important;"
+                                class="w-full h-9 py-1.5 rounded-xl text-xs bg-white dark:bg-white/[0.06] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-slate-400 focus:outline-none focus:border-accent transition">
+                        </div>
+                    </div>
+                    <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="calendarProductButtons">
                     @foreach ($calendarProducts ?? [] as $prod)
                         <button type="button" class="estimator-choice-button cal-choice-prod"
                             data-product-id="{{ $prod->id }}"
@@ -84,15 +93,31 @@
                             </div>
                         </button>
                     @endforeach
+                    </div>
                 </div>
             </div>
 
             {{-- 3. Pilihan Kertas / Bahan --}}
-            <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
-                    3. Pilihan Kertas / Bahan <span class="text-red-500">*</span>
-                </label>
-                <div class="estimator-choice-buttons" id="calendarMaterialButtons">
+            <div class="sm:col-span-2 space-y-2.5 estimator-material-wrap">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                        3. Pilihan Kertas / Bahan <span class="text-red-500">*</span>
+                    </label>
+                    <span class="text-[11px] font-medium text-zinc-400 dark:text-[#9fb0d0]">
+                        {{ ($calendarMaterials ?? collect())->count() }} pilihan bahan
+                    </span>
+                </div>
+                <div class="rounded-2xl border border-zinc-200/90 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] p-3 sm:p-4 space-y-3">
+                    <div class="flex items-center justify-end pb-2.5 border-b border-zinc-200/80 dark:border-white/10">
+                        <div class="relative w-full sm:w-56">
+                            <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 pointer-events-none"></i>
+                            <input type="text" autocomplete="off" placeholder="Cari bahan kertas..."
+                                data-choice-search="#calendarMaterialButtons"
+                                style="padding-left: 2.25rem !important; padding-right: 2rem !important;"
+                                class="w-full h-9 py-1.5 rounded-xl text-xs bg-white dark:bg-white/[0.06] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-slate-400 focus:outline-none focus:border-accent transition">
+                        </div>
+                    </div>
+                    <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="calendarMaterialButtons">
                     @foreach ($calendarMaterials ?? [] as $mat)
                         <button type="button" class="estimator-choice-button cal-choice-mat"
                             data-material-id="{{ $mat->id }}"
@@ -119,18 +144,20 @@
                             </div>
                         </button>
                     @endforeach
+                    </div>
                 </div>
             </div>
 
             {{-- 4. Jumlah Lembar Isi --}}
-            <div class="sm:col-span-2">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="sm:col-span-2 space-y-2.5 estimator-material-wrap">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
                         4. Jumlah Lembar Isi <span class="text-red-500">*</span>
                     </label>
                     <span class="text-[11px] text-zinc-400">Pilih format bulanan per lembar</span>
                 </div>
-                <div class="estimator-choice-buttons" id="calendarLeafButtons">
+                <div class="rounded-2xl border border-zinc-200/90 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] p-3 sm:p-4">
+                    <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="calendarLeafButtons">
                     {{-- 7 Lembar (2 Bulanan + Cover) --}}
                     <button type="button" class="estimator-choice-button cal-choice-leaf"
                         data-leaf="7" aria-checked="true">
@@ -206,6 +233,7 @@
                         </div>
                         <div class="text-[11px] text-zinc-400 opacity-90 mt-0.5">12 Bulan Sekaligus (1 Muka)</div>
                     </button>
+                    </div>
                 </div>
             </div>
 
@@ -214,7 +242,7 @@
                 <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
                     5. Lapisan Laminasi <span class="text-zinc-400 font-normal">(Opsional)</span>
                 </label>
-                <div class="estimator-choice-buttons" id="calendarLaminationButtons">
+                <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="calendarLaminationButtons">
                     <button type="button" class="estimator-choice-button cal-choice-lam"
                         data-lam="none" aria-checked="true">
                         <div class="font-semibold text-sm">Tanpa Laminasi</div>
@@ -240,14 +268,14 @@
                         6. Pilihan Finishing Kalender Dinding <span class="text-red-500">*</span>
                     </label>
                     <span id="calendarFinishingBadge" class="text-[11px] font-semibold text-accent inline-flex items-center gap-1">
-                        <span>💡</span> <span id="calendarFinishingBadgeText">Finishing Aktif: Jepit Kaleng (Auto)</span>
+                        <span id="calendarFinishingBadgeText">Finishing Aktif: Jepit Kaleng (Auto)</span>
                     </span>
                 </div>
-                <div class="estimator-choice-buttons" id="calendarFinishingButtons">
+                <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="calendarFinishingButtons">
                     <button type="button" class="estimator-choice-button cal-choice-finishing"
                         data-finishing="auto" aria-checked="true">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="font-semibold text-sm">✨ AUTO (Rekomendasi Bahan)</div>
+                            <div class="font-semibold text-sm">AUTO (Rekomendasi Bahan)</div>
                             <span class="text-[10px] px-1.5 py-0.5 rounded bg-accent/20 text-accent font-semibold">Otomatis</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 opacity-90 mt-0.5">AP: Jepit Kaleng / AC: Spiral Hanger</div>
@@ -255,7 +283,7 @@
                     <button type="button" class="estimator-choice-button cal-choice-finishing"
                         data-finishing="jepit_kaleng" aria-checked="false">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="font-semibold text-sm">📎 Jepit Kaleng / Seng</div>
+                            <div class="font-semibold text-sm">Jepit Kaleng / Seng</div>
                             <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">Klasik</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 opacity-90 mt-0.5">Klem seng kaleng rapi &amp; kuat</div>
@@ -263,7 +291,7 @@
                     <button type="button" class="estimator-choice-button cal-choice-finishing"
                         data-finishing="spiral_hanger" aria-checked="false">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="font-semibold text-sm">🌀 Spiral Wire + Hanger</div>
+                            <div class="font-semibold text-sm">Spiral Wire + Hanger</div>
                             <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">Elegan</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 opacity-90 mt-0.5">Jilid kawat spiral + gantungan dinding</div>
@@ -271,7 +299,7 @@
                     <button type="button" class="estimator-choice-button cal-choice-finishing"
                         data-finishing="mata_itik" aria-checked="false">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="font-semibold text-sm">🔘 Mata Itik / Mata Ayam (Eyelet)</div>
+                            <div class="font-semibold text-sm">Mata Itik / Mata Ayam (Eyelet)</div>
                             <span class="text-[10px] px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">Ring Logam</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 opacity-90 mt-0.5">Ring mata ayam logam (cocok 1 lbr poster)</div>
@@ -284,7 +312,7 @@
                 <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
                     7. Dudukan / Penopang Kalender Meja <span class="text-red-500">*</span>
                 </label>
-                <div class="estimator-choice-buttons" id="calendarSupportButtons">
+                <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="calendarSupportButtons">
                     <button type="button" class="estimator-choice-button cal-choice-support"
                         data-support="printing_fc" aria-checked="true">
                         <div class="font-semibold text-sm">Printing Full Color (Custom Design)</div>
@@ -350,8 +378,7 @@
 
             {{-- 9. Smart Production Badge (Info Otomatis Rekomendasi Cerdas) --}}
             <div class="sm:col-span-2">
-                <div id="calendarMethodBadge" class="p-4 rounded-xl border border-accent/25 bg-accent/5 flex items-start gap-3">
-                    <div class="text-xl shrink-0 mt-0.5" id="calendarMethodIcon">🏭</div>
+                <div id="calendarMethodBadge" class="p-4 rounded-xl border border-accent/25 bg-accent/5">
                     <div class="text-xs leading-relaxed">
                         <strong id="calendarMethodTitle" class="text-zinc-900 dark:text-white font-semibold block mb-0.5">
                             Metode Cetak: Mesin Offset SM52 (Hemat Cetak Massal)

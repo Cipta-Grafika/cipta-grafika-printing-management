@@ -391,6 +391,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/gallery-samples/create', [GallerySampleCT::class, 'create'])->name('admin_create_gallery_samples');
     Route::post('/admin/gallery-samples/create', [GallerySampleCT::class, 'store'])->name('admin_store_sample_gallery');
     Route::get('/admin/gallery-samples/data', [GallerySampleCT::class, 'data'])->name('admin_gallery_samples_data');
+    Route::get('/admin/gallery-samples/product/{sample_product_id}/edit', [GallerySampleCT::class, 'editProduct'])->name('admin_gallery_samples_product_edit');
+    Route::put('/admin/gallery-samples/product/{sample_product_id}', [GallerySampleCT::class, 'updateProduct'])->name('admin_gallery_samples_product_update');
+    Route::get('/admin/gallery-samples/product/{sample_product_id}/details', [GallerySampleCT::class, 'detailsProduct'])->name('admin_gallery_samples_product_details');
     Route::get('/admin/gallery-samples/{engine_id}/{category_id}/edit', [GallerySampleCT::class, 'edit'])->name('admin_gallery_samples_edit');
     Route::delete('/admin/gallery-samples', [GallerySampleCT::class, 'destroy'])->name('admin_gallery_samples_destroy');
     Route::get('/admin/gallery-samples/images/{id}', [GallerySampleCT::class, 'image'])->name('admin_gallery_sample_image');

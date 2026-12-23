@@ -93,17 +93,27 @@ summary
         }
 
         /* scrollbar */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #c2a857 transparent;
+        }
+
         ::-webkit-scrollbar {
-            width: 5px
+            width: 5px;
+            height: 5px;
         }
 
         ::-webkit-scrollbar-track {
-            background: transparent
+            background: transparent;
         }
 
         ::-webkit-scrollbar-thumb {
             background: #c2a857;
-            border-radius: 99px
+            border-radius: 99px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b09545;
         }
 
         /* reveal on scroll */

@@ -252,6 +252,7 @@
             |--------------------------------------------------------------------------
             */
 
+            let gallerySampleProductIdToDelete = null;
             let galleryEngineIdToDelete = null;
             let galleryCategoryIdToDelete = null;
 
@@ -558,16 +559,12 @@
                         'click',
                         function() {
 
-                            const detailUrl =
-                                "{{ route('admin_gallery_samples_details', ['engine_id' => '__ENGINE_ID__', 'category_id' => '__CATEGORY_ID__']) }}"
-                                .replace(
-                                    '__ENGINE_ID__',
-                                    item.engine_id
-                                )
-                                .replace(
-                                    '__CATEGORY_ID__',
-                                    item.category_id
-                                );
+                            const detailUrl = item.sample_product_id
+                                ? "{{ route('admin_gallery_samples_product_details', ['sample_product_id' => '__SP_ID__']) }}"
+                                    .replace('__SP_ID__', item.sample_product_id)
+                                : "{{ route('admin_gallery_samples_details', ['engine_id' => '__ENGINE_ID__', 'category_id' => '__CATEGORY_ID__']) }}"
+                                    .replace('__ENGINE_ID__', item.engine_id)
+                                    .replace('__CATEGORY_ID__', item.category_id);
 
                             window.location.href = detailUrl;
 
@@ -598,16 +595,12 @@
 
                     editButton.addEventListener('click', function() {
 
-                        const editUrl =
-                            "{{ route('admin_gallery_samples_edit', ['engine_id' => '__ENGINE_ID__', 'category_id' => '__CATEGORY_ID__']) }}"
-                            .replace(
-                                '__ENGINE_ID__',
-                                item.engine_id
-                            )
-                            .replace(
-                                '__CATEGORY_ID__',
-                                item.category_id
-                            );
+                        const editUrl = item.sample_product_id
+                            ? "{{ route('admin_gallery_samples_product_edit', ['sample_product_id' => '__SP_ID__']) }}"
+                                .replace('__SP_ID__', item.sample_product_id)
+                            : "{{ route('admin_gallery_samples_edit', ['engine_id' => '__ENGINE_ID__', 'category_id' => '__CATEGORY_ID__']) }}"
+                                .replace('__ENGINE_ID__', item.engine_id)
+                                .replace('__CATEGORY_ID__', item.category_id);
 
                         window.location.href = editUrl;
 
@@ -633,6 +626,7 @@
 
                     deleteButton.addEventListener('click', function() {
 
+                        gallerySampleProductIdToDelete = item.sample_product_id || null;
                         galleryEngineIdToDelete = item.engine_id;
                         galleryCategoryIdToDelete = item.category_id;
 
@@ -664,6 +658,7 @@
 
                 modalDeleteGallerySample.classList.remove('is-open');
 
+                gallerySampleProductIdToDelete = null;
                 galleryEngineIdToDelete = null;
                 galleryCategoryIdToDelete = null;
             }
@@ -738,8 +733,8 @@
                 async function() {
 
                     if (
-                        !galleryEngineIdToDelete ||
-                        !galleryCategoryIdToDelete
+                        !gallerySampleProductIdToDelete &&
+                        (!galleryEngineIdToDelete || !galleryCategoryIdToDelete)
                     ) {
                         return;
                     }
@@ -766,6 +761,7 @@
                                 },
 
                                 body: JSON.stringify({
+                                    sample_product_id: gallerySampleProductIdToDelete,
                                     engine_id: galleryEngineIdToDelete,
                                     category_id: galleryCategoryIdToDelete
                                 })

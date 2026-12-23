@@ -205,7 +205,18 @@ class GallerySampleCT extends Controller
             ],
 
             'category_id' => [
-                'required',
+                'nullable',
+                'integer',
+                'exists:m_categories,id',
+            ],
+
+            'category_ids' => [
+                'nullable',
+                'array',
+                'min:1',
+            ],
+
+            'category_ids.*' => [
                 'integer',
                 'exists:m_categories,id',
             ],
@@ -216,10 +227,14 @@ class GallerySampleCT extends Controller
                 'max:255',
             ],
 
+            'disable_cutting' => [
+                'nullable',
+                'boolean',
+            ],
+
             'images' => [
-                'required',
+                'nullable',
                 'array',
-                'min:1',
                 'max:10',
             ],
 
@@ -232,7 +247,7 @@ class GallerySampleCT extends Controller
             ],
 
             'image_is_primary' => [
-                'required',
+                'nullable',
                 'array',
             ],
 
@@ -242,9 +257,23 @@ class GallerySampleCT extends Controller
             ],
         ]);
 
-        $engineId = $validated['engine_id'];
+        $engineId = (int) $validated['engine_id'];
+        $categoryIds = collect($validated['category_ids'] ?? [])
+            ->when(!empty($validated['category_id']), fn ($c) => $c->push((int) $validated['category_id']))
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
 
-        $categoryId = $validated['category_id'];
+        if (empty($categoryIds)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pilih minimal satu kategori material.',
+            ], 422);
+        }
+
+        $categoryId = $categoryIds[0];
+        $disableCutting = (bool) $request->boolean('disable_cutting');
 
         /*
     |--------------------------------------------------------------------------
@@ -273,14 +302,14 @@ class GallerySampleCT extends Controller
             }
         }
 
-        if (count($primaryIndexes) !== 1) {
+        if (count($images) > 0 && count($primaryIndexes) !== 1) {
             return response()->json([
                 'success' => false,
                 'message' => 'Harus terdapat tepat satu gambar utama.',
             ], 422);
         }
 
-        $primaryIndex = $primaryIndexes[0];
+        $primaryIndex = $primaryIndexes[0] ?? 0;
 
         /*
     |--------------------------------------------------------------------------
@@ -318,13 +347,7 @@ class GallerySampleCT extends Controller
             $imageHashes[$index] = $hash;
         }
 
-        /* DUPLIKAT DENGAN DATA YANG SUDAH ADA */
-        $existingHashes = DB::table('m_sample_galleries')
-            ->where('engine_id', $engineId)
-            ->where('category_id', $categoryId)
-            ->whereIn('image_hash', array_values($imageHashes))
-            ->pluck('image_hash')
-            ->all();
+        $existingHashes = [];
 
         if (!empty($existingHashes)) {
 
@@ -413,6 +436,29 @@ class GallerySampleCT extends Controller
         |--------------------------------------------------------------------------
         */
 
+            $firstCat = DB::table('m_categories')->where('id', $categoryId)->first();
+            $productTitle = $titleAlias ?: ($firstCat ? $firstCat->name : 'Produk Kustom');
+
+            $sampleProductId = DB::table('m_sample_products')->insertGetId([
+                'engine_id'       => $engineId,
+                'title'           => $productTitle,
+                'disable_cutting' => $disableCutting,
+                'status'          => 'Active',
+                'created_by'      => $actor,
+                'updated_by'      => $actor,
+                'created_at'      => now(),
+                'updated_at'      => now(),
+            ]);
+
+            foreach ($categoryIds as $cid) {
+                DB::table('m_sample_product_categories')->insert([
+                    'sample_product_id' => $sampleProductId,
+                    'category_id'       => $cid,
+                    'created_at'        => now(),
+                    'updated_at'        => now(),
+                ]);
+            }
+
             foreach ($images as $index => $image) {
                 $fileName =
                     'gallery_sample_' .
@@ -428,18 +474,19 @@ class GallerySampleCT extends Controller
                 $this->saveGalleryImageAsWebp($image, $filePath);
 
                 DB::table('m_sample_galleries')->insert([
-                    'engine_id'   => $engineId,
-                    'category_id' => $categoryId,
-                    'title_alias' => $titleAlias,
-                    'image_path'  => 'images/gallery-samples/' . $fileName,
-                    'image_name'  => $image->getClientOriginalName(),
-                    'image_hash'  => $imageHashes[$index],
-                    'is_primary'  => $index === $primaryIndex,
-                    'sort_order'  => $nextOrder + $index + 1,
-                    'created_by'  => $actor,
-                    'created_at'  => now(),
-                    'updated_by'  => $actor,
-                    'updated_at'  => now(),
+                    'sample_product_id' => $sampleProductId,
+                    'engine_id'         => $engineId,
+                    'category_id'       => $categoryId,
+                    'title_alias'       => $productTitle,
+                    'image_path'        => 'images/gallery-samples/' . $fileName,
+                    'image_name'        => $image->getClientOriginalName(),
+                    'image_hash'        => $imageHashes[$index],
+                    'is_primary'        => $index === $primaryIndex,
+                    'sort_order'        => $nextOrder + $index + 1,
+                    'created_by'        => $actor,
+                    'created_at'        => now(),
+                    'updated_by'        => $actor,
+                    'updated_at'        => now(),
                 ]);
             }
 
@@ -515,54 +562,43 @@ class GallerySampleCT extends Controller
 
         $cover = DB::table('m_sample_galleries as g2')
             ->select('g2.id')
-            ->whereColumn('g2.engine_id', 'g.engine_id')
-            ->whereColumn('g2.category_id', 'g.category_id')
+            ->whereColumn('g2.sample_product_id', 'sp.id')
             ->orderByDesc('g2.is_primary')
             ->orderBy('g2.sort_order')
             ->orderBy('g2.id')
             ->limit(1);
 
-        /*
-    |--------------------------------------------------------------------------
-    | MAIN QUERY (SATU BARIS PER KOMBINASI MESIN + KATEGORI)
-    |--------------------------------------------------------------------------
-    */
+        $imageCountSub = DB::table('m_sample_galleries as g3')
+            ->selectRaw('COUNT(g3.id)')
+            ->whereColumn('g3.sample_product_id', 'sp.id');
 
-        $query = DB::table('m_sample_galleries as g')
-            ->join('m_engines as e', 'e.id', '=', 'g.engine_id')
-            ->join('m_categories as c', 'c.id', '=', 'g.category_id')
+        $query = DB::table('m_sample_products as sp')
+            ->join('m_engines as e', 'e.id', '=', 'sp.engine_id')
             ->select(
-                'g.engine_id',
-                'g.category_id',
-                'e.name as engine_name',
-                'c.name as category_name',
-                DB::raw('MAX(g.title_alias) as title_alias')
+                'sp.id as sample_product_id',
+                'sp.engine_id',
+                'sp.title as title_alias',
+                'sp.disable_cutting',
+                'e.name as engine_name'
             )
-            ->selectRaw('COUNT(g.id) as image_count')
-            ->selectSub($cover, 'cover_image_id')
-            ->groupBy(
-                'g.engine_id',
-                'g.category_id',
-                'e.name',
-                'c.name'
-            );
-
-        /*
-    |--------------------------------------------------------------------------
-    | FILTER
-    |--------------------------------------------------------------------------
-    */
+            ->selectSub($imageCountSub, 'image_count')
+            ->selectSub($cover, 'cover_image_id');
 
         if (!empty($validated['engine_id'])) {
-            $query->where('g.engine_id', $validated['engine_id']);
+            $query->where('sp.engine_id', $validated['engine_id']);
         }
 
         if (!empty($validated['category_id'])) {
-            $query->where('g.category_id', $validated['category_id']);
+            $catFilterId = (int) $validated['category_id'];
+            $query->whereExists(function ($sub) use ($catFilterId) {
+                $sub->select(DB::raw(1))
+                    ->from('m_sample_product_categories as spc_f')
+                    ->whereColumn('spc_f.sample_product_id', 'sp.id')
+                    ->where('spc_f.category_id', $catFilterId);
+            });
         }
 
         if (!empty($validated['search'])) {
-
             $keyword = '%' . str_replace(
                 ['\\', '%', '_'],
                 ['\\\\', '\%', '\_'],
@@ -571,37 +607,50 @@ class GallerySampleCT extends Controller
 
             $query->where(function ($q) use ($keyword) {
                 $q->whereRaw('e.name ILIKE ?', [$keyword])
-                    ->orWhereRaw('c.name ILIKE ?', [$keyword])
-                    ->orWhereRaw('g.title_alias ILIKE ?', [$keyword]);
+                    ->orWhereRaw('sp.title ILIKE ?', [$keyword])
+                    ->orWhereExists(function ($sub) use ($keyword) {
+                        $sub->select(DB::raw(1))
+                            ->from('m_sample_product_categories as spc_s')
+                            ->join('m_categories as c_s', 'c_s.id', '=', 'spc_s.category_id')
+                            ->whereColumn('spc_s.sample_product_id', 'sp.id')
+                            ->whereRaw('c_s.name ILIKE ?', [$keyword]);
+                    });
             });
         }
 
-        /*
-    |--------------------------------------------------------------------------
-    | ORDER + PAGINATION
-    |--------------------------------------------------------------------------
-    */
-
         $paginator = $query
             ->orderBy('e.name')
-            ->orderBy('c.name')
+            ->orderBy('sp.title')
             ->paginate(12);
 
-        /*
-    |--------------------------------------------------------------------------
-    | FORMAT RESPONSE
-    |--------------------------------------------------------------------------
-    */
+        $productIds = $paginator->getCollection()->pluck('sample_product_id')->all();
+        $catRows = !empty($productIds)
+            ? DB::table('m_sample_product_categories as spc')
+                ->join('m_categories as c', 'c.id', '=', 'spc.category_id')
+                ->whereIn('spc.sample_product_id', $productIds)
+                ->orderBy('spc.id')
+                ->select('spc.sample_product_id', 'c.id as category_id', 'c.name as category_name')
+                ->get()
+                ->groupBy('sample_product_id')
+            : collect();
 
-        $items = $paginator->getCollection()->map(function ($row) {
+        $items = $paginator->getCollection()->map(function ($row) use ($catRows) {
+            $cats = $catRows->get($row->sample_product_id, collect());
+            $catIds = $cats->pluck('category_id')->map(fn ($id) => (int) $id)->values()->all();
+            $catNames = $cats->pluck('category_name')->values()->all();
+
             return [
-                'engine_id'     => (int) $row->engine_id,
-                'category_id'   => (int) $row->category_id,
-                'engine_name'   => $row->engine_name,
-                'category_name' => $row->category_name,
-                'title_alias'   => $row->title_alias,
-                'image_count'   => (int) $row->image_count,
-                'cover_url'     => $row->cover_image_id
+                'sample_product_id' => (int) $row->sample_product_id,
+                'engine_id'         => (int) $row->engine_id,
+                'category_id'       => $catIds[0] ?? 0,
+                'category_ids'      => $catIds,
+                'engine_name'       => $row->engine_name,
+                'category_name'     => !empty($catNames) ? implode(', ', $catNames) : '-',
+                'category_names'    => $catNames,
+                'title_alias'       => $row->title_alias,
+                'disable_cutting'   => (bool) $row->disable_cutting,
+                'image_count'       => (int) $row->image_count,
+                'cover_url'         => $row->cover_image_id
                     ? route('admin_gallery_sample_image', $row->cover_image_id)
                     : null,
             ];
@@ -619,6 +668,57 @@ class GallerySampleCT extends Controller
                 'to'           => $paginator->lastItem(),
             ],
         ]);
+    }
+
+    public function editProduct($sampleProductId)
+    {
+        $sampleProduct = DB::table('m_sample_products')->where('id', $sampleProductId)->first();
+        if (!$sampleProduct) {
+            abort(404);
+        }
+
+        $engine = DB::table('m_engines')->where('id', $sampleProduct->engine_id)->first();
+        if (!$engine) {
+            abort(404);
+        }
+
+        $selectedCategoryIds = DB::table('m_sample_product_categories')
+            ->where('sample_product_id', $sampleProductId)
+            ->orderBy('id')
+            ->pluck('category_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        $category = !empty($selectedCategoryIds)
+            ? DB::table('m_categories')->where('id', $selectedCategoryIds[0])->first()
+            : null;
+
+        $galleryImages = DB::table('m_sample_galleries')
+            ->where('sample_product_id', $sampleProductId)
+            ->orderByDesc('is_primary')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $engines = DB::table('m_engines')->orderBy('name')->get();
+        $categories = DB::table('m_categories')->where('name', '!=', 'Display')->orderBy('name')->get();
+        $titleAlias = $sampleProduct->title;
+        $disableCutting = (bool) $sampleProduct->disable_cutting;
+
+        return view(
+            'admin.galery-sample.edit',
+            compact(
+                'sampleProduct',
+                'engine',
+                'category',
+                'selectedCategoryIds',
+                'titleAlias',
+                'disableCutting',
+                'galleryImages',
+                'engines',
+                'categories'
+            )
+        );
     }
 
     public function edit($engineId, $categoryId)
@@ -762,6 +862,47 @@ class GallerySampleCT extends Controller
 
     public function destroy(Request $request)
     {
+        if ($request->filled('sample_product_id')) {
+            $sampleProductId = (int) $request->input('sample_product_id');
+            $sampleProduct = DB::table('m_sample_products')->where('id', $sampleProductId)->first();
+            if (!$sampleProduct) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Produk sampel tidak ditemukan.',
+                ], 404);
+            }
+
+            $galleries = DB::table('m_sample_galleries')
+                ->where('sample_product_id', $sampleProductId)
+                ->get();
+
+            try {
+                DB::beginTransaction();
+                DB::table('m_sample_galleries')->where('sample_product_id', $sampleProductId)->delete();
+                DB::table('m_sample_product_categories')->where('sample_product_id', $sampleProductId)->delete();
+                DB::table('m_sample_products')->where('id', $sampleProductId)->delete();
+                DB::commit();
+            } catch (\Throwable $e) {
+                if (DB::transactionLevel() > 0) DB::rollBack();
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Produk sampel gagal dihapus.',
+                ], 500);
+            }
+
+            foreach ($galleries as $gallery) {
+                if (!empty($gallery->image_path)) {
+                    $filePath = public_path('images/gallery-samples/' . basename($gallery->image_path));
+                    if (file_exists($filePath)) @unlink($filePath);
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Produk sampel berhasil dihapus.',
+            ]);
+        }
+
         /*
     |--------------------------------------------------------------------------
     | VALIDATION
@@ -865,6 +1006,206 @@ class GallerySampleCT extends Controller
                 ? 'Data galeri sampel berhasil dihapus, tetapi file fisik belum seluruhnya terhapus.'
                 : 'Gallery sample berhasil dihapus.',
         ]);
+    }
+
+    public function updateProduct(Request $request, $sampleProductId)
+    {
+        $sampleProduct = DB::table('m_sample_products')->where('id', $sampleProductId)->first();
+        if (!$sampleProduct) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Produk sampel tidak ditemukan.',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'engine_id'                 => ['required', 'integer', 'exists:m_engines,id'],
+            'category_id'               => ['nullable', 'integer', 'exists:m_categories,id'],
+            'category_ids'              => ['nullable', 'array', 'min:1'],
+            'category_ids.*'            => ['integer', 'exists:m_categories,id'],
+            'title_alias'               => ['nullable', 'string', 'max:255'],
+            'disable_cutting'           => ['nullable', 'boolean'],
+            'existing_image_ids'        => ['nullable', 'array'],
+            'existing_image_ids.*'      => ['integer'],
+            'deleted_image_ids'         => ['nullable', 'array'],
+            'deleted_image_ids.*'       => ['integer'],
+            'images'                    => ['nullable', 'array', 'max:10'],
+            'images.*'                  => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image_is_primary'          => ['nullable', 'array'],
+            'image_is_primary.*'        => ['required', 'in:0,1'],
+            'primary_existing_image_id' => ['nullable', 'integer'],
+            'primary_new_image_index'   => ['nullable', 'integer', 'min:0'],
+            'primary_image'             => ['nullable', 'string', 'regex:/^(existing|new):\d+$/'],
+        ]);
+
+        $targetEngineId = (int) $validated['engine_id'];
+        $categoryIds = collect($validated['category_ids'] ?? [])
+            ->when(!empty($validated['category_id']), fn ($c) => $c->push((int) $validated['category_id']))
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        if (empty($categoryIds)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pilih minimal satu kategori material.',
+            ], 422);
+        }
+
+        $targetCategoryId = $categoryIds[0];
+        $titleAlias = $request->filled('title_alias') ? trim($request->input('title_alias')) : null;
+        $firstCat = DB::table('m_categories')->where('id', $targetCategoryId)->first();
+        $productTitle = $titleAlias ?: ($firstCat ? $firstCat->name : $sampleProduct->title);
+        $disableCutting = (bool) $request->boolean('disable_cutting');
+
+        $galleryImages = DB::table('m_sample_galleries')
+            ->where('sample_product_id', $sampleProductId)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $existingImageIds = array_map('intval', $request->input('existing_image_ids', []));
+        $deletedImageIds = array_map('intval', $request->input('deleted_image_ids', []));
+        $images = array_values($request->file('images', []));
+        $primaryFlags = $request->input('image_is_primary', []);
+
+        $remainingExistingIds = $galleryImages->pluck('id')->map(fn ($id) => (int) $id)
+            ->filter(fn ($id) => !in_array($id, $deletedImageIds, true))
+            ->values()->all();
+
+        $primaryType = null;
+        $primaryTarget = null;
+        if (!empty($validated['primary_image'])) {
+            [$primaryType, $primaryValue] = explode(':', $validated['primary_image']);
+            $primaryTarget = (int) $primaryValue;
+        } elseif (!empty($validated['primary_existing_image_id'])) {
+            $primaryType = 'existing';
+            $primaryTarget = (int) $validated['primary_existing_image_id'];
+        } elseif (isset($validated['primary_new_image_index'])) {
+            $primaryType = 'new';
+            $primaryTarget = (int) $validated['primary_new_image_index'];
+        } else {
+            foreach ($images as $idx => $img) {
+                if (isset($primaryFlags[$idx]) && (int) $primaryFlags[$idx] === 1) {
+                    $primaryType = 'new';
+                    $primaryTarget = $idx;
+                    break;
+                }
+            }
+            if ($primaryType === null && !empty($remainingExistingIds)) {
+                $existingPrimary = $galleryImages->first(fn ($g) => (bool) $g->is_primary && in_array((int) $g->id, $remainingExistingIds, true));
+                $primaryType = 'existing';
+                $primaryTarget = $existingPrimary ? (int) $existingPrimary->id : $remainingExistingIds[0];
+            } elseif ($primaryType === null && count($images) > 0) {
+                $primaryType = 'new';
+                $primaryTarget = 0;
+            }
+        }
+
+        $uploadPath = public_path('images/gallery-samples');
+        if (!file_exists($uploadPath)) {
+            mkdir($uploadPath, 0755, true);
+        }
+
+        $actor = Auth::user()->name ?? 'Admin';
+        $storedFiles = [];
+
+        try {
+            DB::beginTransaction();
+
+            DB::table('m_sample_products')->where('id', $sampleProductId)->update([
+                'engine_id'       => $targetEngineId,
+                'title'           => $productTitle,
+                'disable_cutting' => $disableCutting,
+                'updated_by'      => $actor,
+                'updated_at'      => now(),
+            ]);
+
+            DB::table('m_sample_product_categories')->where('sample_product_id', $sampleProductId)->delete();
+            foreach ($categoryIds as $cid) {
+                DB::table('m_sample_product_categories')->insert([
+                    'sample_product_id' => $sampleProductId,
+                    'category_id'       => $cid,
+                    'created_at'        => now(),
+                    'updated_at'        => now(),
+                ]);
+            }
+
+            $filesToDelete = [];
+            if (!empty($deletedImageIds)) {
+                $filesToDelete = $galleryImages->whereIn('id', $deletedImageIds)->pluck('image_path')->filter()->all();
+                DB::table('m_sample_galleries')
+                    ->where('sample_product_id', $sampleProductId)
+                    ->whereIn('id', $deletedImageIds)
+                    ->delete();
+            }
+
+            DB::table('m_sample_galleries')
+                ->where('sample_product_id', $sampleProductId)
+                ->update([
+                    'engine_id'   => $targetEngineId,
+                    'category_id' => $targetCategoryId,
+                    'title_alias' => $productTitle,
+                    'is_primary'  => false,
+                    'updated_by'  => $actor,
+                    'updated_at'  => now(),
+                ]);
+
+            if ($primaryType === 'existing' && $primaryTarget) {
+                DB::table('m_sample_galleries')
+                    ->where('sample_product_id', $sampleProductId)
+                    ->where('id', $primaryTarget)
+                    ->update(['is_primary' => true]);
+            }
+
+            $sortOrder = (int) DB::table('m_sample_galleries')->where('sample_product_id', $sampleProductId)->max('sort_order');
+            foreach ($images as $index => $image) {
+                $hash = hash_file('sha256', $image->getRealPath());
+                $fileName = 'gallery_sample_' . $targetEngineId . '_' . $targetCategoryId . '_' . uniqid() . '.webp';
+                $filePath = $uploadPath . DIRECTORY_SEPARATOR . $fileName;
+                $storedFiles[] = $filePath;
+                $this->saveGalleryImageAsWebp($image, $filePath);
+
+                DB::table('m_sample_galleries')->insert([
+                    'sample_product_id' => $sampleProductId,
+                    'engine_id'         => $targetEngineId,
+                    'category_id'       => $targetCategoryId,
+                    'title_alias'       => $productTitle,
+                    'image_path'        => 'images/gallery-samples/' . $fileName,
+                    'image_name'        => $image->getClientOriginalName(),
+                    'image_hash'        => $hash,
+                    'is_primary'        => ($primaryType === 'new' && $primaryTarget === $index),
+                    'sort_order'        => $sortOrder + $index + 1,
+                    'created_by'        => $actor,
+                    'created_at'        => now(),
+                    'updated_by'        => $actor,
+                    'updated_at'        => now(),
+                ]);
+            }
+
+            DB::commit();
+
+            foreach ($filesToDelete as $relPath) {
+                $full = public_path('images/gallery-samples/' . basename($relPath));
+                if (file_exists($full)) @unlink($full);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Produk sampel berhasil diperbarui.',
+            ]);
+        } catch (\Throwable $e) {
+            if (DB::transactionLevel() > 0) DB::rollBack();
+            foreach ($storedFiles as $fp) {
+                if (file_exists($fp)) @unlink($fp);
+            }
+            Log::error('Gagal memperbarui Produk Sampel.', ['error' => $e->getMessage()]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi kesalahan saat memperbarui produk sampel.',
+            ], 500);
+        }
     }
 
     public function update(Request $request, $engineId, $categoryId)
@@ -1624,6 +1965,53 @@ class GallerySampleCT extends Controller
                 'Terjadi kesalahan saat memperbarui galeri sampel.',
             ], 500);
         }
+    }
+
+    public function detailsProduct($sampleProductId)
+    {
+        $sampleProduct = DB::table('m_sample_products')->where('id', $sampleProductId)->first();
+        if (!$sampleProduct) {
+            abort(404);
+        }
+
+        $engine = DB::table('m_engines')->where('id', $sampleProduct->engine_id)->first();
+        if (!$engine) {
+            abort(404);
+        }
+
+        $categories = DB::table('m_sample_product_categories as spc')
+            ->join('m_categories as c', 'c.id', '=', 'spc.category_id')
+            ->where('spc.sample_product_id', $sampleProductId)
+            ->orderBy('spc.id')
+            ->select('c.*')
+            ->get();
+
+        $category = $categories->first();
+        if (!$category) {
+            $category = (object) ['id' => 0, 'name' => '-'];
+        } else {
+            $category = (object) ['id' => $category->id, 'name' => $categories->pluck('name')->implode(', ')];
+        }
+
+        $galleryImages = DB::table('m_sample_galleries')
+            ->where('sample_product_id', $sampleProductId)
+            ->orderByDesc('is_primary')
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        $titleAlias = $sampleProduct->title;
+
+        return view(
+            'admin.galery-sample.details',
+            compact(
+                'sampleProduct',
+                'engine',
+                'category',
+                'titleAlias',
+                'galleryImages'
+            )
+        );
     }
 
     public function details($engineId, $categoryId)

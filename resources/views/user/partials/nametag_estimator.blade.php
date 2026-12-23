@@ -80,16 +80,14 @@
                 <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-3" id="nameTagFastenerButtons">
                     <button type="button" class="estimator-choice-button nametag-choice-fastener text-left p-3.5 rounded-xl border transition-all"
                         data-fastener="peniti" aria-checked="false">
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="text-base">🧷</span>
+                        <div class="mb-1">
                             <span class="font-semibold text-sm">Peniti Kuat (Safety Pin)</span>
                         </div>
                         <div class="text-[11px] text-zinc-400">Pengait jarum peniti stainless kokoh, cocok untuk kemeja, seragam dinas, dan jas.</div>
                     </button>
                     <button type="button" class="estimator-choice-button nametag-choice-fastener text-left p-3.5 rounded-xl border transition-all"
                         data-fastener="magnet" aria-checked="true">
-                        <div class="flex items-center gap-2 mb-1">
-                            <span class="text-base">🧲</span>
+                        <div class="mb-1">
                             <span class="font-semibold text-sm">Magnet Neodymium (Terfavorit)</span>
                         </div>
                         <div class="text-[11px] text-zinc-400">Daya rekat magnet ekstra kuat, praktis dipakai tanpa melubangi atau merusak serat kain baju.</div>

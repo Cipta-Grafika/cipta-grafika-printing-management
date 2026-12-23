@@ -55,25 +55,20 @@
             height: 0 !important;
         }
         ::-webkit-scrollbar-track {
-            background: #f1f5f9;
+            background: transparent;
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
+            background: #c2a857;
             border-radius: 9999px;
             transition: background-color 0.2s ease;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
+            background: #b09545;
         }
-        html.dark ::-webkit-scrollbar-track {
-            background: #132445;
-        }
-        html.dark ::-webkit-scrollbar-thumb {
-            background: #2a4475;
-        }
-        html.dark ::-webkit-scrollbar-thumb:hover {
-            background: #c2a857;
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #c2a857 transparent;
         }
         @keyframes posSkeletonWave {
             0% { transform: translateX(-100%); }
@@ -780,24 +775,39 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">2. Pilih Ukuran &amp; Model <span class="text-red-500">*</span></label>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <template x-for="cp in filteredCalendarProducts" :key="cp.id">
-                                    <button type="button" @click="displayForm.calendarProductId = cp.id; scheduleDisplayCalc()"
-                                        class="p-2.5 rounded-xl border text-left transition cursor-pointer"
-                                        :class="Number(displayForm.calendarProductId) === Number(cp.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
-                                        <span class="block text-xs font-bold" x-text="cp.product_name || cp.name"></span>
-                                        <span class="block text-[11px] opacity-75" x-show="cp.size_label"
-                                            x-text="cp.size_label + ' · ' + (displayForm.calendarType === 'meja' ? 'Duduk di Meja' : 'Gantung Dinding')"></span>
-                                    </button>
-                                </template>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">2. Pilih Ukuran &amp; Model <span class="text-red-500">*</span></label>
+                                <span class="text-[11px] font-medium text-slate-400" x-text="filteredCalendarProducts.length + ' pilihan ukuran'"></span>
+                            </div>
+                            <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] p-3 space-y-2.5">
+                                <div class="flex items-center justify-end pb-2 border-b border-slate-200/80 dark:border-white/10">
+                                    <div class="relative w-full sm:w-56">
+                                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none"></i>
+                                        <input type="text" x-model="displayForm.calendarSizeSearch" autocomplete="off" placeholder="Cari ukuran kalender..."
+                                            class="w-full h-8 pl-8 pr-3 rounded-xl text-xs bg-white dark:bg-[#0f1d38] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-accent transition">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto pr-1">
+                                    <template x-for="cp in filteredCalendarProductsSearched" :key="cp.id">
+                                        <button type="button" @click="displayForm.calendarProductId = cp.id; scheduleDisplayCalc()"
+                                            class="p-2.5 rounded-xl border text-left transition cursor-pointer"
+                                            :class="Number(displayForm.calendarProductId) === Number(cp.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-white dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'">
+                                            <span class="block text-xs font-bold" x-text="cp.product_name || cp.name"></span>
+                                            <span class="block text-[11px] opacity-75" x-show="cp.size_label"
+                                                x-text="cp.size_label + ' · ' + (displayForm.calendarType === 'meja' ? 'Duduk di Meja' : 'Gantung Dinding')"></span>
+                                        </button>
+                                    </template>
+                                </div>
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">3. Bahan Kertas <span class="text-red-500">*</span></label>
-                                <div class="space-y-1.5">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">3. Bahan Kertas <span class="text-red-500">*</span></label>
+                                    <span class="text-[11px] font-medium text-slate-400" x-text="(displayMaster.calendarMaterials || []).length + ' bahan'"></span>
+                                </div>
+                                <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] p-2.5 space-y-1.5 max-h-56 overflow-y-auto pr-1">
                                     <template x-for="cm in displayMaster.calendarMaterials" :key="cm.id">
                                         <button type="button" @click="displayForm.calendarMaterialId = cm.id; scheduleDisplayCalc()"
                                             class="w-full p-2.5 rounded-xl border text-left transition cursor-pointer"
@@ -1063,19 +1073,57 @@
                         </div>
 
                         <!-- 3. Material Kertas / Stiker -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">
-                                <span x-text="selectedProduct?.is_sticker ? '2. Material Stiker' : '3. Material Kertas'"></span> <span class="text-red-500">*</span>
-                            </label>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">
+                                    <span x-text="selectedProduct?.is_sticker ? '2. Material Stiker' : '3. Material Kertas'"></span> <span class="text-red-500">*</span>
+                                </label>
+                                <span x-show="!displayForm.a3SheetLoading && displayForm.a3SheetMaterials.length > 0"
+                                    class="text-[11px] font-medium text-slate-400"
+                                    x-text="displayForm.a3SheetMaterials.length + ' pilihan bahan'"></span>
+                            </div>
                             <div x-show="displayForm.a3SheetLoading" class="text-xs text-slate-500 dark:text-slate-300 py-2">Memuat opsi material A3+...</div>
                             <div x-show="!displayForm.a3SheetLoading && displayForm.a3SheetMaterials.length === 0" class="text-xs text-red-500 py-2">Material belum tersedia untuk kategori ini.</div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <template x-for="mat in displayForm.a3SheetMaterials" :key="mat.id">
-                                    <button type="button" @click="displayForm.a3SheetMaterialId = mat.id; scheduleDisplayCalc()"
-                                        class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
-                                        :class="Number(displayForm.a3SheetMaterialId) === Number(mat.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'"
-                                        x-text="mat.name"></button>
-                                </template>
+                            <div x-show="!displayForm.a3SheetLoading && displayForm.a3SheetMaterials.length > 0"
+                                class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] p-3 space-y-2.5">
+                                <div x-show="displayForm.a3SheetCategories.length > 1 || displayForm.a3SheetMaterials.length > 5"
+                                    class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200/80 dark:border-white/10">
+                                    <div x-show="displayForm.a3SheetCategories.length > 1" class="flex flex-wrap items-center gap-1.5">
+                                        <template x-for="cat in displayForm.a3SheetCategories" :key="'pos-a3cat-' + cat.id">
+                                            <button type="button"
+                                                @click="displayForm.a3SheetCategoryFilter = String(cat.id)"
+                                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer"
+                                                :class="String(displayForm.a3SheetCategoryFilter) === String(cat.id) ? 'bg-slate-900 dark:bg-accent text-white border-slate-900 dark:border-accent shadow-sm' : 'bg-white dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/15 hover:border-accent'">
+                                                <span x-text="cat.name"></span>
+                                                <span class="px-1.5 py-0.5 rounded-md text-[10px]"
+                                                    :class="String(displayForm.a3SheetCategoryFilter) === String(cat.id) ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300'"
+                                                    x-text="cat.count"></span>
+                                            </button>
+                                        </template>
+                                        <button type="button"
+                                            @click="displayForm.a3SheetCategoryFilter = 'all'"
+                                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-bold border transition cursor-pointer"
+                                            :class="displayForm.a3SheetCategoryFilter === 'all' ? 'bg-slate-900 dark:bg-accent text-white border-slate-900 dark:border-accent shadow-sm' : 'bg-white dark:bg-white/[0.06] text-slate-700 dark:text-slate-200 border-slate-200 dark:border-white/15 hover:border-accent'">
+                                            <span>Semua</span>
+                                            <span class="px-1.5 py-0.5 rounded-md text-[10px]"
+                                                :class="displayForm.a3SheetCategoryFilter === 'all' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-white/10 text-slate-500 dark:text-slate-300'"
+                                                x-text="displayForm.a3SheetMaterials.length"></span>
+                                        </button>
+                                    </div>
+                                    <div class="relative w-full sm:w-48 shrink-0 sm:ml-auto">
+                                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none"></i>
+                                        <input type="text" x-model="displayForm.a3SheetMaterialSearch" autocomplete="off" placeholder="Cari bahan..."
+                                            class="w-full h-8 pl-8 pr-3 rounded-xl text-xs bg-white dark:bg-[#0f1d38] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-accent transition">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+                                    <template x-for="mat in filteredA3SheetMaterials" :key="mat.id">
+                                        <button type="button" @click="displayForm.a3SheetMaterialId = mat.id; scheduleDisplayCalc()"
+                                            class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                            :class="Number(displayForm.a3SheetMaterialId) === Number(mat.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-white dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'"
+                                            x-text="mat.name"></button>
+                                    </template>
+                                </div>
                             </div>
                         </div>
 
@@ -1170,7 +1218,7 @@
                                 </div>
                             </div>
 
-                            <div>
+                            <div x-show="!selectedProduct?.disable_cutting">
                                 <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">6. Finishing Cutting / Potong</label>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                     <button type="button" @click="displayForm.a3SheetCutting = 'none'; scheduleDisplayCalc()"
@@ -1188,7 +1236,7 @@
                             </div>
                         </div>
 
-                        <div x-show="displayForm.a3SheetCutting === 'potong'">
+                        <div x-show="!selectedProduct?.disable_cutting && displayForm.a3SheetCutting === 'potong'">
                             <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">Kategori Ukuran Potong</label>
                             <div class="flex flex-wrap gap-1.5">
                                 <template x-for="ov in [
@@ -1212,17 +1260,33 @@
                 <template x-if="selectedProduct?.display_engine_type === 'lf_roll'">
                     <div class="space-y-4">
                         <!-- 1. Pilih Material Roll -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-2">1. Pilih Material Roll <span class="text-red-500">*</span></label>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">1. Pilih Material Roll <span class="text-red-500">*</span></label>
+                                <span x-show="!displayForm.lfMaterialsLoading && displayForm.lfMaterials.length > 0"
+                                    class="text-[11px] font-medium text-slate-400"
+                                    x-text="displayForm.lfMaterials.length + ' pilihan material'"></span>
+                            </div>
                             <div x-show="displayForm.lfMaterialsLoading" class="text-xs text-slate-500 dark:text-slate-300 py-2">Memuat opsi material...</div>
                             <div x-show="!displayForm.lfMaterialsLoading && displayForm.lfMaterials.length === 0" class="text-xs text-red-500 py-2">Material belum tersedia untuk kategori ini.</div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <template x-for="mat in displayForm.lfMaterials" :key="mat.id">
-                                    <button type="button" @click="selectLfRollMaterial(mat)"
-                                        class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
-                                        :class="Number(displayForm.lfMaterialId) === Number(mat.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-slate-50 dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'"
-                                        x-text="mat.material_name || mat.name"></button>
-                                </template>
+                            <div x-show="!displayForm.lfMaterialsLoading && displayForm.lfMaterials.length > 0"
+                                class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] p-3 space-y-2.5">
+                                <div x-show="displayForm.lfMaterials.length > 5"
+                                    class="flex items-center justify-end pb-2 border-b border-slate-200/80 dark:border-white/10">
+                                    <div class="relative w-full sm:w-56">
+                                        <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none"></i>
+                                        <input type="text" x-model="displayForm.lfMaterialSearch" autocomplete="off" placeholder="Cari material..."
+                                            class="w-full h-8 pl-8 pr-3 rounded-xl text-xs bg-white dark:bg-[#0f1d38] border border-slate-200 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-accent transition">
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+                                    <template x-for="mat in filteredLfMaterials" :key="mat.id">
+                                        <button type="button" @click="selectLfRollMaterial(mat)"
+                                            class="p-2.5 rounded-xl border text-left text-xs font-bold transition cursor-pointer"
+                                            :class="Number(displayForm.lfMaterialId) === Number(mat.id) ? 'bg-accent/15 border-accent text-slate-900 dark:text-white shadow-sm' : 'bg-white dark:bg-white/[0.04] border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-accent/50'"
+                                            x-text="mat.material_name || mat.name"></button>
+                                    </template>
+                                </div>
                             </div>
                         </div>
 
@@ -1668,8 +1732,9 @@
                 <!-- 7. AKRILIK UV & GANTUNGAN KUNCI -->
                 <template x-if="selectedProduct?.merch_type === 'akrilikuv'">
                     <div class="space-y-3">
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300">Pilih Varian Akrilik UV &amp; Gantungan Kunci</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300"
+                            x-text="selectedProduct?.akrilik_group === 'akrilik' ? 'Pilih Varian Akrilik UV' : (selectedProduct?.akrilik_group === 'ganci' ? 'Pilih Varian Gantungan Kunci Custom' : 'Pilih Varian Akrilik UV & Gantungan Kunci')"></label>
+                        <div class="grid grid-cols-1 gap-2.5" :class="akrilikVariantOptions.length > 1 ? 'sm:grid-cols-2' : ''">
                             <template x-for="av in akrilikVariantOptions" :key="av.key">
                                 <button type="button" @click="merchForm.akrilikVariant = av.key"
                                     class="p-3 rounded-xl border text-left transition cursor-pointer"
@@ -2506,6 +2571,7 @@
                     calendarType: 'dinding',
                     calendarProductId: null,
                     calendarMaterialId: null,
+                    calendarSizeSearch: '',
                     calendarLeaf: 7,
                     calendarLam: 'none',
                     calendarFinishing: 'auto',
@@ -2513,6 +2579,7 @@
                     calendarBoardType: 'boot_30',
                     lfMaterials: [],
                     lfMaterialsLoading: false,
+                    lfMaterialSearch: '',
                     lfMaterialId: null,
                     lfConfigId: '',
                     lfComponentId: '',
@@ -2527,6 +2594,9 @@
                     a3PrintSide: '1',
                     a3SheetLoading: false,
                     a3SheetMaterials: [],
+                    a3SheetCategories: [],
+                    a3SheetCategoryFilter: 'all',
+                    a3SheetMaterialSearch: '',
                     a3SheetLaminations: [],
                     a3SheetCuttings: [],
                     a3SheetMode: 'layout',
@@ -3136,12 +3206,18 @@
 
                 get akrilikVariantOptions() {
                     const list = this.merchPricing.akrilikuv || [];
-                    const defs = [
+                    const grp = this.selectedProduct?.akrilik_group || null;
+                    let defs = [
                         { key: 'gantungan_1muka', title: 'Gantungan Kunci Acrylic 1 Muka', sub: '1 Muka Akrilik 2 mm · Min. Order 12 pcs', fallback: 'Rp 8.000 – Rp 8.500 / pcs' },
                         { key: 'gantungan_2muka', title: 'Gantungan Kunci Acrylic 2 Muka', sub: '2 Muka Akrilik 2 mm · Min. Order 12 pcs', fallback: 'Rp 8.500 – Rp 10.000 / pcs' },
                         { key: 'gantungan_plastik', title: 'Gantungan Kunci Bahan Plastik', sub: 'Bahan Plastik Custom · Min. Order 12 pcs', fallback: 'Rp 6.500 – Rp 7.500 / pcs' },
                         { key: 'standee', title: 'Standee Mini Akrilik UV', sub: '2 Muka Akrilik 3 mm + Dudukan Meja', fallback: 'Rp 20.000 / pcs' }
                     ];
+                    if (grp === 'akrilik') {
+                        defs = defs.filter(d => d.key === 'standee');
+                    } else if (grp === 'ganci') {
+                        defs = defs.filter(d => d.key !== 'standee');
+                    }
                     return defs.map(d => {
                         const rows = list.filter(r => this.getAkrilikVariantKey(r.name) === d.key);
                         let priceRange = d.fallback;
@@ -3356,6 +3432,31 @@
 
                 get filteredCalendarProducts() {
                     return (this.displayMaster.calendarProducts || []).filter(p => p.calendar_type === this.displayForm.calendarType);
+                },
+
+                get filteredCalendarProductsSearched() {
+                    const list = this.filteredCalendarProducts;
+                    const q = (this.displayForm.calendarSizeSearch || '').trim().toLowerCase();
+                    if (!q) return list;
+                    return list.filter(p => ((p.product_name || p.name || '') + ' ' + (p.size_label || '')).toLowerCase().includes(q));
+                },
+
+                get filteredA3SheetMaterials() {
+                    const list = this.displayForm.a3SheetMaterials || [];
+                    const catFilter = String(this.displayForm.a3SheetCategoryFilter || 'all');
+                    const q = (this.displayForm.a3SheetMaterialSearch || '').trim().toLowerCase();
+                    return list.filter(m => {
+                        if (catFilter !== 'all' && String(m.category_id || '') !== catFilter) return false;
+                        if (q && !(m.name || '').toLowerCase().includes(q)) return false;
+                        return true;
+                    });
+                },
+
+                get filteredLfMaterials() {
+                    const list = this.displayForm.lfMaterials || [];
+                    const q = (this.displayForm.lfMaterialSearch || '').trim().toLowerCase();
+                    if (!q) return list;
+                    return list.filter(m => (m.material_name || m.name || '').toLowerCase().includes(q));
                 },
 
                 get visibleCalendarLeafOptions() {
@@ -3621,12 +3722,28 @@
                 async loadA3PlusSheetOptions(prod, savedDf = null) {
                     this.displayForm.a3SheetLoading = true;
                     this.displayForm.a3SheetMaterials = [];
+                    this.displayForm.a3SheetCategories = [];
+                    this.displayForm.a3SheetCategoryFilter = 'all';
+                    this.displayForm.a3SheetMaterialSearch = '';
                     this.displayForm.a3SheetLaminations = [];
                     this.displayForm.a3SheetCuttings = [];
                     this.displayForm.a3SheetMaterialId = null;
                     try {
-                        const json = await this.posFetchJson(`{{ route('pos_a3plus_options') }}?category_id=${encodeURIComponent(prod.category_id || '')}&engine_id=${encodeURIComponent(prod.engine_id || '')}`);
+                        const catIdsParam = Array.isArray(prod.category_ids) && prod.category_ids.length
+                            ? prod.category_ids.join(',')
+                            : (prod.category_id || '');
+                        const params = new URLSearchParams({
+                            sample_product_id: prod.sample_product_id || '',
+                            category_id: prod.category_id || '',
+                            category_ids: catIdsParam,
+                            engine_id: prod.engine_id || ''
+                        });
+                        const json = await this.posFetchJson(`{{ route('pos_a3plus_options') }}?${params}`);
                         this.displayForm.a3SheetMaterials = Array.isArray(json.materials) ? json.materials : [];
+                        this.displayForm.a3SheetCategories = Array.isArray(json.categories) ? json.categories : [];
+                        this.displayForm.a3SheetCategoryFilter = this.displayForm.a3SheetCategories.length > 1
+                            ? String(this.displayForm.a3SheetCategories[0].id)
+                            : 'all';
                         this.displayForm.a3SheetLaminations = Array.isArray(json.laminations) ? json.laminations : [];
                         this.displayForm.a3SheetCuttings = Array.isArray(json.cuttings) ? json.cuttings : [];
                         if (this.displayForm.a3SheetMaterials.length > 0) {
@@ -3634,18 +3751,23 @@
                                 ? this.displayForm.a3SheetMaterials.find(m => String(m.id) === String(savedDf.a3SheetMaterialId))
                                 : null;
                             this.displayForm.a3SheetMaterialId = matchedMat ? matchedMat.id : this.displayForm.a3SheetMaterials[0].id;
+                            if (matchedMat && this.displayForm.a3SheetCategories.length > 1 && matchedMat.category_id) {
+                                this.displayForm.a3SheetCategoryFilter = String(matchedMat.category_id);
+                            }
                         }
                         if (savedDf) {
                             this.displayForm.a3SheetMode = savedDf.a3SheetMode || 'layout';
                             this.displayForm.a3SheetPrintSide = String(savedDf.a3SheetPrintSide || '1');
                             this.displayForm.a3SheetQty = Math.max(1, parseInt(savedDf.a3SheetQty, 10) || 10);
                             this.displayForm.a3SheetLamination = savedDf.a3SheetLamination || 'none';
-                            this.displayForm.a3SheetCutting = savedDf.a3SheetCutting || 'none';
+                            this.displayForm.a3SheetCutting = prod.disable_cutting ? 'none' : (savedDf.a3SheetCutting || 'none');
                             this.displayForm.a3SheetPotongOverride = savedDf.a3SheetPotongOverride || '';
                             this.displayForm.notes = String(savedDf.notes || '');
                             if (Array.isArray(savedDf.a3SheetSizes) && savedDf.a3SheetSizes.length > 0) {
                                 this.displayForm.a3SheetSizes = JSON.parse(JSON.stringify(savedDf.a3SheetSizes));
                             }
+                        } else if (prod.disable_cutting) {
+                            this.displayForm.a3SheetCutting = 'none';
                         }
                         if (this.displayForm.a3SheetMaterialId) {
                             this.scheduleDisplayCalc();
@@ -3794,9 +3916,12 @@
                             }
 
                             url = `{{ route('user_preview_a3plus_estimation') }}`;
+                            const selectedMat = (this.displayForm.a3SheetMaterials || []).find(m => Number(m.id) === Number(this.displayForm.a3SheetMaterialId));
+                            const isBwMat = selectedMat ? String(selectedMat.category_name || '').trim().toUpperCase() === 'BW' : Boolean(p.is_bw);
+                            const effectiveCutting = p.disable_cutting ? 'none' : (this.displayForm.a3SheetCutting || 'none');
                             payload = {
                                 production_mode: mode,
-                                print_color: p.is_bw ? 'bw' : 'fc',
+                                print_color: isBwMat ? 'bw' : 'fc',
                                 print_side: side,
                                 material_id: this.displayForm.a3SheetMaterialId,
                                 length: mode === 'layout' ? sizes[0].length : null,
@@ -3804,9 +3929,9 @@
                                 qty: mode === 'layout' ? sizes[0].qty : 1,
                                 sheet_qty: mode === 'direct' ? Math.max(1, parseInt(this.displayForm.a3SheetQty, 10) || 1) : null,
                                 lamination_type: this.displayForm.a3SheetLamination || 'none',
-                                cutting_type: this.displayForm.a3SheetCutting || 'none',
-                                potong_size_override: this.displayForm.a3SheetCutting === 'potong' ? (this.displayForm.a3SheetPotongOverride || null) : null,
-                                category_id: p.category_id
+                                cutting_type: effectiveCutting,
+                                potong_size_override: effectiveCutting === 'potong' ? (this.displayForm.a3SheetPotongOverride || null) : null,
+                                category_id: (selectedMat && selectedMat.category_id) ? selectedMat.category_id : p.category_id
                             };
                             if (mode === 'layout' && sizes.length > 1) {
                                 payload.size_items = sizes;
@@ -4587,8 +4712,13 @@
                     else if (t === 'mug') this.merchForm.qty = 12;
                     else if (t === 'pvccard') this.merchForm.qty = 20;
                     else if (t === 'akrilikuv') {
-                        this.merchForm.akrilikVariant = 'gantungan_1muka';
-                        this.merchForm.qty = 12;
+                        if (prod.akrilik_group === 'akrilik') {
+                            this.merchForm.akrilikVariant = 'standee';
+                            this.merchForm.qty = 1;
+                        } else {
+                            this.merchForm.akrilikVariant = 'gantungan_1muka';
+                            this.merchForm.qty = 12;
+                        }
                     }
 
                     const dt = prod.display_engine_type;

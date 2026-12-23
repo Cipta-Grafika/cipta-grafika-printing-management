@@ -725,11 +725,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Update Smart Method Badge
                 if (methodBadge && methodTitle && methodDesc) {
                     if (method === 'digital') {
-                        methodIcon.textContent = '🖨️';
                         methodTitle.textContent = 'Metode Produksi: Digital Print A3+ (Cepat & Hemat)';
                         methodDesc.textContent = d.recommendation_reason || 'Kuantitas ini paling ekonomis diproduksi dengan mesin Digital Print A3+ resolusi tinggi.';
                     } else {
-                        methodIcon.textContent = '🏭';
                         methodTitle.textContent = 'Metode Produksi: Mesin Offset SM52 (Hemat Cetak Massal)';
                         methodDesc.textContent = d.recommendation_reason || 'Pesanan massal ini dicetak dengan mesin offset Heidelberg untuk harga per pcs jauh lebih hemat.';
                     }

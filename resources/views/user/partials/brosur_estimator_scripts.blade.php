@@ -579,13 +579,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
 
                 // Update Method Badge
-                if (methodBadge && methodTitle && methodDesc && methodIcon) {
+                if (methodBadge && methodTitle && methodDesc) {
                     if (method === 'digital') {
-                        methodIcon.textContent = '🖨️';
                         methodTitle.textContent = 'Metode Produksi: Digital Print A3+ (Paket Cepat)';
                         methodDesc.textContent = 'Kuantitas ini paling ekonomis & cepat dicetak menggunakan mesin Digital Print A3+ beresolusi tinggi (estimasi 1–2 hari kerja).';
                     } else {
-                        methodIcon.textContent = '🏭';
                         methodTitle.textContent = 'Metode Produksi: Cetak Mesin Offset SM 52 (Cetak Massal)';
                         methodDesc.textContent = 'Kuantitas massal ini diproduksi dengan Plat CTP & Mesin Cetak Offset Heidelberg SM 52. Biaya cetak per lembar jauh lebih hemat!';
                     }

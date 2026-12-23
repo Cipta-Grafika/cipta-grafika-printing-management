@@ -37,11 +37,8 @@
                         data-mat="pvc_atm"
                         data-name="Polyvinyl Chloride (PVC) Solid Tebal 0.76 mm Standar ISO ATM"
                         aria-checked="true">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-semibold text-sm flex items-center gap-2">
-                                <span>🪪</span>
-                                <span>Bahan PVC Solid Tebal (Standar ATM / KTP)</span>
-                            </span>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-semibold text-sm">Bahan PVC Solid Tebal (Standar ATM / KTP)</span>
                             <span class="text-xs font-semibold px-2 py-0.5 rounded bg-accent/15 text-accent">Tebal 0.76 mm (CR-80)</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 leading-snug">
@@ -207,8 +204,7 @@
 
             {{-- 6. Spesifikasi Lengkap Produk --}}
             <div class="sm:col-span-2">
-                <div class="p-4 rounded-xl border border-accent/20 bg-accent/5 flex items-start gap-3">
-                    <div class="text-xl shrink-0 mt-0.5">🪪</div>
+                <div class="p-4 rounded-xl border border-accent/20 bg-accent/5">
                     <div class="text-xs leading-relaxed">
                         <strong class="text-zinc-900 dark:text-white font-semibold block mb-0.5">
                             Spesifikasi Material &amp; Produksi Kartu PVC Cipta Grafika

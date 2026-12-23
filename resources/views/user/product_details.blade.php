@@ -35,10 +35,56 @@
             display: none !important;
         }
 
-        .estimator-choice-buttons {
+        .estimator-choice-buttons:not(.grid) {
             display: flex;
             flex-wrap: wrap;
             gap: 0.5rem;
+        }
+
+        .estimator-choice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 420px) {
+            .estimator-choice-grid {
+                grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            }
+        }
+
+        .choice-search-hidden {
+            display: none !important;
+        }
+
+        .estimator-material-wrap .estimator-choice-grid,
+        .estimator-material-wrap .estimator-choice-buttons {
+            max-height: 15.5rem;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+            scrollbar-width: thin;
+            scrollbar-color: #c2a857 transparent;
+        }
+
+        .estimator-material-wrap .estimator-choice-grid::-webkit-scrollbar,
+        .estimator-material-wrap .estimator-choice-buttons::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .estimator-material-wrap .estimator-choice-grid::-webkit-scrollbar-track,
+        .estimator-material-wrap .estimator-choice-buttons::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .estimator-material-wrap .estimator-choice-grid::-webkit-scrollbar-thumb,
+        .estimator-material-wrap .estimator-choice-buttons::-webkit-scrollbar-thumb {
+            background: #c2a857;
+            border-radius: 99px;
+        }
+
+        .estimator-material-wrap .estimator-choice-grid::-webkit-scrollbar-thumb:hover,
+        .estimator-material-wrap .estimator-choice-buttons::-webkit-scrollbar-thumb:hover {
+            background: #b09545;
         }
 
         .estimator-choice-buttons[hidden] {
@@ -46,38 +92,50 @@
         }
 
         .estimator-choice-button {
-            border: 1px solid rgb(161 161 170);
+            border: 1px solid #e4e4e7;
             border-radius: 0.75rem;
+            background: #ffffff;
             padding: 0.625rem 0.875rem;
-            color: rgb(82 82 91);
-            font-size: 0.875rem;
+            color: #3f3f46;
+            font-size: 0.8125rem;
+            font-weight: 500;
             line-height: 1.25rem;
-            transition: color 150ms, background-color 150ms, border-color 150ms;
+            text-align: left;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            transition: color 150ms, background-color 150ms, border-color 150ms, box-shadow 150ms;
         }
 
         .dark .estimator-choice-button {
-            border-color: rgb(82 82 91);
-            color: rgb(212 212 216);
+            border-color: rgba(148, 163, 184, 0.24);
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+            box-shadow: none;
         }
 
         .estimator-choice-button:hover:not(:disabled) {
             border-color: var(--est-gold, #c2a857);
             color: var(--est-gold-dark, #9f873f);
+            background: rgba(194, 168, 87, 0.05);
         }
 
         .dark .estimator-choice-button:hover:not(:disabled) {
-            color: var(--est-gold, #c2a857);
+            border-color: var(--est-gold, #c2a857);
+            color: #f3d982;
+            background: rgba(194, 168, 87, 0.12);
         }
 
         .estimator-choice-button[aria-checked="true"] {
             border-color: var(--est-gold, #c2a857);
             background: rgb(194 168 87 / 14%);
-            color: var(--est-gold-dark, #9f873f);
+            color: var(--est-gold-dark, #8c742f);
+            font-weight: 600;
+            box-shadow: 0 0 0 1px rgba(194, 168, 87, 0.25);
         }
 
         .dark .estimator-choice-button[aria-checked="true"] {
-            background: rgb(194 168 87 / 20%);
-            color: var(--est-gold, #c2a857);
+            background: rgb(194 168 87 / 22%);
+            color: #f3d982;
+            box-shadow: 0 0 0 1px rgba(194, 168, 87, 0.3);
         }
 
         .estimator-choice-button:disabled {
@@ -1531,16 +1589,31 @@
                                     <p class="text-xs text-zinc-400">Tentukan material bahan, ukuran panjang × lebar, dan opsi laminasi pelindung.</p>
                                 </div>
 
-                                <div class="sm:col-span-2">
-                                    <label for="material_id"
-                                        class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
-                                        Material
-                                        <span class="text-red-500">*</span>
-                                    </label>
+                                <div class="sm:col-span-2 space-y-2.5 estimator-material-wrap">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <label for="material_id"
+                                            class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                                            Material
+                                            <span class="text-red-500">*</span>
+                                        </label>
+                                    </div>
 
-                                    <select id="material_id" name="material_id" required class="estimator-choice-source">
-                                        <option value="">Pilih material...</option>
-                                    </select>
+                                    <div class="rounded-2xl border border-zinc-200/90 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] p-3 sm:p-4 space-y-3">
+                                        <div class="flex items-center justify-end pb-2.5 border-b border-zinc-200/80 dark:border-white/10">
+                                            <div class="relative w-full sm:w-56">
+                                                <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 pointer-events-none"></i>
+                                                <input type="text" autocomplete="off" placeholder="Cari material..."
+                                                    data-choice-search="#lfMaterialChoiceWrap"
+                                                    style="padding-left: 2.25rem !important; padding-right: 2rem !important;"
+                                                    class="w-full h-9 py-1.5 rounded-xl text-xs bg-white dark:bg-white/[0.06] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-slate-400 focus:outline-none focus:border-accent transition">
+                                            </div>
+                                        </div>
+                                        <div id="lfMaterialChoiceWrap">
+                                            <select id="material_id" name="material_id" required class="estimator-choice-source">
+                                                <option value="">Pilih material...</option>
+                                            </select>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div id="lfUserSizeRowsContainer" class="sm:col-span-2 space-y-3">
@@ -2580,6 +2653,25 @@
             }
         );
 
+        window.__applyChoiceSearch = function(input) {
+            if (!input) return;
+            const selector = input.getAttribute('data-choice-search');
+            const target = selector ? document.querySelector(selector) : null;
+            if (!target) return;
+            const term = (input.value || '').trim().toLowerCase();
+            target.querySelectorAll('.estimator-choice-button').forEach(btn => {
+                const text = (btn.textContent || '').toLowerCase();
+                btn.classList.toggle('choice-search-hidden', Boolean(term) && !text.includes(term));
+            });
+        };
+
+        document.addEventListener('input', function(e) {
+            const input = e.target && e.target.closest ? e.target.closest('[data-choice-search]') : null;
+            if (input) {
+                window.__applyChoiceSearch(input);
+            }
+        });
+
         @include('user.partials.merchandise_queue_helper')
         @if (!empty($estimator['isCalendar']))
             @include('user.partials.calendar_estimator_scripts')
@@ -2643,7 +2735,7 @@
                 }
 
                 const buttonGroup = document.createElement('div');
-                buttonGroup.className = 'estimator-choice-buttons';
+                buttonGroup.className = 'estimator-choice-grid';
                 buttonGroup.setAttribute('role', 'radiogroup');
 
                 if (label) {
@@ -2682,6 +2774,10 @@
                         });
 
                     buttonGroup.hidden = buttonGroup.childElementCount === 0;
+                    const searchInput = element.closest('.estimator-material-wrap')?.querySelector('[data-choice-search]');
+                    if (searchInput && typeof window.__applyChoiceSearch === 'function') {
+                        window.__applyChoiceSearch(searchInput);
+                    }
                 }
 
                 select.on('change', renderButtons);

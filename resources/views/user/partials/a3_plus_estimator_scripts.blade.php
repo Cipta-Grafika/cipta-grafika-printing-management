@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         const buttonGroup = document.createElement('div');
-        buttonGroup.className = 'estimator-choice-buttons';
+        buttonGroup.className = 'estimator-choice-grid';
         buttonGroup.setAttribute('role', 'radiogroup');
         if (label) {
             buttonGroup.setAttribute('aria-labelledby', labelId);
@@ -60,9 +60,44 @@ document.addEventListener('DOMContentLoaded', function() {
             const selectedValue = select.val();
             buttonGroup.replaceChildren();
 
-            Array.from(element.options)
-                .filter(option => option.value !== '')
-                .forEach(option => {
+            let activeCatFilter = 'all';
+            let matSearch = '';
+            if (element.id === 'a3_material_id') {
+                const activeFilterBtn = document.querySelector('#a3MaterialCategoryFilter [aria-pressed="true"]');
+                if (activeFilterBtn) {
+                    activeCatFilter = activeFilterBtn.getAttribute('data-a3-cat-filter') || 'all';
+                }
+                const searchInput = document.getElementById('a3MaterialSearchInput');
+                if (searchInput) {
+                    matSearch = (searchInput.value || '').trim().toLowerCase();
+                }
+            }
+
+            const visibleOptions = Array.from(element.options)
+                .filter(option => {
+                    if (option.value === '') return false;
+                    if (element.id === 'a3_material_id') {
+                        const optCat = String(option.getAttribute('data-category-id') || '');
+                        if (activeCatFilter !== 'all' && optCat !== String(activeCatFilter)) {
+                            return false;
+                        }
+                        if (matSearch && !option.text.trim().toLowerCase().includes(matSearch)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                });
+
+            if (element.id === 'a3_material_id' && visibleOptions.length === 0) {
+                const emptyHint = document.createElement('p');
+                emptyHint.className = 'text-xs text-zinc-500 dark:text-[#9fb0d0] py-2';
+                emptyHint.textContent = 'Tidak ada material yang cocok dengan pencarian.';
+                buttonGroup.appendChild(emptyHint);
+                buttonGroup.hidden = false;
+                return;
+            }
+
+            visibleOptions.forEach(option => {
                     const button = document.createElement('button');
                     const isSelected = option.value === selectedValue;
 
@@ -84,7 +119,7 @@ document.addEventListener('DOMContentLoaded', function() {
             buttonGroup.hidden = buttonGroup.childElementCount === 0;
         }
 
-        select.on('change', renderButtons);
+        select.on('change a3-filter-refresh', renderButtons);
         new MutationObserver(renderButtons).observe(element, {
             childList: true
         });
@@ -713,6 +748,36 @@ document.addEventListener('DOMContentLoaded', function() {
         scheduleEstimation();
     });
 
+    $(document).on('click', '#a3MaterialCategoryFilter [data-a3-cat-filter]', function() {
+        $('#a3MaterialCategoryFilter [data-a3-cat-filter]').each(function() {
+            $(this).attr('aria-pressed', 'false')
+                .removeClass('bg-zinc-900 dark:bg-accent text-white border-zinc-900 dark:border-accent shadow-sm')
+                .addClass('bg-white dark:bg-white/[0.06] text-zinc-700 dark:text-slate-200 border-zinc-200 dark:border-white/15');
+            $(this).find('span:last')
+                .removeClass('bg-white/20 text-white')
+                .addClass('bg-zinc-100 dark:bg-white/10 text-zinc-500 dark:text-slate-300');
+        });
+        $(this).attr('aria-pressed', 'true')
+            .removeClass('bg-white dark:bg-white/[0.06] text-zinc-700 dark:text-slate-200 border-zinc-200 dark:border-white/15')
+            .addClass('bg-zinc-900 dark:bg-accent text-white border-zinc-900 dark:border-accent shadow-sm');
+        $(this).find('span:last')
+            .removeClass('bg-zinc-100 dark:bg-white/10 text-zinc-500 dark:text-slate-300')
+            .addClass('bg-white/20 text-white');
+        materialSelect.trigger('a3-filter-refresh');
+    });
+
+    $(document).on('input', '#a3MaterialSearchInput', function() {
+        const hasVal = ($(this).val() || '').length > 0;
+        $('#btnClearA3MaterialSearch').prop('hidden', !hasVal);
+        materialSelect.trigger('a3-filter-refresh');
+    });
+
+    $(document).on('click', '#btnClearA3MaterialSearch', function() {
+        $('#a3MaterialSearchInput').val('');
+        $(this).prop('hidden', true);
+        materialSelect.trigger('a3-filter-refresh');
+    });
+
     $('#a3_sheet_qty, #a3_print_side, #a3_material_id, #a3_lamination_type, #a3_potong_size_override')
         .on('change', function() {
             scheduleEstimation();
@@ -1153,7 +1218,7 @@ document.addEventListener('DOMContentLoaded', function() {
             cutting_type: isDisplay ? 'none' : (cuttingSelect.val() || 'none'),
             potong_size_override: isDisplay ? null : potongOverrideSelect.val(),
             promo_code: appliedPromoCode || null,
-            category_id: $('#a3_category_id').val(),
+            category_id: $('#a3_material_id option:selected').attr('data-category-id') || $('#a3_category_id').val(),
             display_product_id: $('#a3_display_product_id').val()
         };
 

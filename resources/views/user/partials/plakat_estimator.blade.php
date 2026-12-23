@@ -40,10 +40,8 @@
                 <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-3" id="plakatMaterialButtons">
                     <button type="button" class="estimator-choice-button plakat-choice-material text-left p-3.5 rounded-xl border transition-all"
                         data-material="akrilik" aria-checked="true">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-semibold text-sm flex items-center gap-2">
-                                <span>✨</span> <span>Akrilik Cetak UV</span>
-                            </span>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-semibold text-sm">Akrilik Cetak UV</span>
                             <span class="text-xs font-bold text-accent">Mulai Rp {{ number_format($minAkrilikPrice, 0, ',', '.') }}</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 leading-snug">
@@ -53,10 +51,8 @@
 
                     <button type="button" class="estimator-choice-button plakat-choice-material text-left p-3.5 rounded-xl border transition-all"
                         data-material="kayu" aria-checked="false">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-semibold text-sm flex items-center gap-2">
-                                <span>🪵</span> <span>Plakat Kayu Solid + Box</span>
-                            </span>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-semibold text-sm">Plakat Kayu Solid + Box</span>
                             <span class="text-xs font-bold text-accent">Rp {{ number_format($kayuPrice, 0, ',', '.') }}</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 leading-snug">
@@ -106,16 +102,14 @@
                     <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-3" id="plakatBaseButtons">
                         <button type="button" class="estimator-choice-button plakat-choice-base text-left p-3 rounded-xl border transition-all"
                             data-base="akrilik" aria-checked="true">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="text-base">🧊</span>
+                            <div class="mb-1">
                                 <span class="font-semibold text-xs">Dudukan Akrilik Bening</span>
                             </div>
                             <div class="text-[11px] text-zinc-400">Tatakan bahan akrilik tebal senada, transparan dan minimalis modern.</div>
                         </button>
                         <button type="button" class="estimator-choice-button plakat-choice-base text-left p-3 rounded-xl border transition-all"
                             data-base="hitam" aria-checked="false" id="btnBaseHitam">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="text-base">⬛</span>
+                            <div class="mb-1">
                                 <span class="font-semibold text-xs">Dudukan Hitam Elegan</span>
                             </div>
                             <div class="text-[11px] text-zinc-400">Tatakan hitam pekat kokoh, kontras mewah (tersedia tebal 3mm &amp; 5mm).</div>
@@ -131,16 +125,14 @@
                     <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-3" id="plakatBoxButtons">
                         <button type="button" class="estimator-choice-button plakat-choice-box text-left p-3 rounded-xl border transition-all"
                             data-box="tanpa_box" aria-checked="false">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="text-base">🏷️</span>
+                            <div class="mb-1">
                                 <span class="font-semibold text-xs">Tanpa Box (Plakat Saja)</span>
                             </div>
                             <div class="text-[11px] text-zinc-400">Dipacking rapi dengan bubble wrap aman untuk pengiriman.</div>
                         </button>
                         <button type="button" class="estimator-choice-button plakat-choice-box text-left p-3 rounded-xl border transition-all"
                             data-box="box" aria-checked="true">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="text-base">🎁</span>
+                            <div class="mb-1">
                                 <span class="font-semibold text-xs">Termasuk Box Beludru Eksklusif (+ Box)</span>
                             </div>
                             <div class="text-[11px] text-zinc-400">Kotak beludru mewah berbusa presisi khusus plakat, siap diserahkan saat seremoni.</div>
@@ -158,7 +150,7 @@
                 </div>
                 <div class="flex-1 text-xs">
                     <span class="font-bold text-zinc-800 dark:text-zinc-200 flex items-center justify-between">
-                        <span>🎨 Bantuan Pembuatan Desain Grafis Plakat (+ Rp 35.000)</span>
+                        <span>Bantuan Pembuatan Desain Grafis Plakat (+ Rp 35.000)</span>
                         <span class="text-[11px] font-normal text-zinc-400">Opsional</span>
                     </span>
                     <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">

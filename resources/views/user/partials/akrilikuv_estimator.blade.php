@@ -22,6 +22,11 @@
     $range2Muka = $resolveRangeText('gantungan_2muka', 'Rp 8.500 – Rp 10.000');
     $rangePlastik = $resolveRangeText('gantungan_plastik', 'Rp 6.500 – Rp 7.500');
     $rangeStandee = $resolveRangeText('standee', 'Rp 20.000');
+    $akrilikGroup = $estimator['akrilikVariantGroup'] ?? null;
+    $showGanci = $akrilikGroup !== 'akrilik';
+    $showStandee = $akrilikGroup !== 'ganci';
+    $defaultVariant = $akrilikGroup === 'akrilik' ? 'standee' : 'gantungan_1muka';
+    $defaultQty = $akrilikGroup === 'akrilik' ? 1 : 12;
 @endphp
 
 {{-- =====================================================================
@@ -35,11 +40,11 @@
     ========================== -->
     <div>
         <p class="font-medium text-zinc-900 dark:text-white text-lg flex items-center gap-2">
-            <span>Estimator Akrilik UV &amp; Gantungan Kunci</span>
+            <span>{{ $akrilikGroup === 'akrilik' ? 'Estimator Akrilik UV' : ($akrilikGroup === 'ganci' ? 'Estimator Gantungan Kunci Custom' : 'Estimator Akrilik UV & Gantungan Kunci') }}</span>
             <span class="text-xs px-2.5 py-0.5 rounded-full bg-accent/15 text-accent font-semibold border border-accent/20">Merchandise &amp; Souvenir</span>
         </p>
         <p class="text-xs text-zinc-400 tracking-widest mb-1">
-            Pilih varian Gantungan Kunci (Acrylic 1 Muka, Acrylic 2 Muka, atau Bahan Plastik) dengan harga bertahap sesuai kuantitas, maupun Standee Mini Akrilik UV 2 Muka.
+            {{ $akrilikGroup === 'akrilik' ? 'Cetak Standee Mini Akrilik UV 2 Muka dengan potongan laser presisi dan tatakan dudukan meja.' : ($akrilikGroup === 'ganci' ? 'Pilih varian Gantungan Kunci Custom (Acrylic 1 Muka, Acrylic 2 Muka, atau Bahan Plastik) dengan harga bertahap sesuai kuantitas.' : 'Pilih varian Gantungan Kunci (Acrylic 1 Muka, Acrylic 2 Muka, atau Bahan Plastik) dengan harga bertahap sesuai kuantitas, maupun Standee Mini Akrilik UV 2 Muka.') }}
         </p>
     </div>
 
@@ -63,11 +68,8 @@
                         data-mat="akrilik_3mm"
                         data-name="Akrilik Bening Solid Tebal 3 mm Kualitas Super (Clear Cast)"
                         aria-checked="true">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="font-semibold text-sm flex items-center gap-2">
-                                <span>💎</span>
-                                <span>Akrilik Bening Solid (Tebal 3 mm)</span>
-                            </span>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="font-semibold text-sm">Akrilik Bening Solid (Tebal 3 mm)</span>
                             <span class="text-xs font-semibold px-2 py-0.5 rounded bg-accent/15 text-accent">Clear Cast 3 mm</span>
                         </div>
                         <div class="text-[11px] text-zinc-400 leading-snug">
@@ -80,53 +82,57 @@
             {{-- 2. Pilihan Varian Produk Akrilik & Gantungan Kunci --}}
             <div class="sm:col-span-2">
                 <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
-                    2. Pilihan Varian Produk &amp; Aksesoris <span class="text-red-500">*</span>
+                    2. {{ $akrilikGroup === 'akrilik' ? 'Pilihan Varian Akrilik UV' : ($akrilikGroup === 'ganci' ? 'Pilihan Varian Gantungan Kunci Custom' : 'Pilihan Varian Produk & Aksesoris') }} <span class="text-red-500">*</span>
                 </label>
-                <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-3" id="akrilikVariantButtons">
-                    <button type="button" class="estimator-choice-button akrilik-choice-variant text-left p-3.5 rounded-xl border transition-all is-active border-accent bg-accent/5"
-                        data-variant="gantungan_1muka"
-                        aria-checked="true">
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="font-semibold text-sm">Gantungan Kunci Acrylic 1 Muka</span>
-                            <span class="text-xs font-bold text-accent shrink-0">{{ $range1Muka }}</span>
-                        </div>
-                        <div class="text-[11px] text-zinc-400 leading-snug">
-                            1 Muka 1 Lapis Akrilik Bening 2 mm · Min. Order 12 pcs (Tier 1–12 / 13–24 / 25–50+ pcs).
-                        </div>
-                    </button>
-                    <button type="button" class="estimator-choice-button akrilik-choice-variant text-left p-3.5 rounded-xl border transition-all"
-                        data-variant="gantungan_2muka"
-                        aria-checked="false">
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="font-semibold text-sm">Gantungan Kunci Acrylic 2 Muka</span>
-                            <span class="text-xs font-bold text-accent shrink-0">{{ $range2Muka }}</span>
-                        </div>
-                        <div class="text-[11px] text-zinc-400 leading-snug">
-                            2 Muka 1 Lapis Akrilik Bening 2 mm · Min. Order 12 pcs (Tier 1–12 / 13–24 / 25–50+ pcs).
-                        </div>
-                    </button>
-                    <button type="button" class="estimator-choice-button akrilik-choice-variant text-left p-3.5 rounded-xl border transition-all"
-                        data-variant="gantungan_plastik"
-                        aria-checked="false">
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="font-semibold text-sm">Gantungan Kunci Bahan Plastik</span>
-                            <span class="text-xs font-bold text-accent shrink-0">{{ $rangePlastik }}</span>
-                        </div>
-                        <div class="text-[11px] text-zinc-400 leading-snug">
-                            Bahan Plastik Custom · Min. Order 12 pcs (Tier 1–12 / 13–24 / 25–50+ pcs).
-                        </div>
-                    </button>
-                    <button type="button" class="estimator-choice-button akrilik-choice-variant text-left p-3.5 rounded-xl border transition-all"
-                        data-variant="standee"
-                        aria-checked="false">
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="font-semibold text-sm">Standee Mini Akrilik UV</span>
-                            <span class="text-xs font-bold text-accent shrink-0">{{ $rangeStandee }}</span>
-                        </div>
-                        <div class="text-[11px] text-zinc-400 leading-snug">
-                            Cetak 2 muka 1 lapis akrilik bening 3 mm + Tatakan/dudukan base meja akrilik mini.
-                        </div>
-                    </button>
+                <div class="estimator-choice-buttons grid grid-cols-1 {{ $showGanci ? 'sm:grid-cols-2' : '' }} gap-3" id="akrilikVariantButtons">
+                    @if ($showGanci)
+                        <button type="button" class="estimator-choice-button akrilik-choice-variant text-left p-3.5 rounded-xl border transition-all is-active border-accent bg-accent/5"
+                            data-variant="gantungan_1muka"
+                            aria-checked="true">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="font-semibold text-sm">Gantungan Kunci Acrylic 1 Muka</span>
+                                <span class="text-xs font-bold text-accent shrink-0">{{ $range1Muka }}</span>
+                            </div>
+                            <div class="text-[11px] text-zinc-400 leading-snug">
+                                1 Muka 1 Lapis Akrilik Bening 2 mm · Min. Order 12 pcs (Tier 1–12 / 13–24 / 25–50+ pcs).
+                            </div>
+                        </button>
+                        <button type="button" class="estimator-choice-button akrilik-choice-variant text-left p-3.5 rounded-xl border transition-all"
+                            data-variant="gantungan_2muka"
+                            aria-checked="false">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="font-semibold text-sm">Gantungan Kunci Acrylic 2 Muka</span>
+                                <span class="text-xs font-bold text-accent shrink-0">{{ $range2Muka }}</span>
+                            </div>
+                            <div class="text-[11px] text-zinc-400 leading-snug">
+                                2 Muka 1 Lapis Akrilik Bening 2 mm · Min. Order 12 pcs (Tier 1–12 / 13–24 / 25–50+ pcs).
+                            </div>
+                        </button>
+                        <button type="button" class="estimator-choice-button akrilik-choice-variant text-left p-3.5 rounded-xl border transition-all"
+                            data-variant="gantungan_plastik"
+                            aria-checked="false">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="font-semibold text-sm">Gantungan Kunci Bahan Plastik</span>
+                                <span class="text-xs font-bold text-accent shrink-0">{{ $rangePlastik }}</span>
+                            </div>
+                            <div class="text-[11px] text-zinc-400 leading-snug">
+                                Bahan Plastik Custom · Min. Order 12 pcs (Tier 1–12 / 13–24 / 25–50+ pcs).
+                            </div>
+                        </button>
+                    @endif
+                    @if ($showStandee)
+                        <button type="button" class="estimator-choice-button akrilik-choice-variant text-left p-3.5 rounded-xl border transition-all {{ $defaultVariant === 'standee' ? 'is-active border-accent bg-accent/5' : '' }}"
+                            data-variant="standee"
+                            aria-checked="{{ $defaultVariant === 'standee' ? 'true' : 'false' }}">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="font-semibold text-sm">Standee Mini Akrilik UV</span>
+                                <span class="text-xs font-bold text-accent shrink-0">{{ $rangeStandee }}</span>
+                            </div>
+                            <div class="text-[11px] text-zinc-400 leading-snug">
+                                Cetak 2 muka 1 lapis akrilik bening 3 mm + Tatakan/dudukan base meja akrilik mini.
+                            </div>
+                        </button>
+                    @endif
                 </div>
             </div>
 
@@ -137,41 +143,50 @@
                         3. Jumlah Pesanan (Pcs) <span class="text-red-500">*</span>
                     </label>
                     <span id="akrilikUvMinOrderBadge" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-accent/15 text-accent border border-accent/20">
-                        Min. Order: 12 pcs
+                        Min. Order: {{ $defaultQty }} pcs
                     </span>
                 </div>
 
                 {{-- Quick Buttons --}}
                 <div class="flex flex-wrap gap-2 mb-3">
-                    <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors is-active"
-                        data-qty="12">
-                        12 pcs
-                    </button>
-                    <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors"
-                        data-qty="13">
-                        13 pcs
-                    </button>
-                    <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors"
-                        data-qty="24">
-                        24 pcs
-                    </button>
-                    <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors"
-                        data-qty="25">
-                        25 pcs
-                    </button>
-                    <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors"
-                        data-qty="50">
-                        50 pcs
-                    </button>
-                    <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors"
-                        data-qty="100">
-                        100 pcs
-                    </button>
+                    @if ($akrilikGroup === 'akrilik')
+                        @foreach ([1, 5, 10, 25, 50] as $qPreset)
+                            <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors {{ $qPreset === 1 ? 'is-active' : '' }}"
+                                data-qty="{{ $qPreset }}">
+                                {{ $qPreset }} pcs
+                            </button>
+                        @endforeach
+                    @else
+                        <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors is-active"
+                            data-qty="12">
+                            12 pcs
+                        </button>
+                        <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors"
+                            data-qty="13">
+                            13 pcs
+                        </button>
+                        <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors"
+                            data-qty="24">
+                            24 pcs
+                        </button>
+                        <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors"
+                            data-qty="25">
+                            25 pcs
+                        </button>
+                        <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors"
+                            data-qty="50">
+                            50 pcs
+                        </button>
+                        <button type="button" class="akrilik-quick-qty px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#16294d] hover:border-accent text-zinc-700 dark:text-zinc-300 transition-colors"
+                            data-qty="100">
+                            100 pcs
+                        </button>
+                    @endif
                 </div>
 
                 {{-- Input Kustom --}}
                 <div class="relative max-w-xs">
-                    <input type="number" id="akrilikUvQuantityInput" min="1" step="1" value="12"
+                    <input type="number" id="akrilikUvQuantityInput" min="1" step="1" value="{{ $defaultQty }}"
                         class="w-full bg-white dark:bg-[#16294d] border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-white text-sm rounded-xl px-4 py-3 pr-16 focus:border-accent focus:ring-1 focus:ring-accent">
                     <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs text-zinc-500 font-semibold">Pcs</span>
                 </div>
@@ -179,8 +194,7 @@
 
             {{-- 4. Spesifikasi Lengkap Produk --}}
             <div class="sm:col-span-2">
-                <div class="p-4 rounded-xl border border-accent/20 bg-accent/5 flex items-start gap-3">
-                    <div class="text-xl shrink-0 mt-0.5">💎</div>
+                <div class="p-4 rounded-xl border border-accent/20 bg-accent/5">
                     <div class="text-xs leading-relaxed">
                         <strong class="text-zinc-900 dark:text-white font-semibold block mb-0.5">
                             Spesifikasi Material &amp; Produksi Akrilik UV Cipta Grafika

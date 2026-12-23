@@ -68,9 +68,8 @@
 
                                 {{-- KATEGORI --}}
                                 <div class="field">
-                                    <label class="field-label"> Kategori <span class="req">*</span></label>
-                                    <select name="category_id" class="select select2" required>
-                                        <option value="">Pilih Kategori</option>
+                                    <label class="field-label"> Kategori Material (Bisa Lebih Dari 1) <span class="req">*</span></label>
+                                    <select name="category_ids[]" class="select select2" multiple required>
                                         @foreach ($categories as $category)
                                             <option value="{{ $category->id }}"> {{ $category->name }} </option>
                                         @endforeach
@@ -91,6 +90,111 @@
                                 <span style="display: block; margin-top: 5px; font-size: 11px; color: var(--t-muted); line-height: 1.4;">
                                     <i class="bi bi-info-circle me-1"></i> Jika diisi, teks ini akan menjadi judul utama kartu produk kustom di Landing Page &amp; Katalog Produk. Jika dikosongkan, judul kartu default menggunakan nama Kategori.
                                 </span>
+                            </div>
+
+                            <div class="field" style="margin-top: 16px;">
+                                <style>
+                                    .gs-toggle-card {
+                                        display: flex;
+                                        align-items: center;
+                                        justify-content: space-between;
+                                        gap: 14px;
+                                        padding: 13px 16px;
+                                        border-radius: 12px;
+                                        border: 1px solid var(--border);
+                                        background: rgba(148, 163, 184, 0.06);
+                                        cursor: pointer;
+                                        transition: border-color 0.2s ease, background-color 0.2s ease;
+                                    }
+                                    .gs-toggle-card:hover {
+                                        border-color: #3b82f6;
+                                    }
+                                    .gs-toggle-left {
+                                        display: flex;
+                                        align-items: center;
+                                        gap: 12px;
+                                        min-width: 0;
+                                    }
+                                    .gs-toggle-icon {
+                                        width: 34px;
+                                        height: 34px;
+                                        border-radius: 9px;
+                                        display: inline-flex;
+                                        align-items: center;
+                                        justify-content: center;
+                                        background: rgba(59, 130, 246, 0.14);
+                                        color: #3b82f6;
+                                        font-size: 15px;
+                                        flex-shrink: 0;
+                                    }
+                                    .gs-toggle-title {
+                                        display: block;
+                                        font-size: 13px;
+                                        font-weight: 600;
+                                        color: var(--t-primary);
+                                        line-height: 1.3;
+                                    }
+                                    .gs-toggle-desc {
+                                        display: block;
+                                        font-size: 11px;
+                                        color: var(--t-muted);
+                                        margin-top: 2px;
+                                        line-height: 1.35;
+                                    }
+                                    .gs-switch {
+                                        position: relative;
+                                        display: inline-block;
+                                        width: 44px;
+                                        height: 24px;
+                                        flex-shrink: 0;
+                                    }
+                                    .gs-switch input {
+                                        opacity: 0;
+                                        width: 0;
+                                        height: 0;
+                                        position: absolute;
+                                    }
+                                    .gs-slider {
+                                        position: absolute;
+                                        inset: 0;
+                                        border-radius: 999px;
+                                        background: rgba(148, 163, 184, 0.35);
+                                        border: 1px solid var(--border);
+                                        transition: background-color 0.2s ease, border-color 0.2s ease;
+                                    }
+                                    .gs-slider::before {
+                                        content: "";
+                                        position: absolute;
+                                        width: 18px;
+                                        height: 18px;
+                                        left: 2px;
+                                        top: 2px;
+                                        border-radius: 50%;
+                                        background: #ffffff;
+                                        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+                                        transition: transform 0.2s ease;
+                                    }
+                                    .gs-switch input:checked + .gs-slider {
+                                        background: #3b82f6;
+                                        border-color: #3b82f6;
+                                    }
+                                    .gs-switch input:checked + .gs-slider::before {
+                                        transform: translateX(20px);
+                                    }
+                                </style>
+                                <label class="gs-toggle-card">
+                                    <span class="gs-toggle-left">
+                                        <span class="gs-toggle-icon"><i class="bi bi-scissors"></i></span>
+                                        <span>
+                                            <span class="gs-toggle-title">Nonaktifkan Pilihan Cutting di Katalog Web</span>
+                                            <span class="gs-toggle-desc">Sembunyikan opsi cutting pada halaman detail produk (khusus produk seperti Print Dokumen / Skripsi).</span>
+                                        </span>
+                                    </span>
+                                    <span class="gs-switch">
+                                        <input type="checkbox" name="disable_cutting" value="1">
+                                        <span class="gs-slider"></span>
+                                    </span>
+                                </label>
                             </div>
 
 
@@ -197,9 +301,9 @@
             width: '100%'
         });
 
-        $('select[name="category_id"]').select2({
-            placeholder: 'Pilih Kategori',
-            allowClear: false,
+        $('select[name="category_ids[]"]').select2({
+            placeholder: 'Pilih Satu atau Lebih Kategori',
+            allowClear: true,
             width: '100%'
         });
 
@@ -217,7 +321,7 @@
             const imagePreviewContainer = document.getElementById('imagePreviewContainer');
             const imageEmptyState = document.getElementById('imageEmptyState');
             const engineInput = sampleGalleryForm.querySelector('[name="engine_id"]');
-            const categoryInput = sampleGalleryForm.querySelector('[name="category_id"]');
+            const categoryInput = sampleGalleryForm.querySelector('[name="category_ids[]"]');
 
 
             /*

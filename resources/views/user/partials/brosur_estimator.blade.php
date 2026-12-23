@@ -28,11 +28,26 @@
         <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-5">
 
             {{-- 1. Pilihan Ukuran Brosur --}}
-            <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
-                    1. Ukuran Brosur <span class="text-red-500">*</span>
-                </label>
-                <div class="estimator-choice-buttons" id="brosurProductButtons">
+            <div class="sm:col-span-2 space-y-2.5 estimator-material-wrap">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                        1. Ukuran Brosur <span class="text-red-500">*</span>
+                    </label>
+                    <span class="text-[11px] font-medium text-zinc-400 dark:text-[#9fb0d0]">
+                        {{ ($brochureProducts ?? collect())->count() }} pilihan ukuran
+                    </span>
+                </div>
+                <div class="rounded-2xl border border-zinc-200/90 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] p-3 sm:p-4 space-y-3">
+                    <div class="flex items-center justify-end pb-2.5 border-b border-zinc-200/80 dark:border-white/10">
+                        <div class="relative w-full sm:w-56">
+                            <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 pointer-events-none"></i>
+                            <input type="text" autocomplete="off" placeholder="Cari ukuran brosur..."
+                                data-choice-search="#brosurProductButtons"
+                                style="padding-left: 2.25rem !important; padding-right: 2rem !important;"
+                                class="w-full h-9 py-1.5 rounded-xl text-xs bg-white dark:bg-white/[0.06] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-slate-400 focus:outline-none focus:border-accent transition">
+                        </div>
+                    </div>
+                    <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="brosurProductButtons">
                     @foreach ($brochureProducts ?? [] as $prod)
                         <button type="button" class="estimator-choice-button brosur-choice-prod"
                             data-product-id="{{ $prod->id }}"
@@ -43,15 +58,31 @@
                             <div class="text-[11px] text-zinc-400 opacity-90">{{ $prod->final_length }} × {{ $prod->final_width }} cm</div>
                         </button>
                     @endforeach
+                    </div>
                 </div>
             </div>
 
             {{-- 2. Pilihan Kertas / Bahan --}}
-            <div class="sm:col-span-2">
-                <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
-                    2. Pilihan Kertas / Bahan <span class="text-red-500">*</span>
-                </label>
-                <div class="estimator-choice-buttons" id="brosurMaterialButtons">
+            <div class="sm:col-span-2 space-y-2.5 estimator-material-wrap">
+                <div class="flex items-center justify-between gap-2">
+                    <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                        2. Pilihan Kertas / Bahan <span class="text-red-500">*</span>
+                    </label>
+                    <span class="text-[11px] font-medium text-zinc-400 dark:text-[#9fb0d0]">
+                        {{ ($brochureMaterials ?? collect())->count() }} pilihan bahan
+                    </span>
+                </div>
+                <div class="rounded-2xl border border-zinc-200/90 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] p-3 sm:p-4 space-y-3">
+                    <div class="flex items-center justify-end pb-2.5 border-b border-zinc-200/80 dark:border-white/10">
+                        <div class="relative w-full sm:w-56">
+                            <i class="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-xs text-zinc-400 pointer-events-none"></i>
+                            <input type="text" autocomplete="off" placeholder="Cari bahan kertas..."
+                                data-choice-search="#brosurMaterialButtons"
+                                style="padding-left: 2.25rem !important; padding-right: 2rem !important;"
+                                class="w-full h-9 py-1.5 rounded-xl text-xs bg-white dark:bg-white/[0.06] border border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-slate-400 focus:outline-none focus:border-accent transition">
+                        </div>
+                    </div>
+                    <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" id="brosurMaterialButtons">
                     @foreach ($brochureMaterials ?? [] as $mat)
                         <button type="button" class="estimator-choice-button brosur-choice-mat"
                             data-material-id="{{ $mat->id }}"
@@ -69,6 +100,7 @@
                             </div>
                         </button>
                     @endforeach
+                    </div>
                 </div>
             </div>
 
@@ -77,7 +109,7 @@
                 <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
                     3. Sisi Cetak <span class="text-red-500">*</span>
                 </label>
-                <div class="estimator-choice-buttons" id="brosurSidesButtons">
+                <div class="estimator-choice-buttons grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="brosurSidesButtons">
                     <button type="button" class="estimator-choice-button brosur-choice-side"
                         data-side="1" aria-checked="true">
                         <div class="font-semibold text-sm">1 Sisi (1 Muka)</div>
@@ -146,8 +178,7 @@
 
             {{-- 5. Smart Production Badge (Info Otomatis) --}}
             <div class="sm:col-span-2">
-                <div id="brosurMethodBadge" class="p-4 rounded-xl border border-accent/25 bg-accent/5 flex items-start gap-3">
-                    <div class="text-xl shrink-0 mt-0.5" id="brosurMethodIcon">🖨️</div>
+                <div id="brosurMethodBadge" class="p-4 rounded-xl border border-accent/25 bg-accent/5">
                     <div class="text-xs leading-relaxed">
                         <strong id="brosurMethodTitle" class="text-zinc-900 dark:text-white font-semibold block mb-0.5">
                             Metode Cetak: Digital Print A3+
