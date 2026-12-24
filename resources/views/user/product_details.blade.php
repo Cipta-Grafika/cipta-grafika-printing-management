@@ -355,6 +355,9 @@
                         title: @json($product['title'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS),
                         images: @json($product['images'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS),
                         activeImage: null,
+                        mainImgLoaded: false,
+                        mainImgError: false,
+                        zoomImgLoaded: false,
                         zoomOpen: false,
                         zoomScale: 1,
                         get activeIndex() {
@@ -430,7 +433,21 @@
                             }
                         }
                     }'
-                        x-init="activeImage = images[0] ?? null"
+                        x-init="
+                            activeImage = images[0] ?? null;
+                            $watch('activeImage', () => {
+                                mainImgError = false;
+                                zoomImgLoaded = false;
+                                $nextTick(() => {
+                                    const el = $refs.mainImg;
+                                    mainImgLoaded = !!(el && el.complete && el.naturalWidth > 0);
+                                });
+                            });
+                            $nextTick(() => {
+                                const el = $refs.mainImg;
+                                if (el && el.complete && el.naturalWidth > 0) mainImgLoaded = true;
+                            });
+                        "
                         @keydown.escape.window="if (zoomOpen) closeZoom()"
                         @keydown.arrow-left.window="if (zoomOpen) prevImage()"
                         @keydown.arrow-right.window="if (zoomOpen) nextImage()"
@@ -461,16 +478,30 @@
                                border-zinc-200
                                dark:border-zinc-800">
 
-                            <img x-show="activeImage" :src="activeImage" :alt="title" loading="lazy"
+                            <!-- Shimmer Skeleton saat gambar utama dimuat -->
+                            <div x-show="activeImage && !mainImgLoaded && !mainImgError"
+                                class="absolute inset-0 bg-zinc-200/80 dark:bg-white/10 skeleton-wave pointer-events-none transition-opacity duration-300"></div>
+
+                            <!-- Fallback jika gambar gagal dimuat atau belum tersedia -->
+                            <div x-show="!activeImage || mainImgError"
+                                class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-400 bg-zinc-100 dark:bg-zinc-900">
+                                <i class="bi bi-image text-4xl opacity-45" aria-hidden="true"></i>
+                                <span class="text-xs font-medium text-zinc-400">Gambar segera tersedia</span>
+                            </div>
+
+                            <img x-ref="mainImg" x-show="activeImage && !mainImgError" :src="activeImage" :alt="title" loading="lazy" decoding="async"
+                                x-on:load="if ($el.naturalWidth > 0) { mainImgLoaded = true; mainImgError = false; }"
+                                x-on:error="mainImgError = true; mainImgLoaded = true;"
                                 @click="openZoom()"
                                 title="Klik untuk perbesar gambar"
-                                class="w-full
+                                class="catalog-lazy-img w-full
                                    h-full
                                    object-cover
                                    cursor-zoom-in
                                    transition-all
-                                   duration-300
-                                   group-hover:scale-[1.02]">
+                                   duration-500
+                                   group-hover:scale-[1.02]"
+                                :class="mainImgLoaded ? 'opacity-100' : 'opacity-0'">
 
                             <!-- FLOATING ACTION BUTTONS: ZOOM & DOWNLOAD -->
                             <div x-show="activeImage"
@@ -552,6 +583,8 @@
 
 
                                 <button type="button" @click="activeImage = image"
+                                    x-data="{ thumbLoaded: false, thumbError: false }"
+                                    x-init="$nextTick(() => { if ($refs.thumbImg && $refs.thumbImg.complete && $refs.thumbImg.naturalWidth > 0) thumbLoaded = true; })"
                                     class="relative
                                        shrink-0
  
@@ -578,11 +611,23 @@
                                         'border-transparent hover:border-zinc-300 dark:hover:border-zinc-600 opacity-70 hover:opacity-100'">
 
 
+                                    <span x-show="!thumbLoaded && !thumbError"
+                                        class="absolute inset-0 bg-zinc-200/80 dark:bg-white/10 skeleton-wave pointer-events-none"></span>
+
+                                    <span x-show="thumbError"
+                                        class="absolute inset-0 flex items-center justify-center text-zinc-400 bg-zinc-100 dark:bg-zinc-900">
+                                        <i class="bi bi-image text-base opacity-50" aria-hidden="true"></i>
+                                    </span>
+
                                     <!-- THUMBNAIL IMAGE -->
-                                    <img :src="image" :alt="title + ' ' + (index + 1)"
-                                        class="w-full
+                                    <img x-ref="thumbImg" x-show="!thumbError" :src="image" :alt="title + ' ' + (index + 1)" loading="lazy" decoding="async"
+                                        x-on:load="if ($el.naturalWidth > 0) thumbLoaded = true"
+                                        x-on:error="thumbError = true; thumbLoaded = true"
+                                        class="catalog-lazy-img w-full
                                            h-full
-                                           object-cover">
+                                           object-cover
+                                           transition-opacity duration-300"
+                                        :class="thumbLoaded ? 'opacity-100' : 'opacity-0'">
 
 
                                     <!-- ACTIVE OVERLAY -->
@@ -690,11 +735,18 @@
                                     </svg>
                                 </button>
 
-                                <img :src="activeImage" :alt="title"
-                                    @click.stop="toggleZoom()"
-                                    :style="`transform: scale(${zoomScale}); transform-origin: center center;`"
-                                    :class="zoomScale > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in'"
-                                    class="max-h-[78vh] max-w-[92vw] object-contain rounded-lg shadow-2xl transition-transform duration-200">
+                                <div class="relative flex items-center justify-center">
+                                    <div x-show="!zoomImgLoaded"
+                                        class="w-64 h-64 sm:w-80 sm:h-80 rounded-lg bg-zinc-200/80 dark:bg-white/10 skeleton-wave pointer-events-none"></div>
+
+                                    <img :src="activeImage" :alt="title" loading="lazy" decoding="async"
+                                        x-on:load="if ($el.naturalWidth > 0) zoomImgLoaded = true"
+                                        x-on:error="zoomImgLoaded = true"
+                                        @click.stop="toggleZoom()"
+                                        :style="`transform: scale(${zoomScale}); transform-origin: center center;`"
+                                        :class="[zoomScale > 1 ? 'cursor-zoom-out' : 'cursor-zoom-in', zoomImgLoaded ? 'opacity-100' : 'opacity-0 absolute']"
+                                        class="catalog-lazy-img max-h-[78vh] max-w-[92vw] object-contain rounded-lg shadow-2xl transition-all duration-300">
+                                </div>
 
                                 <button type="button" x-show="images.length > 1" @click.stop="nextImage()"
                                     title="Berikutnya"
@@ -712,7 +764,7 @@
                                     <button type="button" @click="activeImage = image; zoomScale = 1;"
                                         class="w-14 h-10 rounded-md overflow-hidden border-2 shrink-0 transition cursor-pointer"
                                         :class="activeImage === image ? 'border-accent dark:border-white opacity-100' : 'border-transparent opacity-60 hover:opacity-100'">
-                                        <img :src="image" :alt="title + ' ' + (index + 1)" class="w-full h-full object-cover">
+                                        <img :src="image" :alt="title + ' ' + (index + 1)" loading="lazy" decoding="async" class="catalog-lazy-img w-full h-full object-cover">
                                     </button>
                                 </template>
                             </div>

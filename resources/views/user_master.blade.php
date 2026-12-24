@@ -223,6 +223,11 @@ summary
             background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.09), transparent);
         }
 
+        /* Prevent default HTML img alt-text / broken-icon flash while lazy-loading */
+        img.catalog-lazy-img {
+            color: transparent;
+        }
+
         /* photo frames */
         .pf {
             overflow: hidden;

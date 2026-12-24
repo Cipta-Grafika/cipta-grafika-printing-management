@@ -198,15 +198,20 @@
                         class="project-card group flex h-full flex-col rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 shadow-sm hover:-translate-y-1 hover:border-accent dark:hover:!border-accent hover:shadow-xl hover:shadow-zinc-900/10 dark:hover:shadow-black/30 transition-all duration-300">
                         <a href="{{ $product['url'] }}"
                             class="relative block photo-frame w-full h-52 overflow-hidden bg-zinc-100 dark:bg-zinc-800"
-                            x-data="{ imgLoaded: false }"
+                            x-data="{ imgLoaded: false, imgError: false }"
                             x-init="$nextTick(() => { if ($refs.cardImg && $refs.cardImg.complete && $refs.cardImg.naturalWidth > 0) imgLoaded = true; })">
                             @if ($product['cover_url'])
-                                <div x-show="!imgLoaded"
+                                <div x-show="!imgLoaded && !imgError"
                                     class="absolute inset-0 bg-zinc-200 dark:bg-white/10 skeleton-wave transition-opacity duration-300"></div>
-                                <img x-ref="cardImg" src="{{ $product['cover_url'] }}" alt="{{ $product['title'] }}" loading="lazy" decoding="async"
+                                <div x-show="imgError"
+                                    class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-400 bg-zinc-100 dark:bg-zinc-800/90">
+                                    <i class="bi bi-image text-3xl opacity-50" aria-hidden="true"></i>
+                                    <span class="text-xs">Gambar segera tersedia</span>
+                                </div>
+                                <img x-ref="cardImg" x-show="!imgError" src="{{ $product['cover_url'] }}" alt="{{ $product['title'] }}" loading="lazy" decoding="async"
                                     x-on:load="if ($el.naturalWidth > 0) imgLoaded = true"
-                                    x-on:error="imgLoaded = true"
-                                    class="w-full h-full object-cover opacity-0 transition-all duration-700 group-hover:scale-105"
+                                    x-on:error="imgError = true; imgLoaded = true"
+                                    class="catalog-lazy-img w-full h-full object-cover opacity-0 transition-all duration-700 group-hover:scale-105"
                                     :class="imgLoaded ? '!opacity-100' : 'opacity-0'">
                             @else
                                 <div class="w-full h-full flex flex-col items-center justify-center gap-2 text-zinc-400">

@@ -340,7 +340,7 @@
                                             <img :src="p.cover_url" :alt="p.title" loading="lazy" decoding="async"
                                                 x-on:load="imgLoaded = true"
                                                 x-on:error="imgError = true; imgLoaded = true"
-                                                class="w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
+                                                class="catalog-lazy-img w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
                                                 :class="imgLoaded ? 'opacity-100' : 'opacity-0'">
                                         </template>
 

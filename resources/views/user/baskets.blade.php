@@ -139,12 +139,19 @@
                             <template x-for="(product, idx) in baskets" :key="product.uid || product.id">
                                 <div class="group rounded-2xl border border-zinc-200/80 dark:border-white/15 bg-white dark:bg-[#16294d]/90 p-4 sm:p-5 shadow-sm hover:border-accent/70 hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row gap-4 sm:gap-5">
                                     <!-- IMAGE -->
-                                    <div class="relative w-full sm:w-32 h-44 sm:h-32 rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#0f1d38] border border-zinc-200/60 dark:border-white/10 shrink-0">
-                                        <template x-if="product.img">
-                                            <img :src="product.img" :alt="product.title"
-                                                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                    <div x-data="{ imgLoaded: false, imgError: false }"
+                                        x-init="$nextTick(() => { if ($refs.basketImg && $refs.basketImg.complete && $refs.basketImg.naturalWidth > 0) imgLoaded = true; })"
+                                        class="relative w-full sm:w-32 h-44 sm:h-32 rounded-xl overflow-hidden bg-zinc-100 dark:bg-[#0f1d38] border border-zinc-200/60 dark:border-white/10 shrink-0">
+                                        <div x-show="product.img && !imgLoaded && !imgError"
+                                            class="absolute inset-0 bg-zinc-200/80 dark:bg-white/10 skeleton-wave pointer-events-none"></div>
+                                        <template x-if="product.img && !imgError">
+                                            <img x-ref="basketImg" :src="product.img" :alt="product.title" loading="lazy" decoding="async"
+                                                x-on:load="if ($el.naturalWidth > 0) imgLoaded = true"
+                                                x-on:error="imgError = true; imgLoaded = true"
+                                                class="catalog-lazy-img w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
+                                                :class="imgLoaded ? 'opacity-100' : 'opacity-0'">
                                         </template>
-                                        <template x-if="!product.img">
+                                        <template x-if="!product.img || imgError">
                                             <div class="w-full h-full flex flex-col items-center justify-center text-zinc-400 dark:text-[#9fb0d0] gap-1">
                                                 <i class="bi bi-box-seam text-2xl text-accent/70"></i>
                                                 <span class="text-[10px] font-medium">Produk Cetak</span>

@@ -57,10 +57,16 @@
     {{-- QRIS Resmi Cipta Digital Print --}}
     <div class="flex items-center gap-3 rounded-xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50 dark:bg-[#0f1d38] p-2.5">
         <button type="button" @click="qrisModalOpen = true" title="Perbesar QRIS"
-            class="shrink-0 w-16 h-20 rounded-lg bg-white p-1 border border-zinc-200 dark:border-white/15 overflow-hidden hover:border-accent transition cursor-pointer">
-            <img src="{{ asset('images/qris-cipta-digital-print.png') }}" alt="QRIS Cipta Digital Print"
+            x-data="{ qrisLoaded: false }"
+            x-init="$nextTick(() => { if ($refs.qrisThumb && $refs.qrisThumb.complete && $refs.qrisThumb.naturalWidth > 0) qrisLoaded = true; })"
+            class="relative shrink-0 w-16 h-20 rounded-lg bg-white p-1 border border-zinc-200 dark:border-white/15 overflow-hidden hover:border-accent transition cursor-pointer">
+            <span x-show="!qrisLoaded" class="absolute inset-0 bg-zinc-200/80 skeleton-wave pointer-events-none"></span>
+            <img x-ref="qrisThumb" src="{{ asset('images/qris-cipta-digital-print.png') }}" alt="QRIS Cipta Digital Print"
                 loading="lazy" decoding="async"
-                class="w-full h-full object-contain">
+                x-on:load="if ($el.naturalWidth > 0) qrisLoaded = true"
+                x-on:error="qrisLoaded = true"
+                class="catalog-lazy-img w-full h-full object-contain transition-opacity duration-300"
+                :class="qrisLoaded ? 'opacity-100' : 'opacity-0'">
         </button>
         <div class="min-w-0 flex-1 space-y-1">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -91,9 +97,16 @@
                 </button>
             </div>
             <div class="p-4 flex flex-col items-center gap-2.5 bg-zinc-50/70 dark:bg-[#0f1d38]">
-                <div class="w-full max-w-[280px] rounded-xl bg-white p-2.5 border border-zinc-200 shadow-sm">
-                    <img src="{{ asset('images/qris-cipta-digital-print.png') }}" alt="QRIS Cipta Digital Print HD"
-                        class="w-full h-auto object-contain rounded-lg">
+                <div x-data="{ qrisHdLoaded: false }"
+                    x-init="$nextTick(() => { if ($refs.qrisHd && $refs.qrisHd.complete && $refs.qrisHd.naturalWidth > 0) qrisHdLoaded = true; })"
+                    class="relative w-full max-w-[280px] min-h-[260px] rounded-xl bg-white p-2.5 border border-zinc-200 shadow-sm flex items-center justify-center overflow-hidden">
+                    <span x-show="!qrisHdLoaded" class="absolute inset-0 bg-zinc-200/80 skeleton-wave pointer-events-none"></span>
+                    <img x-ref="qrisHd" src="{{ asset('images/qris-cipta-digital-print.png') }}" alt="QRIS Cipta Digital Print HD"
+                        loading="lazy" decoding="async"
+                        x-on:load="if ($el.naturalWidth > 0) qrisHdLoaded = true"
+                        x-on:error="qrisHdLoaded = true"
+                        class="catalog-lazy-img w-full h-auto object-contain rounded-lg transition-opacity duration-300"
+                        :class="qrisHdLoaded ? 'opacity-100' : 'opacity-0'">
                 </div>
                 <p class="text-[11px] font-semibold text-zinc-600 dark:text-[#b4c3df] text-center">
                     NMID: ID1024319687900 · Satu QRIS Untuk Semua
