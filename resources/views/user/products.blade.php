@@ -24,8 +24,8 @@
                 </h1>
 
                 <p class="reveal text-lg text-zinc-500 dark:text-zinc-400 max-w-2xl leading-relaxed">
-                    Pilih produk sesuai kebutuhan Anda—mulai dari Digital Print A3+, Large Format,
-                    Brosur, Kalender, Souvenir, Form Administrasi, hingga Identitas Korporat.
+                    Pilih produk sesuai kebutuhan Anda—mulai dari Cetak Lembaran (A3+), Spanduk &amp; Format Besar,
+                    Display Promosi (Brosur &amp; Kalender), Identitas Korporat, Formulir Administrasi, hingga Souvenir &amp; Merchandise.
                 </p>
 
             </div>

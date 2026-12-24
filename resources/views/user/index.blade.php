@@ -27,9 +27,9 @@
                     </h1>
                     <p
                         class="reveal d2 text-base md:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-xl mb-9">
-                        Mulai dari Digital Print A3+, Spanduk &amp; Large Format, Brosur &amp; Kalender, Identitas Korporat,
-                        Formulir Administrasi, hingga Souvenir &amp; Merchandise—pilih material dan finishing sesuai kebutuhan,
-                        lalu cek estimasi harga sebelum memesan.
+                        Mulai dari Cetak Lembaran (A3+), Spanduk &amp; Format Besar, Display Promosi (Brosur &amp; Kalender),
+                        Identitas Korporat, Formulir Administrasi, hingga Souvenir &amp; Merchandise—pilih material dan
+                        finishing sesuai kebutuhan, cek estimasi harga, lalu tambah ke keranjang atau ajukan penawaran resmi.
                     </p>
                     <div class="reveal d3 flex flex-wrap gap-4">
                         <a href="#products"
@@ -49,16 +49,16 @@
                     <div
                         class="reveal d4 flex flex-wrap gap-x-9 gap-y-5 mt-12 pt-7 border-t border-zinc-200 dark:border-zinc-800">
                         <div>
-                            <p class="font-display font-bold text-3xl text-zinc-900 dark:text-white">34+</p>
+                            <p class="font-display font-bold text-3xl text-zinc-900 dark:text-white">25+</p>
                             <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Pilihan Produk</p>
                         </div>
                         <div>
-                            <p class="font-display font-bold text-3xl text-zinc-900 dark:text-white">21+</p>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Solusi Cetak</p>
+                            <p class="font-display font-bold text-3xl text-zinc-900 dark:text-white">6</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Kategori Layanan</p>
                         </div>
                         <div>
-                            <p class="font-display font-bold text-3xl text-zinc-900 dark:text-white">2</p>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Kategori Utama</p>
+                            <p class="font-display font-bold text-3xl text-zinc-900 dark:text-white">4</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Lini Produksi</p>
                         </div>
                     </div>
                 </div>
@@ -141,7 +141,7 @@
                             Pilihan produk
                         </span>
                         <span class="mt-1 block text-sm font-semibold text-zinc-800 dark:text-zinc-100 leading-snug">
-                            A3+, Large Format, Brosur, Kalender, Souvenir, Form Administrasi &amp; Identitas Korporat
+                            Cetak Lembaran (A3+), Spanduk &amp; Format Besar, Display Promosi, Identitas Korporat, Formulir Administrasi &amp; Souvenir
                         </span>
                     </span>
                 </div>
@@ -359,11 +359,11 @@
                         <div class="faq-content grid grid-rows-[0fr] transition-[grid-template-rows] duration-300">
                             <div class="overflow-hidden">
                                 <p class="px-6 pb-6 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                                    Katalog mencakup Digital Print A3+, Spanduk &amp; Large Format (Banner, Sticker, Display),
-                                    Cetak Brosur &amp; Flyer (Offset &amp; A3+), Kalender Dinding &amp; Meja, Identitas Korporat
+                                    Katalog mencakup Cetak Lembaran (A3+), Spanduk &amp; Format Besar (Banner, Sticker, dan Display
+                                    Promosi), Cetak Brosur &amp; Flyer (Offset &amp; A3+), Kalender Dinding &amp; Meja, Identitas Korporat
                                     (Kartu PVC / ID Card, Papan Nama Dada, Tali Lanyard), Formulir Administrasi (Buku Nota NCR
                                     &amp; HVS), hingga Souvenir &amp; Merchandise (Plakat Akrilik &amp; Kayu, Mug Sublimasi,
-                                    serta Gantungan Kunci &amp; Standee Akrilik UV).
+                                    Akrilik UV, dan Gantungan Kunci Custom).
                                 </p>
                             </div>
                         </div>
@@ -391,9 +391,10 @@
                             <div class="overflow-hidden">
                                 <p class="px-6 pb-6 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
                                     Buka halaman detail produk, lalu lengkapi material/varian, ukuran, jumlah, dan finishing.
-                                    Estimasi biaya akan dihitung otomatis secara real-time. Untuk kebutuhan lebih dari satu varian
-                                    atau spesifikasi (termasuk multi-ukuran pada A3+ &amp; Large Format), gunakan tombol
-                                    <strong>Tambah ke Daftar Item Pesanan</strong> agar total gabungan langsung terakumulasi.
+                                    Estimasi biaya akan dihitung otomatis secara real-time. Untuk memesan beberapa jenis produk
+                                    sekaligus, klik <strong>Tambahkan ke Keranjang</strong> (atau <strong>Tambah ke Daftar Item
+                                    Pesanan</strong> untuk multi-varian di produk yang sama), lalu lanjutkan via WhatsApp Admin
+                                    atau <strong>Ajukan Penawaran Resmi</strong>.
                                 </p>
                             </div>
                         </div>
@@ -520,8 +521,10 @@
                                 <p class="px-6 pb-6 text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
                                     Harga pada estimator merupakan acuan estimasi transparan sesuai konfigurasi yang dipilih
                                     (termasuk kode promo &amp; pembulatan bila berlaku) dan akan dikonfirmasi kembali sesuai
-                                    detail file produksi. Klik tombol <strong>Lanjutkan Pesanan / Pesan via WhatsApp</strong>
-                                    untuk mengirim rincian estimasi langsung ke admin kami.
+                                    detail file produksi. Anda dapat menekan <strong>Lanjutkan Pesanan</strong> untuk
+                                    konsultasi via WhatsApp Admin, <strong>Tambahkan ke Keranjang</strong> untuk menggabungkan
+                                    berbagai produk lintas kategori, atau <strong>Ajukan Penawaran Resmi</strong> langsung ke
+                                    sistem penawaran (dilengkapi info transfer Bank BCA/Mandiri &amp; QRIS).
                                 </p>
                             </div>
                         </div>

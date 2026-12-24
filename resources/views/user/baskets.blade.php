@@ -30,7 +30,7 @@
                             Siap untuk dicetak.
                         </h1>
                         <p class="reveal text-sm sm:text-base text-zinc-500 dark:text-zinc-400 max-w-xl leading-relaxed mt-3">
-                            Gabungkan berbagai jenis produk cetak dalam satu rincian pesanan, tinjau estimasi harga, lalu kirim langsung ke WhatsApp admin kami.
+                            Gabungkan berbagai jenis produk cetak lintas kategori dalam satu rincian pesanan, ubah spesifikasi kapan saja, tinjau estimasi harga, lalu kirim via WhatsApp Admin atau ajukan penawaran resmi.
                         </p>
                     </div>
 
@@ -74,25 +74,33 @@
                         Keranjang estimasi masih kosong
                     </h2>
                     <p class="text-sm text-zinc-500 dark:text-[#b4c3df] max-w-md mx-auto mb-7 leading-relaxed">
-                        Pilih produk cetak dari katalog, atur bahan &amp; ukurannya, lalu tekan <strong>Tambah ke Keranjang</strong> untuk menggabungkan beberapa produk sekaligus.
+                        Pilih produk cetak dari katalog, atur bahan &amp; ukurannya, lalu tekan <strong>Tambahkan ke Keranjang</strong> untuk menggabungkan beberapa produk sekaligus.
                     </p>
 
                     <div class="flex flex-wrap items-center justify-center gap-2 mb-7">
                         <a href="{{ route('user_products') }}"
                             class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-zinc-200 dark:border-[#355693] bg-zinc-50 dark:bg-[#0f1d38]/80 text-zinc-700 dark:text-slate-200 hover:border-accent hover:text-accent transition">
-                            Digital Print A3+
+                            Cetak Lembaran (A3+)
                         </a>
                         <a href="{{ route('user_products') }}"
                             class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-zinc-200 dark:border-[#355693] bg-zinc-50 dark:bg-[#0f1d38]/80 text-zinc-700 dark:text-slate-200 hover:border-accent hover:text-accent transition">
-                            Banner &amp; Large Format
+                            Spanduk &amp; Format Besar
                         </a>
                         <a href="{{ route('user_products') }}"
                             class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-zinc-200 dark:border-[#355693] bg-zinc-50 dark:bg-[#0f1d38]/80 text-zinc-700 dark:text-slate-200 hover:border-accent hover:text-accent transition">
-                            Brosur &amp; Kalender
+                            Display Promosi
                         </a>
                         <a href="{{ route('user_products') }}"
                             class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-zinc-200 dark:border-[#355693] bg-zinc-50 dark:bg-[#0f1d38]/80 text-zinc-700 dark:text-slate-200 hover:border-accent hover:text-accent transition">
-                            Souvenir &amp; Plakat
+                            Identitas Korporat
+                        </a>
+                        <a href="{{ route('user_products') }}"
+                            class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-zinc-200 dark:border-[#355693] bg-zinc-50 dark:bg-[#0f1d38]/80 text-zinc-700 dark:text-slate-200 hover:border-accent hover:text-accent transition">
+                            Formulir Administrasi
+                        </a>
+                        <a href="{{ route('user_products') }}"
+                            class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-zinc-200 dark:border-[#355693] bg-zinc-50 dark:bg-[#0f1d38]/80 text-zinc-700 dark:text-slate-200 hover:border-accent hover:text-accent transition">
+                            Souvenir &amp; Merchandise
                         </a>
                     </div>
 
