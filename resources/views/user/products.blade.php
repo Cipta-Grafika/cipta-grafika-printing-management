@@ -275,32 +275,32 @@
                         <!-- =========================
                             SKELETON LOADING GRID (INITIAL LOAD)
                         ========================== -->
-                        <div x-show="productsLoading" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                        <div x-show="productsLoading" class="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
                             <template x-for="i in [1, 2, 3, 4, 5, 6]" :key="i">
-                                <div class="flex h-full flex-col rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-sm animate-pulse">
+                                <div class="flex h-full flex-col rounded-xl sm:rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 shadow-sm animate-pulse">
                                     <!-- Skeleton Image Frame -->
-                                    <div class="w-full h-52 bg-zinc-200/80 dark:bg-zinc-800/80 skeleton-wave relative">
-                                        <div class="absolute top-3 left-3 w-24 h-5 rounded-full bg-zinc-300 dark:bg-zinc-700/80"></div>
-                                        <div class="absolute top-3 right-3 w-9 h-9 rounded-full bg-zinc-300 dark:bg-zinc-700/80"></div>
-                                        <div class="absolute bottom-3 left-3 w-28 h-3.5 rounded bg-zinc-300 dark:bg-zinc-700/80"></div>
+                                    <div class="w-full h-32 sm:h-52 bg-zinc-200/80 dark:bg-zinc-800/80 skeleton-wave relative">
+                                        <div class="absolute top-2 left-2 sm:top-3 sm:left-3 w-16 sm:w-24 h-4 sm:h-5 rounded-full bg-zinc-300 dark:bg-zinc-700/80"></div>
+                                        <div class="absolute top-2 right-2 sm:top-3 sm:right-3 w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-zinc-300 dark:bg-zinc-700/80"></div>
+                                        <div class="absolute bottom-2 left-2 sm:bottom-3 sm:left-3 w-20 sm:w-28 h-3 sm:h-3.5 rounded bg-zinc-300 dark:bg-zinc-700/80"></div>
                                     </div>
                                     <!-- Skeleton Content -->
-                                    <div class="flex flex-1 flex-col p-5 space-y-4">
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-2 h-2 rounded-full bg-accent/40"></div>
-                                            <div class="w-20 h-3 rounded bg-zinc-200 dark:bg-zinc-800"></div>
+                                    <div class="flex flex-1 flex-col p-3 sm:p-5 space-y-2.5 sm:space-y-4">
+                                        <div class="flex items-center gap-1.5 sm:gap-2">
+                                            <div class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-accent/40"></div>
+                                            <div class="w-16 sm:w-20 h-2.5 sm:h-3 rounded bg-zinc-200 dark:bg-zinc-800"></div>
                                         </div>
-                                        <div class="space-y-2">
-                                            <div class="w-5/6 h-5 rounded bg-zinc-200 dark:bg-zinc-800"></div>
-                                            <div class="w-3/5 h-5 rounded bg-zinc-200 dark:bg-zinc-800"></div>
+                                        <div class="space-y-1.5 sm:space-y-2">
+                                            <div class="w-5/6 h-4 sm:h-5 rounded bg-zinc-200 dark:bg-zinc-800"></div>
+                                            <div class="w-3/5 h-4 sm:h-5 rounded bg-zinc-200 dark:bg-zinc-800"></div>
                                         </div>
-                                        <div class="space-y-2 py-1">
-                                            <div class="w-full h-3 rounded bg-zinc-100 dark:bg-zinc-800/50"></div>
-                                            <div class="w-4/5 h-3 rounded bg-zinc-100 dark:bg-zinc-800/50"></div>
+                                        <div class="space-y-1.5 sm:space-y-2 py-0.5 sm:py-1">
+                                            <div class="w-full h-2.5 sm:h-3 rounded bg-zinc-100 dark:bg-zinc-800/50"></div>
+                                            <div class="w-4/5 h-2.5 sm:h-3 rounded bg-zinc-100 dark:bg-zinc-800/50"></div>
                                         </div>
-                                        <div class="mt-auto border-t border-zinc-100 dark:border-zinc-800 pt-4 flex items-center justify-between">
-                                            <div class="w-28 h-4 rounded bg-zinc-200 dark:bg-zinc-800"></div>
-                                            <div class="w-8 h-8 rounded-full bg-zinc-200 dark:bg-zinc-800"></div>
+                                        <div class="mt-auto border-t border-zinc-100 dark:border-zinc-800 pt-2.5 sm:pt-4 flex items-center justify-between">
+                                            <div class="w-20 sm:w-28 h-3.5 sm:h-4 rounded bg-zinc-200 dark:bg-zinc-800"></div>
+                                            <div class="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-zinc-200 dark:bg-zinc-800"></div>
                                         </div>
                                     </div>
                                 </div>
@@ -310,10 +310,10 @@
                         <!-- =========================
                             PRODUCT GRID (PROGRESSIVE BATCH RENDERING)
                         ========================== -->
-                        <div x-show="!productsLoading" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                        <div x-show="!productsLoading" class="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
                             <template x-for="p in displayedProducts" :key="p.key">
                                 <article
-                                    class="project-card group flex h-full flex-col rounded-2xl overflow-hidden
+                                    class="project-card group flex h-full flex-col rounded-xl sm:rounded-2xl overflow-hidden
                                         bg-white dark:bg-zinc-900
                                         border border-zinc-200/80 dark:!border-white/15
                                         shadow-sm hover:-translate-y-1 hover:border-accent dark:hover:!border-accent
@@ -322,7 +322,7 @@
                                     x-data="{ imgLoaded: false, imgError: false }">
                                     <!-- PRODUCT IMAGE WITH SKELETON SHIMMER & SMOOTH LAZY LOAD -->
                                     <a :href="p.url"
-                                        class="relative block photo-frame w-full h-52 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+                                        class="relative block photo-frame w-full h-32 sm:h-52 overflow-hidden bg-zinc-100 dark:bg-zinc-800">
                                         <!-- Placeholder Shimmer selagi gambar dimuat -->
                                         <div x-show="!imgLoaded && !imgError && p.cover_url"
                                             class="absolute inset-0 bg-zinc-200 dark:bg-zinc-800 skeleton-wave transition-opacity duration-300">
@@ -330,9 +330,9 @@
 
                                         <!-- Fallback jika gambar gagal dimuat atau belum ada gambar -->
                                         <div x-show="imgError || !p.cover_url"
-                                            class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-zinc-400 bg-zinc-100 dark:bg-zinc-800/90">
-                                            <i class="bi bi-image text-3xl opacity-50" aria-hidden="true"></i>
-                                            <span class="text-[11px] font-medium text-zinc-400">Gambar segera tersedia</span>
+                                            class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 sm:gap-2 text-zinc-400 bg-zinc-100 dark:bg-zinc-800/90">
+                                            <i class="bi bi-image text-2xl sm:text-3xl opacity-50" aria-hidden="true"></i>
+                                            <span class="text-[10px] sm:text-[11px] font-medium text-zinc-400 text-center px-2">Gambar segera tersedia</span>
                                         </div>
 
                                         <!-- Tag Gambar Utama -->
@@ -347,34 +347,34 @@
                                         <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-transparent to-zinc-950/10 pointer-events-none"
                                             aria-hidden="true"></div>
                                         <span
-                                            class="absolute top-3 left-3 max-w-[75%] truncate rounded-full border border-white/25 bg-zinc-950/45 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-md"
+                                            class="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[70%] sm:max-w-[75%] truncate rounded-full border border-white/25 bg-zinc-950/45 px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[11px] font-medium text-white backdrop-blur-md"
                                             x-text="p.type === 'corporate_id' ? 'Identitas Korporat' : (p.type === 'form_administrasi' ? 'Formulir Administrasi' : ((p.type === 'souvenir' || p.type === 'merchandise' || p.is_merchandise) ? 'Souvenir' : (p.type === 'display' ? 'Display' : (p.engine_name || 'Large Format'))))">
                                         </span>
                                         <span
-                                            class="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-zinc-950/40 text-white backdrop-blur-md transition-all duration-300 group-hover:border-accent group-hover:bg-accent"
+                                            class="absolute top-2 right-2 sm:top-3 sm:right-3 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/25 bg-zinc-950/40 text-white backdrop-blur-md transition-all duration-300 group-hover:border-accent group-hover:bg-accent"
                                             aria-hidden="true">
-                                            <i class="bi bi-arrow-up-right text-sm"></i>
+                                            <i class="bi bi-arrow-up-right text-xs sm:text-sm"></i>
                                         </span>
-                                        <span class="absolute bottom-3 left-3 text-xs font-medium text-white/90"
+                                        <span class="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 truncate text-[10.5px] sm:text-xs font-medium text-white/90"
                                             x-text="p.category_name">
                                         </span>
                                     </a>
 
                                     <!-- PRODUCT CONTENT -->
-                                    <div class="flex flex-1 flex-col p-5">
-                                        <div class="mb-3 flex items-center gap-2">
-                                            <span class="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                                    <div class="flex flex-1 flex-col p-3 sm:p-5">
+                                        <div class="mb-1.5 sm:mb-3 flex items-center gap-1.5 sm:gap-2">
+                                            <span class="h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden="true"></span>
                                             <span
-                                                class="text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                                                class="text-[10px] sm:text-xs font-medium uppercase tracking-wider text-zinc-500 dark:text-zinc-400 truncate">
                                                 Produk cetak
                                             </span>
                                         </div>
 
                                         <!-- TITLE -->
                                         <a :href="p.url">
-                                            <h3 class="font-display font-bold text-lg
+                                            <h3 class="font-display font-bold text-[13px] sm:text-lg leading-snug
                                                     text-zinc-900 dark:text-white
-                                                    mb-2 line-clamp-2
+                                                    mb-1.5 sm:mb-2 line-clamp-2
                                                     group-hover:text-accent
                                                     transition-colors"
                                                 x-text="p.title">
@@ -382,21 +382,22 @@
                                         </a>
 
                                         <!-- DESCRIPTION -->
-                                        <p class="flex-1 text-sm
+                                        <p class="flex-1 text-[11px] sm:text-sm
                                                 text-zinc-500 dark:text-zinc-400
-                                                leading-relaxed mb-5 line-clamp-2"
+                                                leading-relaxed mb-3 sm:mb-5 line-clamp-2"
                                             x-text="p.desc">
                                         </p>
 
                                         <!-- FOOTER -->
-                                        <div class="mt-auto border-t border-zinc-100 dark:border-zinc-800 pt-4">
+                                        <div class="mt-auto border-t border-zinc-100 dark:border-zinc-800 pt-2.5 sm:pt-4">
                                             <a :href="p.url"
-                                                class="inline-flex w-full items-center justify-between text-sm font-semibold text-zinc-800 dark:text-zinc-200 group-hover:text-accent transition-colors">
-                                                <span>Lihat detail produk</span>
+                                                class="inline-flex w-full items-center justify-between text-[11px] sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200 group-hover:text-accent transition-colors">
+                                                <span class="sm:hidden">Lihat detail</span>
+                                                <span class="hidden sm:inline">Lihat detail produk</span>
                                                 <span
-                                                    class="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors group-hover:bg-accent/10 group-hover:text-accent"
+                                                    class="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors group-hover:bg-accent/10 group-hover:text-accent shrink-0"
                                                     aria-hidden="true">
-                                                    <i class="bi bi-arrow-right"></i>
+                                                    <i class="bi bi-arrow-right text-xs sm:text-sm"></i>
                                                 </span>
                                             </a>
                                         </div>
