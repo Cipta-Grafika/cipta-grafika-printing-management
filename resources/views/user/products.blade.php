@@ -318,7 +318,7 @@
                                         border border-zinc-200/80 dark:!border-white/15
                                         shadow-sm hover:-translate-y-1 hover:border-accent dark:hover:!border-accent
                                         hover:shadow-xl hover:shadow-zinc-900/10 dark:hover:shadow-black/30
-                                        transition-all duration-300"
+                                        transition-[transform,box-shadow,border-color] duration-200"
                                     x-data="{ imgLoaded: false, imgError: false }">
                                     <!-- PRODUCT IMAGE WITH SKELETON SHIMMER & SMOOTH LAZY LOAD -->
                                     <a :href="p.url"
@@ -340,18 +340,18 @@
                                             <img :src="p.cover_url" :alt="p.title" loading="lazy" decoding="async"
                                                 x-on:load="imgLoaded = true"
                                                 x-on:error="imgError = true; imgLoaded = true"
-                                                class="catalog-lazy-img w-full h-full object-cover transition-all duration-500 group-hover:scale-105"
+                                                class="catalog-lazy-img w-full h-full object-cover transition-[transform,opacity] duration-500 group-hover:scale-105"
                                                 :class="imgLoaded ? 'opacity-100' : 'opacity-0'">
                                         </template>
 
                                         <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-transparent to-zinc-950/10 pointer-events-none"
                                             aria-hidden="true"></div>
                                         <span
-                                            class="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[70%] sm:max-w-[75%] truncate rounded-full border border-white/25 bg-zinc-950/45 px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[11px] font-medium text-white backdrop-blur-md"
+                                            class="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[70%] sm:max-w-[75%] truncate rounded-full border border-white/25 bg-zinc-950/75 px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[11px] font-medium text-white"
                                             x-text="p.type === 'corporate_id' ? 'Identitas Korporat' : (p.type === 'form_administrasi' ? 'Formulir Administrasi' : ((p.type === 'souvenir' || p.type === 'merchandise' || p.is_merchandise) ? 'Souvenir' : (p.type === 'display' ? 'Display' : (p.engine_name || 'Large Format'))))">
                                         </span>
                                         <span
-                                            class="absolute top-2 right-2 sm:top-3 sm:right-3 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/25 bg-zinc-950/40 text-white backdrop-blur-md transition-all duration-300 group-hover:border-accent group-hover:bg-accent"
+                                            class="absolute top-2 right-2 sm:top-3 sm:right-3 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/25 bg-zinc-950/70 text-white transition-colors duration-200 group-hover:border-accent group-hover:bg-accent"
                                             aria-hidden="true">
                                             <i class="bi bi-arrow-up-right text-xs sm:text-sm"></i>
                                         </span>

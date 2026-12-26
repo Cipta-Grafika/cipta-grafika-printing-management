@@ -229,6 +229,11 @@ summary
             color: transparent;
         }
 
+        /* Isolate card layout/style work so scrolling large product grids stays smooth */
+        .project-card {
+            contain: layout style;
+        }
+
         /* photo frames */
         .pf {
             overflow: hidden;

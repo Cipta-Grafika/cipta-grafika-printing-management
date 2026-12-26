@@ -195,7 +195,7 @@
 
                 @forelse ($products as $product)
                     <article
-                        class="project-card group flex h-full flex-col rounded-xl sm:rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 shadow-sm hover:-translate-y-1 hover:border-accent dark:hover:!border-accent hover:shadow-xl hover:shadow-zinc-900/10 dark:hover:shadow-black/30 transition-all duration-300">
+                        class="project-card group flex h-full flex-col rounded-xl sm:rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 shadow-sm hover:-translate-y-1 hover:border-accent dark:hover:!border-accent hover:shadow-xl hover:shadow-zinc-900/10 dark:hover:shadow-black/30 transition-[transform,box-shadow,border-color] duration-200">
                         <a href="{{ $product['url'] }}"
                             class="relative block photo-frame w-full h-32 sm:h-52 overflow-hidden bg-zinc-100 dark:bg-zinc-800"
                             x-data="{ imgLoaded: false, imgError: false }"
@@ -211,7 +211,7 @@
                                 <img x-ref="cardImg" x-show="!imgError" src="{{ $product['cover_url'] }}" alt="{{ $product['title'] }}" loading="lazy" decoding="async"
                                     x-on:load="if ($el.naturalWidth > 0) imgLoaded = true"
                                     x-on:error="imgError = true; imgLoaded = true"
-                                    class="catalog-lazy-img w-full h-full object-cover opacity-0 transition-all duration-700 group-hover:scale-105"
+                                    class="catalog-lazy-img w-full h-full object-cover opacity-0 transition-[transform,opacity] duration-500 group-hover:scale-105"
                                     :class="imgLoaded ? '!opacity-100' : 'opacity-0'">
                             @else
                                 <div class="w-full h-full flex flex-col items-center justify-center gap-1.5 sm:gap-2 text-zinc-400">
@@ -222,11 +222,11 @@
                             <div class="absolute inset-0 bg-gradient-to-t from-zinc-950/65 via-transparent to-zinc-950/10"
                                 aria-hidden="true"></div>
                             <span
-                                class="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[70%] sm:max-w-[75%] truncate rounded-full border border-white/25 bg-zinc-950/45 px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[11px] font-medium text-white backdrop-blur-md">
+                                class="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[70%] sm:max-w-[75%] truncate rounded-full border border-white/25 bg-zinc-950/75 px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[11px] font-medium text-white">
                                 {{ $product['engine_name'] ?? 'Large Format' }}
                             </span>
                             <span
-                                class="absolute top-2 right-2 sm:top-3 sm:right-3 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/25 bg-zinc-950/40 text-white backdrop-blur-md transition-all duration-300 group-hover:border-accent group-hover:bg-accent"
+                                class="absolute top-2 right-2 sm:top-3 sm:right-3 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/25 bg-zinc-950/70 text-white transition-colors duration-200 group-hover:border-accent group-hover:bg-accent"
                                 aria-hidden="true">
                                 <i class="bi bi-arrow-up-right text-xs sm:text-sm"></i>
                             </span>
