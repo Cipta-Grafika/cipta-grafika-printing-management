@@ -17,6 +17,7 @@ use App\Http\Controllers\admin\EstimationCT;
 use App\Http\Controllers\admin\EstimatorCT;
 use App\Http\Controllers\admin\FinishingServiceCT;
 use App\Http\Controllers\admin\GallerySampleCT;
+use App\Http\Controllers\admin\CatalogChatAdminCT;
 use App\Http\Controllers\admin\LaminationCT;
 use App\Http\Controllers\admin\LaminationPricingRuleCT;
 use App\Http\Controllers\admin\MerchandiseEstimationCT;
@@ -42,6 +43,7 @@ use App\Http\Controllers\admin\VendorCT;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GetDataCT;
 use App\Http\Controllers\user\CatalogCT;
+use App\Http\Controllers\user\CatalogChatCT;
 use App\Http\Controllers\user\PosKioskCT;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -61,6 +63,16 @@ Route::get('/baskets', [CatalogCT::class, 'baskets'])->name('user_baskets');
 Route::get('/baskets/cetakia-customers', [CatalogCT::class, 'cetakiaCustomers'])->name('user_baskets_cetakia_customers');
 Route::post('/baskets/cetakia-quotations', [CatalogCT::class, 'sendQuotation'])->name('user_baskets_cetakia_quotation_store');
 Route::get('/baskets/csrf-token', [CatalogCT::class, 'csrfToken'])->name('user_baskets_csrf_token');
+
+Route::get('/catalog-chat/history', [CatalogChatCT::class, 'history'])
+    ->middleware('throttle:60,1')
+    ->name('catalog_chat_history');
+Route::post('/catalog-chat/ask', [CatalogChatCT::class, 'ask'])
+    ->middleware('throttle:25,1')
+    ->name('catalog_chat_ask');
+Route::post('/catalog-chat/reset', [CatalogChatCT::class, 'reset'])
+    ->middleware('throttle:20,1')
+    ->name('catalog_chat_reset');
 Route::get('/user/images/display/{id}', [CatalogCT::class, 'displayImage'])->name('user_display_image');
 Route::get('/user/images/gallery/{id}', [CatalogCT::class, 'galleryImage'])->name('user_gallery_image');
 Route::get('/user/products/filters', [CatalogCT::class, 'filters'])->name('user_products_filters');
@@ -426,6 +438,14 @@ Route::middleware('auth')->group(function () {
     Route::put('/admin/production-cost-finishing-potong/{id}/update', [ProductionCostFinishingCuttingCT::class, 'updatePotong'])->name('admin_update_pc_finishing_potong');
     Route::get('/admin/production-cost-finishing-potong/{id}/details', [ProductionCostFinishingCuttingCT::class, 'detailsPotong'])->name('admin_details_pc_finishing_potong');
     Route::delete('/admin/production-cost-finishing-potong/{id}/delete', [ProductionCostFinishingCuttingCT::class, 'destroyPotong'])->name('admin_destroy_pc_finishing_potong');
+
+    Route::get('/admin/catalog-chat', [CatalogChatAdminCT::class, 'index'])->name('admin_catalog_chat');
+    Route::get('/admin/catalog-chat/sessions/{id}/messages', [CatalogChatAdminCT::class, 'sessionMessages'])->name('admin_catalog_chat_session_messages');
+    Route::post('/admin/catalog-chat/intents', [CatalogChatAdminCT::class, 'storeIntent'])->name('admin_catalog_chat_intent_store');
+    Route::put('/admin/catalog-chat/intents/{id}', [CatalogChatAdminCT::class, 'updateIntent'])->name('admin_catalog_chat_intent_update');
+    Route::patch('/admin/catalog-chat/intents/{id}/toggle', [CatalogChatAdminCT::class, 'toggleIntent'])->name('admin_catalog_chat_intent_toggle');
+    Route::delete('/admin/catalog-chat/intents/{id}', [CatalogChatAdminCT::class, 'destroyIntent'])->name('admin_catalog_chat_intent_destroy');
+    Route::patch('/admin/catalog-chat/unmatched/{id}/resolve', [CatalogChatAdminCT::class, 'resolveUnmatched'])->name('admin_catalog_chat_unmatched_resolve');
 
     /*
     |--------------------------------------------------------------------------

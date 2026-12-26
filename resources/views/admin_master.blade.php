@@ -447,6 +447,10 @@
             'active' => 'users',
             'crumbs' => 'Management | Pengguna',
         ],
+        'admin_catalog_chat' => [
+            'active' => 'catalog-chat',
+            'crumbs' => 'Management | Monitoring Chat AI',
+        ],
 
         'admin_discounts' => [
             'active' => 'discount',
@@ -496,10 +500,14 @@
             'active' => 'dashboard',
             'crumbs' => 'Estimasi | Tambah Estimasi Cetak Brosur (Digital & Offset)',
         ],
-        'admin_create_calendar_estimation' => [
-            'active' => 'dashboard',
-            'crumbs' => 'Estimasi | Tambah Estimasi Cetak Kalender (Dinding & Meja)',
-        ],
+        'admin_create_calendar_estimation' => [
+
+            'active' => 'dashboard',
+
+            'crumbs' => 'Estimasi | Tambah Estimasi Cetak Kalender (Dinding & Meja)',
+
+        ],
+
         'admin_create_merchandise_estimation' => [
             'active' => 'dashboard',
             'crumbs' => 'Estimasi | Tambah Estimasi Merchandise & Custom Gift',
@@ -623,7 +631,8 @@
             lanyard_master: "{{ route('admin_lanyard_master') }}",
             merchandise_master: "{{ route('admin_merchandise_master') }}",
             nota_master: "{{ route('admin_nota_master') }}",
-            users: "{{ route('admin_users') }}"
+            users: "{{ route('admin_users') }}",
+            catalog_chat: "{{ route('admin_catalog_chat') }}"
         };
 
         window.appData = {

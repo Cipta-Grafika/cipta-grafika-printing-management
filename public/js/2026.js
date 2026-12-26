@@ -223,6 +223,17 @@
                                 <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
                             `,
                         },
+                        {
+                            key: "catalog-chat",
+                            text: "Monitoring Chat AI",
+                            href:
+                                window.adminRoutes && window.adminRoutes.catalog_chat
+                                    ? window.adminRoutes.catalog_chat
+                                    : "/admin/catalog-chat",
+                            icon: `
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                            `,
+                        },
                         // {
                         //     key: "roles-permissions",
                         //     text: "Peran & Hak Akses",
