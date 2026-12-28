@@ -26,11 +26,50 @@
                         <span class="text-accent">wujudkan</span> dengan kami.
                     </h1>
                     <p
-                        class="reveal d2 text-base md:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-xl mb-9">
-                        Mulai dari Cetak Lembaran (A3+), Spanduk &amp; Format Besar, Display Promosi (Brosur &amp; Kalender),
-                        Identitas Korporat, Formulir Administrasi, hingga Souvenir &amp; Merchandise—pilih material dan
-                        finishing sesuai kebutuhan, cek estimasi harga, lalu tambah ke keranjang atau ajukan penawaran resmi.
+                        class="reveal d2 text-base md:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-xl mb-7">
+                        Mulai dari spanduk &amp; banner, stiker label kemasan, brosur, kalender, kebutuhan kantor,
+                        hingga souvenir—pilih material dan finishing sesuai kebutuhan, cek estimasi harga, lalu tambah
+                        ke keranjang atau ajukan penawaran resmi.
                     </p>
+
+                    {{-- HERO SEARCH BAR ("Mau cetak apa?") --}}
+                    <form action="{{ route('user_products') }}" method="GET"
+                        class="reveal d2 max-w-xl mb-4">
+                        <div class="flex items-center gap-2 p-1.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:!border-white/25 shadow-lg shadow-zinc-900/5 dark:shadow-black/20 focus-within:border-accent dark:focus-within:!border-accent transition-colors">
+                            <span class="pl-3 text-zinc-400 dark:text-zinc-500 shrink-0" aria-hidden="true">
+                                <i class="bi bi-search text-base"></i>
+                            </span>
+                            <input type="text" name="q" autocomplete="off"
+                                placeholder="Mau cetak apa? (spanduk, stiker kemasan, nota...)"
+                                aria-label="Mau cetak apa?"
+                                class="w-full bg-transparent py-2.5 px-1 text-sm text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none">
+                            <button type="submit"
+                                class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-zinc-900 dark:bg-accent text-white font-semibold px-4 sm:px-5 py-2.5 text-xs sm:text-sm hover:bg-zinc-700 dark:hover:brightness-110 transition cursor-pointer">
+                                <span>Cari</span>
+                                <i class="bi bi-arrow-right text-xs" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    {{-- POPULAR SEARCH CHIPS --}}
+                    <div class="reveal d3 flex flex-wrap items-center gap-2 mb-7">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mr-1">
+                            Populer:
+                        </span>
+                        @foreach ([
+                            ['label' => 'Spanduk', 'q' => 'spanduk'],
+                            ['label' => 'Stiker Kemasan', 'q' => 'stiker kemasan'],
+                            ['label' => 'Kartu Nama', 'q' => 'kartu nama'],
+                            ['label' => 'Buku Nota', 'q' => 'nota'],
+                            ['label' => 'Banner Berdiri', 'q' => 'banner'],
+                        ] as $pop)
+                            <a href="{{ route('user_products', ['q' => $pop['q']]) }}"
+                                class="px-3 py-1 rounded-full text-xs font-medium border border-zinc-300/90 dark:!border-white/25 bg-white/90 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-accent hover:text-accent dark:hover:!border-accent dark:hover:text-accent transition-colors">
+                                {{ $pop['label'] }}
+                            </a>
+                        @endforeach
+                    </div>
+
                     <div class="reveal d3 flex flex-wrap gap-4">
                         <a href="#products"
                             class="shimmer inline-flex items-center gap-2 bg-zinc-900 dark:bg-accent text-white font-semibold px-7 py-3.5 rounded-full shadow-lg shadow-zinc-900/10 dark:shadow-accent/20 hover:bg-zinc-700 dark:hover:brightness-110 transition text-sm">
@@ -128,56 +167,128 @@
     <!-- ═══ PRODUCTS ═══ -->
     <section id="products" class="py-24">
         <div class="max-w-6xl mx-auto px-6">
-            <div
-                class="reveal mb-14 grid gap-5 py-5 sm:grid-cols-3 sm:gap-0">
-                <div class="flex items-center gap-3 sm:pr-5">
+            <div class="reveal mb-12 grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
+                <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 shadow-sm">
                     <span
-                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
                         <i class="bi bi-grid-1x2 text-lg" aria-hidden="true"></i>
                     </span>
-                    <span>
+                    <div class="min-w-0">
                         <span
-                            class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-500">
+                            class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-400">
                             Pilihan produk
                         </span>
-                        <span class="mt-1 block text-sm font-semibold text-zinc-800 dark:text-zinc-100 leading-snug">
-                            Cetak Lembaran (A3+), Spanduk &amp; Format Besar, Display Promosi, Identitas Korporat, Formulir Administrasi &amp; Souvenir
+                        <span class="mt-0.5 block text-sm font-semibold text-zinc-800 dark:text-zinc-100 leading-snug">
+                            Lengkap untuk bisnis &amp; acara
                         </span>
-                    </span>
+                    </div>
                 </div>
-                <div class="flex items-center gap-3 sm:px-5">
+                <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 shadow-sm">
                     <span
-                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
                         <i class="bi bi-sliders text-lg" aria-hidden="true"></i>
                     </span>
-                    <span>
+                    <div class="min-w-0">
                         <span
-                            class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-500">
+                            class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-400">
                             Sesuai kebutuhan
                         </span>
-                        <span class="mt-1 block text-sm font-semibold text-zinc-800 dark:text-zinc-100">
+                        <span class="mt-0.5 block text-sm font-semibold text-zinc-800 dark:text-zinc-100 leading-snug">
                             Material &amp; finishing pilihan
                         </span>
-                    </span>
+                    </div>
                 </div>
-                <div class="flex items-center gap-3 sm:pl-5">
+                <div class="flex items-center gap-3.5 p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 shadow-sm">
                     <span
-                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent/10 text-accent">
+                        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
                         <i class="bi bi-calculator text-lg" aria-hidden="true"></i>
                     </span>
-                    <span>
+                    <div class="min-w-0">
                         <span
-                            class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-500">
+                            class="block text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-400 dark:text-zinc-400">
                             Lebih terencana
                         </span>
-                        <span class="mt-1 block text-sm font-semibold text-zinc-800 dark:text-zinc-100">
+                        <span class="mt-0.5 block text-sm font-semibold text-zinc-800 dark:text-zinc-100 leading-snug">
                             Cek estimasi sebelum pesan
                         </span>
-                    </span>
+                    </div>
                 </div>
             </div>
 
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14">
+            {{-- SHORTCUT KATEGORI RAMAH CUSTOMER --}}
+            <div class="reveal mb-10">
+                <div class="flex items-center justify-between gap-4 mb-4">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+                            Kategori Produk
+                        </p>
+                        <h2 class="font-display font-bold text-xl sm:text-2xl text-zinc-900 dark:text-white mt-0.5">
+                            Pilih sesuai kebutuhan cetak Anda
+                        </h2>
+                    </div>
+                    <a href="{{ route('user_products') }}"
+                        class="text-xs sm:text-sm font-semibold text-zinc-500 dark:text-zinc-400 hover:text-accent transition-colors shrink-0">
+                        Semua kategori →
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    @foreach ([
+                        ['slug' => 'spanduk-banner', 'title' => 'Spanduk & Banner', 'sub' => 'Spanduk, X-Banner, Roll Up', 'icon' => 'bi-easel2'],
+                        ['slug' => 'stiker-label', 'title' => 'Stiker & Label', 'sub' => 'Chromo, Vinyl, Kemasan', 'icon' => 'bi-tags'],
+                        ['slug' => 'brosur-promosi', 'title' => 'Brosur & Promosi', 'sub' => 'Brosur, Poster, Menu', 'icon' => 'bi-megaphone'],
+                        ['slug' => 'buku-kalender', 'title' => 'Buku & Kalender', 'sub' => 'Kalender, Skripsi, Modul', 'icon' => 'bi-journal-bookmark'],
+                        ['slug' => 'kebutuhan-kantor', 'title' => 'Kebutuhan Kantor', 'sub' => 'Kartu Nama, Nota, ID Card', 'icon' => 'bi-briefcase'],
+                        ['slug' => 'souvenir-display', 'title' => 'Souvenir & Display', 'sub' => 'Akrilik, Plakat, Mug, Ganci', 'icon' => 'bi-award'],
+                    ] as $catShortcut)
+                        <a href="{{ route('user_products', ['collection' => $catShortcut['slug']]) }}"
+                            class="group flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10 hover:border-accent dark:hover:border-accent shadow-sm hover:-translate-y-0.5 transition-all duration-200">
+                            <span class="w-10 h-10 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-3 group-hover:bg-accent group-hover:text-white transition-colors">
+                                <i class="bi {{ $catShortcut['icon'] }} text-lg" aria-hidden="true"></i>
+                            </span>
+                            <div>
+                                <p class="font-display font-bold text-xs sm:text-sm text-zinc-900 dark:text-white group-hover:text-accent transition-colors">
+                                    {{ $catShortcut['title'] }}
+                                </p>
+                                <p class="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 line-clamp-1">
+                                    {{ $catShortcut['sub'] }}
+                                </p>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- KOLEKSI SESUAI KEBUTUHAN --}}
+            <div class="reveal mb-14 p-4 sm:p-5 rounded-2xl bg-zinc-100/80 dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="shrink-0">
+                        <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
+                            Koleksi Pilihan
+                        </p>
+                        <p class="text-sm font-bold text-zinc-900 dark:text-white">
+                            Cepat temukan paket kebutuhan Anda
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                        @foreach ([
+                            ['slug' => 'terlaris', 'label' => 'Terlaris', 'icon' => 'bi-fire'],
+                            ['slug' => 'cetak-cepat', 'label' => 'Cetak Cepat', 'icon' => 'bi-lightning-charge'],
+                            ['slug' => 'umkm', 'label' => 'Kebutuhan UMKM', 'icon' => 'bi-shop'],
+                            ['slug' => 'perusahaan', 'label' => 'Kebutuhan Perusahaan', 'icon' => 'bi-building'],
+                            ['slug' => 'event', 'label' => 'Kebutuhan Event', 'icon' => 'bi-calendar-event'],
+                        ] as $col)
+                            <a href="{{ route('user_products', ['collection' => $col['slug']]) }}"
+                                class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200/90 dark:border-white/10 hover:border-accent dark:hover:border-accent text-xs font-semibold text-zinc-800 dark:text-zinc-100 hover:text-accent dark:hover:text-accent shadow-xs transition-colors">
+                                <i class="bi {{ $col['icon'] }} text-accent" aria-hidden="true"></i>
+                                <span>{{ $col['label'] }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
                 <div>
                     <p class="reveal text-xs font-medium text-accent tracking-widest uppercase mb-3">PALING SERING DICETAK
                     </p>
@@ -194,6 +305,29 @@
             <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
 
                 @forelse ($products as $product)
+                    @php
+                        $pMeta = strtolower(trim(($product['title'] ?? '') . ' ' . ($product['category_name'] ?? '') . ' ' . ($product['engine_name'] ?? '')));
+                        $friendlyCat = 'Souvenir & Display';
+                        if (str_contains($pMeta, 'stiker') || str_contains($pMeta, 'sticker') || str_contains($pMeta, 'label')) {
+                            $friendlyCat = 'Stiker & Label';
+                        } elseif (str_contains($pMeta, 'kalender') || str_contains($pMeta, 'skripsi') || str_contains($pMeta, 'makalah') || str_contains($pMeta, 'print dokumen')) {
+                            $friendlyCat = 'Buku & Kalender';
+                        } elseif (str_contains($pMeta, 'kartu nama') || str_contains($pMeta, 'map folder') || str_contains($pMeta, 'nota') || str_contains($pMeta, 'id card') || str_contains($pMeta, 'kartu pvc') || str_contains($pMeta, 'lanyard') || str_contains($pMeta, 'papan nama')) {
+                            $friendlyCat = 'Kebutuhan Kantor';
+                        } elseif (str_contains($pMeta, 'brosur') || str_contains($pMeta, 'flyer') || str_contains($pMeta, 'poster') || str_contains($pMeta, 'menu resto')) {
+                            $friendlyCat = 'Brosur & Promosi';
+                        } elseif (str_contains($pMeta, 'outdoor') || str_contains($pMeta, 'indoor') || str_contains($pMeta, 'banner') || str_contains($pMeta, 'door frame') || str_contains($pMeta, 'roll up') || str_contains($pMeta, 'large format')) {
+                            $friendlyCat = 'Spanduk & Banner';
+                        }
+
+                        $rawCat = trim((string) ($product['category_name'] ?? ''));
+                        $rawCatLower = strtolower($rawCat);
+                        if ($rawCat === '' || $rawCatLower === 'display' || $rawCatLower === 'souvenir' || str_contains($rawCatLower, 'pvc') || str_contains($rawCatLower, 'art carton')) {
+                            $friendlySub = $friendlyCat;
+                        } else {
+                            $friendlySub = $rawCat;
+                        }
+                    @endphp
                     <article
                         class="project-card group flex h-full flex-col rounded-xl sm:rounded-2xl overflow-hidden bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 shadow-sm hover:-translate-y-1 hover:border-accent dark:hover:!border-accent hover:shadow-xl hover:shadow-zinc-900/10 dark:hover:shadow-black/30 transition-[transform,box-shadow,border-color] duration-200">
                         <a href="{{ $product['url'] }}"
@@ -223,7 +357,7 @@
                                 aria-hidden="true"></div>
                             <span
                                 class="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[70%] sm:max-w-[75%] truncate rounded-full border border-white/25 bg-zinc-950/75 px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[11px] font-medium text-white">
-                                {{ $product['engine_name'] ?? 'Large Format' }}
+                                {{ $friendlyCat }}
                             </span>
                             <span
                                 class="absolute top-2 right-2 sm:top-3 sm:right-3 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/25 bg-zinc-950/70 text-white transition-colors duration-200 group-hover:border-accent group-hover:bg-accent"
@@ -231,7 +365,7 @@
                                 <i class="bi bi-arrow-up-right text-xs sm:text-sm"></i>
                             </span>
                             <span class="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 truncate text-[10.5px] sm:text-xs font-medium text-white/90">
-                                {{ $product['category_name'] }}
+                                {{ $friendlySub }}
                             </span>
                         </a>
 
@@ -258,8 +392,8 @@
                             <div class="mt-auto border-t border-zinc-100 dark:border-zinc-800 pt-2.5 sm:pt-4">
                                 <a href="{{ $product['url'] }}"
                                     class="inline-flex w-full items-center justify-between text-[11px] sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200 group-hover:text-accent transition-colors">
-                                    <span class="sm:hidden">Lihat detail</span>
-                                    <span class="hidden sm:inline">Lihat detail produk</span>
+                                    <span class="sm:hidden">Hitung Harga</span>
+                                    <span class="hidden sm:inline">Lihat &amp; Hitung Harga</span>
                                     <span
                                         class="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors group-hover:bg-accent/10 group-hover:text-accent shrink-0"
                                         aria-hidden="true">

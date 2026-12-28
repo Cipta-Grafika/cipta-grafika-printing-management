@@ -108,19 +108,20 @@
                                                 transition-all duration-200
                                                 hover:bg-zinc-100
                                                 dark:hover:bg-white/5"
-                                            :class="printType === 'all'
+                                            :class="printType === 'all' && activeCollection === ''
                                                 ? 'bg-accent/10 border-accent/25 dark:bg-accent/10 dark:border-accent/25' :
-                                                ''">
+                                                ''"
+                                            @click="activeCollection = ''; printType = 'all'; selectedCategories = []; resetPagination();">
 
                                             <input type="radio" name="printType" value="all" x-model="printType"
                                                 class="sr-only">
 
                                             <!-- CUSTOM RADIO -->
                                             <div class="w-5 h-5 shrink-0 rounded-full border-2 flex items-center justify-center transition-all duration-200"
-                                                :class="printType === 'all'
+                                                :class="printType === 'all' && activeCollection === ''
                                                     ? 'border-accent bg-white dark:bg-zinc-950' :
                                                     'border-zinc-300 bg-white dark:border-zinc-600 dark:bg-zinc-900'">
-                                                <span x-show="printType === 'all'"
+                                                <span x-show="printType === 'all' && activeCollection === ''"
                                                     class="h-2.5 w-2.5 rounded-full bg-accent shadow-sm shadow-accent/40"></span>
                                             </div>
 
@@ -130,7 +131,7 @@
                                                     transition-colors duration-200
                                                     group-hover:text-zinc-900
                                                     dark:group-hover:text-white"
-                                                :class="printType === 'all'
+                                                :class="printType === 'all' && activeCollection === ''
                                                     ?
                                                     'font-semibold text-zinc-900 dark:text-white' :
                                                     ''">
@@ -153,7 +154,7 @@
                                                     ''">
 
                                                 <input type="radio" name="printType" :value="engine.id"
-                                                    x-model="printType" class="sr-only">
+                                                    x-model="printType" @change="activeCollection = ''" class="sr-only">
 
                                                 <!-- CUSTOM RADIO -->
                                                 <div class="w-5 h-5 shrink-0 rounded-full border-2 flex items-center justify-center transition-all duration-200"
@@ -213,10 +214,10 @@
                                     :aria-expanded="filterOpen.toString()">
                                     <i class="bi bi-sliders2-vertical" aria-hidden="true"></i>
                                     <span>Filter</span>
-                                    <span x-show="printType !== 'all' || selectedCategories.length > 0"
+                                    <span x-show="printType !== 'all' || selectedCategories.length > 0 || activeCollection !== ''"
                                         x-cloak
                                         class="flex min-w-5 h-5 items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold text-zinc-900"
-                                        x-text="Number(printType !== 'all') + selectedCategories.length">
+                                        x-text="Number(printType !== 'all') + selectedCategories.length + Number(activeCollection !== '')">
                                     </span>
                                 </button>
                             </div>
@@ -256,17 +257,85 @@
                             </div>
                         </div>
 
+                        <!-- HORIZONTAL CATEGORY & COLLECTION TABS (MOBILE SWIPE + DESKTOP WRAP) -->
+                        <style>
+                            .cg-no-scrollbar::-webkit-scrollbar { display: none; }
+                            .cg-no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+                        </style>
+                        <div class="mb-4 p-3 sm:p-4 rounded-2xl bg-zinc-50/90 dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 shadow-sm space-y-3">
+                            <div class="flex items-center gap-2 overflow-x-auto sm:flex-wrap sm:overflow-visible cg-no-scrollbar">
+                                <button type="button" @click="activeCollection = ''; printType = 'all'; selectedCategories = []; resetPagination();"
+                                    :class="activeCollection === '' && printType === 'all' && selectedCategories.length === 0
+                                        ? 'bg-zinc-900 dark:bg-accent text-white border-zinc-900 dark:border-accent shadow-sm'
+                                        : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border-zinc-200/90 dark:!border-white/15 hover:border-accent dark:hover:!border-accent'"
+                                    class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer">
+                                    <span>Semua</span>
+                                </button>
+                                @foreach ([
+                                    ['slug' => 'spanduk-banner', 'label' => 'Spanduk & Banner', 'icon' => 'bi-easel2'],
+                                    ['slug' => 'stiker-label', 'label' => 'Stiker & Label', 'icon' => 'bi-tags'],
+                                    ['slug' => 'brosur-promosi', 'label' => 'Brosur & Promosi', 'icon' => 'bi-megaphone'],
+                                    ['slug' => 'buku-kalender', 'label' => 'Buku & Kalender', 'icon' => 'bi-journal-bookmark'],
+                                    ['slug' => 'kebutuhan-kantor', 'label' => 'Kebutuhan Kantor', 'icon' => 'bi-briefcase'],
+                                    ['slug' => 'souvenir-display', 'label' => 'Souvenir & Display', 'icon' => 'bi-award'],
+                                ] as $catTab)
+                                    <button type="button" @click="selectCollection('{{ $catTab['slug'] }}')"
+                                        :class="activeCollection === '{{ $catTab['slug'] }}'
+                                            ? 'bg-zinc-900 dark:bg-accent text-white border-zinc-900 dark:border-accent shadow-sm'
+                                            : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border-zinc-200/90 dark:!border-white/15 hover:border-accent dark:hover:!border-accent'"
+                                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer">
+                                        <i class="bi {{ $catTab['icon'] }}" :class="activeCollection === '{{ $catTab['slug'] }}' ? 'text-white' : 'text-accent'" aria-hidden="true"></i>
+                                        <span>{{ $catTab['label'] }}</span>
+                                    </button>
+                                @endforeach
+                            </div>
+
+                            <div class="pt-2.5 border-t border-zinc-200/70 dark:border-white/10 flex items-center gap-1.5 overflow-x-auto sm:flex-wrap sm:overflow-visible cg-no-scrollbar">
+                                <span class="shrink-0 text-[10px] font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mr-1">
+                                    Koleksi:
+                                </span>
+                                @foreach ([
+                                    ['slug' => 'terlaris', 'label' => 'Terlaris', 'icon' => 'bi-fire'],
+                                    ['slug' => 'cetak-cepat', 'label' => 'Cetak Cepat', 'icon' => 'bi-lightning-charge'],
+                                    ['slug' => 'umkm', 'label' => 'UMKM', 'icon' => 'bi-shop'],
+                                    ['slug' => 'perusahaan', 'label' => 'Perusahaan', 'icon' => 'bi-building'],
+                                    ['slug' => 'event', 'label' => 'Event', 'icon' => 'bi-calendar-event'],
+                                ] as $colTab)
+                                    <button type="button" @click="selectCollection('{{ $colTab['slug'] }}')"
+                                        :class="activeCollection === '{{ $colTab['slug'] }}'
+                                            ? 'bg-accent/15 text-accent border-accent dark:!border-accent'
+                                            : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 border-zinc-200/80 dark:!border-white/15 hover:border-accent'"
+                                        class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-colors cursor-pointer">
+                                        <i class="bi {{ $colTab['icon'] }} text-accent text-[10px]" aria-hidden="true"></i>
+                                        <span>{{ $colTab['label'] }}</span>
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+
                         <!-- RESULT INFO -->
-                        <div class="flex items-center justify-between mb-6 border-b border-zinc-200/70 dark:border-white/10 px-1 py-3">
-                            <p class="text-sm text-zinc-500 dark:text-zinc-400">
-                                Menampilkan
-                                <span class="font-semibold text-zinc-900 dark:text-white" x-text="displayedProducts.length"></span>
-                                dari
-                                <span class="font-semibold text-zinc-900 dark:text-white" x-text="visibleProducts.length"></span> produk
-                            </p>
-                            <button x-show="search || printType !== 'all' || selectedCategories.length > 0"
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-6 border-b border-zinc-200/70 dark:border-white/10 px-1 py-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <p class="text-sm text-zinc-500 dark:text-zinc-400">
+                                    Menampilkan
+                                    <span class="font-semibold text-zinc-900 dark:text-white" x-text="displayedProducts.length"></span>
+                                    dari
+                                    <span class="font-semibold text-zinc-900 dark:text-white" x-text="visibleProducts.length"></span> produk
+                                </p>
+                                <button x-show="search.trim()" x-cloak type="button" @click="search = ''; resetPagination();"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/15 border border-accent/40 text-[11px] font-bold text-accent hover:bg-accent hover:text-white transition-colors cursor-pointer">
+                                    <span>Pencarian: &ldquo;<span x-text="search.trim()"></span>&rdquo;</span>
+                                    <i class="bi bi-x-lg text-[9px]" aria-hidden="true"></i>
+                                </button>
+                                <button x-show="activeCollectionLabel" x-cloak type="button" @click="activeCollection = ''; resetPagination();"
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/15 border border-accent/40 text-[11px] font-bold text-accent hover:bg-accent hover:text-white transition-colors cursor-pointer">
+                                    <span x-text="activeCollectionLabel"></span>
+                                    <i class="bi bi-x-lg text-[9px]" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                            <button x-show="search || printType !== 'all' || selectedCategories.length > 0 || activeCollection !== ''"
                                 x-cloak @click="resetFilter()"
-                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:opacity-70 transition-colors">
+                                class="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:opacity-70 transition-colors cursor-pointer">
                                 <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
                                 Hapus filter
                             </button>
@@ -348,7 +417,7 @@
                                             aria-hidden="true"></div>
                                         <span
                                             class="absolute top-2 left-2 sm:top-3 sm:left-3 max-w-[70%] sm:max-w-[75%] truncate rounded-full border border-white/25 bg-zinc-950/75 px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[11px] font-medium text-white"
-                                            x-text="p.type === 'corporate_id' ? 'Identitas Korporat' : (p.type === 'form_administrasi' ? 'Formulir Administrasi' : ((p.type === 'souvenir' || p.type === 'merchandise' || p.is_merchandise) ? 'Souvenir' : (p.type === 'display' ? 'Display' : (p.engine_name || 'Large Format'))))">
+                                            x-text="customerCategoryLabel(p)">
                                         </span>
                                         <span
                                             class="absolute top-2 right-2 sm:top-3 sm:right-3 flex h-7 w-7 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/25 bg-zinc-950/70 text-white transition-colors duration-200 group-hover:border-accent group-hover:bg-accent"
@@ -356,7 +425,7 @@
                                             <i class="bi bi-arrow-up-right text-xs sm:text-sm"></i>
                                         </span>
                                         <span class="absolute bottom-2 left-2 right-2 sm:bottom-3 sm:left-3 sm:right-3 truncate text-[10.5px] sm:text-xs font-medium text-white/90"
-                                            x-text="p.category_name">
+                                            x-text="customerSubLabel(p)">
                                         </span>
                                     </a>
 
@@ -392,8 +461,8 @@
                                         <div class="mt-auto border-t border-zinc-100 dark:border-zinc-800 pt-2.5 sm:pt-4">
                                             <a :href="p.url"
                                                 class="inline-flex w-full items-center justify-between text-[11px] sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200 group-hover:text-accent transition-colors">
-                                                <span class="sm:hidden">Lihat detail</span>
-                                                <span class="hidden sm:inline">Lihat detail produk</span>
+                                                <span class="sm:hidden">Hitung Harga</span>
+                                                <span class="hidden sm:inline">Lihat &amp; Hitung Harga</span>
                                                 <span
                                                     class="flex h-6 w-6 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 transition-colors group-hover:bg-accent/10 group-hover:text-accent shrink-0"
                                                     aria-hidden="true">
@@ -442,20 +511,42 @@
                         <!-- =========================
                             EMPTY STATE
                         ========================== -->
-                        <div x-show="!productsLoading && visibleProducts.length === 0" x-cloak class="text-center py-20">
-                            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400">
+                        <div x-show="!productsLoading && visibleProducts.length === 0" x-cloak class="text-center py-16 px-4">
+                            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:!border-white/15 flex items-center justify-center text-accent">
                                 <i class="bi bi-search text-2xl"></i>
                             </div>
                             <h3 class="font-display font-semibold text-lg text-zinc-900 dark:text-white mb-1">Produk tidak ditemukan</h3>
-                            <p class="text-zinc-400 text-sm max-w-sm mx-auto">
-                                Tidak ada produk yang sesuai dengan filter atau kata kunci pencarian Anda.
+                            <p class="text-zinc-500 dark:text-zinc-400 text-sm max-w-md mx-auto">
+                                Tidak ada produk yang sesuai dengan kata kunci atau filter Anda. Coba pilih kata kunci populer di bawah atau konsultasikan kebutuhan custom ke admin.
                             </p>
 
-                            <button @click="resetFilter()"
-                                class="mt-5 inline-flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-full bg-accent/10 text-accent hover:bg-accent/20 transition-colors">
-                                <i class="bi bi-arrow-counterclockwise"></i>
-                                Reset Filter
-                            </button>
+                            <div class="mt-5 flex flex-wrap items-center justify-center gap-2 max-w-md mx-auto">
+                                @foreach ([
+                                    ['label' => 'Spanduk', 'q' => 'spanduk'],
+                                    ['label' => 'Stiker Kemasan', 'q' => 'stiker kemasan'],
+                                    ['label' => 'Kartu Nama', 'q' => 'kartu nama'],
+                                    ['label' => 'Buku Nota', 'q' => 'nota'],
+                                    ['label' => 'Banner', 'q' => 'banner'],
+                                ] as $sug)
+                                    <button type="button" @click="resetFilter(); search = '{{ $sug['q'] }}';"
+                                        class="px-3 py-1.5 rounded-full text-xs font-semibold border border-zinc-200 dark:!border-white/20 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:border-accent hover:text-accent transition-colors cursor-pointer">
+                                        {{ $sug['label'] }}
+                                    </button>
+                                @endforeach
+                            </div>
+
+                            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                                <button @click="resetFilter()"
+                                    class="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-full bg-accent/15 text-accent hover:bg-accent hover:text-white transition-colors cursor-pointer">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                    Reset Filter
+                                </button>
+                                <a href="https://wa.me/6285212821022" target="_blank" rel="noopener"
+                                    class="inline-flex items-center gap-2 text-xs font-semibold px-4 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white transition-colors">
+                                    <i class="bi bi-whatsapp"></i>
+                                    Tanya Admin via WhatsApp
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>

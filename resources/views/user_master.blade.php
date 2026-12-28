@@ -2785,6 +2785,52 @@ summary
 
                 search: '',
 
+                activeCollection: '',
+
+                collectionLabels: {
+                    'spanduk-banner': 'Spanduk & Banner',
+                    'stiker-label': 'Stiker & Label',
+                    'brosur-promosi': 'Brosur & Promosi',
+                    'buku-kalender': 'Buku & Kalender',
+                    'kebutuhan-kantor': 'Kebutuhan Kantor',
+                    'souvenir-display': 'Souvenir & Display',
+                    'terlaris': 'Terlaris',
+                    'cetak-cepat': 'Cetak Cepat',
+                    'umkm': 'Kebutuhan UMKM',
+                    'perusahaan': 'Kebutuhan Perusahaan',
+                    'event': 'Kebutuhan Event'
+                },
+
+                get activeCollectionLabel() {
+                    return this.collectionLabels[this.activeCollection] || '';
+                },
+
+                selectCollection(slug) {
+                    this.printType = 'all';
+                    this.selectedCategories = [];
+                    this.activeCollection = (this.activeCollection === slug) ? '' : slug;
+                    this.resetPagination();
+                },
+
+                customerCategoryLabel(p) {
+                    const meta = `${p?.title || ''} ${p?.category_name || ''} ${p?.engine_name || ''}`.toLowerCase();
+                    if (meta.includes('stiker') || meta.includes('sticker') || meta.includes('label')) return 'Stiker & Label';
+                    if (meta.includes('kalender') || meta.includes('skripsi') || meta.includes('makalah') || meta.includes('print dokumen')) return 'Buku & Kalender';
+                    if (meta.includes('kartu nama') || meta.includes('map folder') || meta.includes('nota') || meta.includes('id card') || meta.includes('kartu pvc') || meta.includes('lanyard') || meta.includes('papan nama')) return 'Kebutuhan Kantor';
+                    if (meta.includes('brosur') || meta.includes('flyer') || meta.includes('poster') || meta.includes('menu resto')) return 'Brosur & Promosi';
+                    if (meta.includes('outdoor') || meta.includes('indoor') || meta.includes('banner') || meta.includes('door frame') || meta.includes('roll up') || meta.includes('large format')) return 'Spanduk & Banner';
+                    return 'Souvenir & Display';
+                },
+
+                customerSubLabel(p) {
+                    const raw = String(p?.category_name || '').trim();
+                    const low = raw.toLowerCase();
+                    if (!raw || low === 'display' || low === 'souvenir' || low.includes('pvc') || low.includes('art carton')) {
+                        return this.customerCategoryLabel(p);
+                    }
+                    return raw;
+                },
+
                 engines: [],
 
                 categories: [],
@@ -2924,17 +2970,71 @@ summary
 
 
                         /* =========================
+                          FILTER KOLEKSI / KATEGORI HALAMAN UTAMA
+                        ========================== */
+
+                        const titleLower = (project.title || '').toLowerCase();
+                        const catLower = (project.category_name || '').toLowerCase();
+                        const engineLower = (project.engine_name || '').toLowerCase();
+                        const combinedMeta = `${titleLower} ${catLower} ${engineLower}`;
+
+                        let matchCollection = true;
+                        if (this.activeCollection) {
+                            const colMap = {
+                                'spanduk-banner': ['outdoor', 'indoor', 'banner', 'door frame', 'roll up', 'large format'],
+                                'stiker-label': ['stiker', 'sticker', 'label'],
+                                'brosur-promosi': ['brosur', 'flyer', 'poster', 'menu resto'],
+                                'buku-kalender': ['kalender', 'skripsi', 'makalah', 'print dokumen'],
+                                'kebutuhan-kantor': ['kartu nama', 'map folder', 'nota', 'id card', 'kartu pvc', 'lanyard', 'papan nama'],
+                                'souvenir-display': ['akrilik', 'gantungan kunci', 'plakat', 'mug'],
+                                'terlaris': ['kartu nama', 'stiker', 'brosur', 'x-banner', 'roll up', 'nota', 'lanyard', 'outdoor'],
+                                'cetak-cepat': ['kartu nama', 'poster', 'menu resto', 'stiker', 'print dokumen', 'foto studio', 'x-banner'],
+                                'umkm': ['stiker', 'menu resto', 'brosur', 'kartu nama', 'nota', 'mug', 'x-banner'],
+                                'perusahaan': ['kartu nama', 'map folder', 'nota', 'id card', 'lanyard', 'papan nama', 'kalender', 'plakat'],
+                                'event': ['outdoor', 'indoor', 'x-banner', 'y-banner', 'roll up', 'door frame', 'lanyard', 'id card', 'brosur', 'plakat', 'gantungan kunci']
+                            };
+                            const terms = colMap[this.activeCollection] || [];
+                            matchCollection = terms.length === 0 || terms.some(t => combinedMeta.includes(t));
+                        }
+
+                        /* =========================
                           FILTER SEARCH
-                          (judul, kategori, nama mesin)
+                          (mendukung multi-kata & sinonim bahasa customer)
                         ========================== */
 
                         const search = this.search.toLowerCase().trim();
+                        let matchSearch = true;
 
-                        const matchSearch =
-                            search === '' ||
-                            project.title.toLowerCase().includes(search) ||
-                            project.category_name.toLowerCase().includes(search) ||
-                            (project.engine_name ?? '').toLowerCase().includes(search);
+                        if (search !== '') {
+                            const synonymMap = {
+                                'spanduk': ['spanduk', 'outdoor', 'indoor', 'large format', 'baliho'],
+                                'baliho': ['outdoor', 'indoor', 'large format'],
+                                'banner': ['banner', 'roll up', 'door frame', 'outdoor', 'indoor'],
+                                'xbanner': ['x-banner'],
+                                'rollup': ['roll up'],
+                                'stiker': ['stiker', 'sticker'],
+                                'bon': ['nota'],
+                                'kwitansi': ['nota'],
+                                'faktur': ['nota'],
+                                'ganci': ['gantungan kunci'],
+                                'skripsi': ['skripsi', 'print dokumen'],
+                                'compro': ['brosur', 'map folder', 'print dokumen'],
+                                'company profile': ['brosur', 'map folder', 'print dokumen']
+                            };
+
+                            if (combinedMeta.includes(search)) {
+                                matchSearch = true;
+                            } else if (synonymMap[search]) {
+                                matchSearch = synonymMap[search].some(s => combinedMeta.includes(s));
+                            } else {
+                                const words = search.split(/\s+/).filter(w => w.length > 0);
+                                matchSearch = words.every(w => {
+                                    if (combinedMeta.includes(w)) return true;
+                                    if (synonymMap[w]) return synonymMap[w].some(s => combinedMeta.includes(s));
+                                    return false;
+                                });
+                            }
+                        }
 
 
                         /* =========================
@@ -2943,6 +3043,7 @@ summary
                         return (
                             matchPrintType &&
                             matchCategory &&
+                            matchCollection &&
                             matchSearch
                         );
                     });
@@ -2983,6 +3084,7 @@ summary
                     this.printType = 'all';
                     this.selectedCategories = [];
                     this.search = '';
+                    this.activeCollection = '';
                     this.resetPagination();
                 },
 
@@ -2993,11 +3095,23 @@ summary
 
                 init() {
 
+                    /* READ URL QUERY PARAMS FROM HOMEPAGE / EXTERNAL LINKS */
+                    try {
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const qParam = urlParams.get('q');
+                        const colParam = urlParams.get('collection');
+                        const ptParam = urlParams.get('printType');
+                        if (qParam) this.search = qParam;
+                        if (colParam) this.activeCollection = colParam;
+                        if (ptParam) this.printType = ptParam;
+                    } catch (e) {}
+
                     /* WATCHERS UNTUK RESET PAGINATION SAAT FILTER BERUBAH */
                     if (typeof this.$watch === 'function') {
                         this.$watch('search', () => this.resetPagination());
                         this.$watch('printType', () => this.resetPagination());
                         this.$watch('selectedCategories', () => this.resetPagination());
+                        this.$watch('activeCollection', () => this.resetPagination());
                     }
 
                     /* =========================
