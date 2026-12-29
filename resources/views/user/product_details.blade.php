@@ -2542,7 +2542,7 @@
                             </div>
                             <div x-show="feedback.waUrl" class="rounded-lg bg-emerald-100/80 dark:bg-emerald-500/20 border border-emerald-300/80 dark:border-emerald-400/30 p-2.5 space-y-2">
                                 <p class="text-[11px] leading-snug text-emerald-900 dark:text-emerald-100">
-                                    <strong class="font-bold">Langkah Selanjutnya (Disarankan):</strong> Silakan kirim konfirmasi ke WhatsApp Admin Cipta Grafika PWK agar penawaran Anda segera dicek dan diproses.
+                                    <strong class="font-bold">Langkah Selanjutnya (Disarankan):</strong> Silakan kirim konfirmasi ke WhatsApp Admin Cipta Grafika PWK agar penawaran Anda segera dicek dan diproses. Jika Anda langsung membayar via <strong>Transfer Bank / QRIS</strong>, mohon sertakan juga <strong>bukti pembayarannya</strong>.
                                 </p>
                                 <a :href="feedback.waUrl" target="_blank" rel="noopener noreferrer"
                                     class="w-full py-2.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-md shadow-emerald-600/20">
@@ -5859,5 +5859,127 @@
                 }
             };
         }
+    </script>
+
+    {{-- MOBILE STICKY BOTTOM SUMMARY BAR (P2 · POIN 06) --}}
+    <style>
+        @media (max-width: 1023px) {
+            body.cg-mobile-bar-visible #catalogChatWidget {
+                bottom: 5.75rem !important;
+                transition: bottom 0.22s ease;
+            }
+        }
+    </style>
+
+    <div id="cgMobileEstimatorBar"
+        class="lg:hidden fixed bottom-3 inset-x-3 z-[65] rounded-2xl px-3.5 py-2.5 bg-white/95 dark:bg-[#0b162c]/95 backdrop-blur-lg border border-zinc-200/90 dark:border-[#2e4c84] shadow-[0_12px_32px_rgba(11,22,44,0.18)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.5)] transition-all duration-200 translate-y-full opacity-0 pointer-events-none">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-accent/15 border border-accent/35 text-accent flex items-center justify-center shrink-0">
+                    <i class="bi bi-calculator-fill text-sm" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-slate-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                        <span class="truncate">Estimasi Harga</span>
+                    </p>
+                    <p id="cgMobileStickyPrice" class="text-[15px] sm:text-lg font-extrabold text-zinc-900 dark:text-white truncate leading-tight">
+                        Rp 0
+                    </p>
+                </div>
+            </div>
+            <button type="button" id="cgMobileStickyCta"
+                class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0b162c] hover:bg-[#16294d] dark:bg-accent dark:hover:brightness-110 text-white text-xs font-bold shadow-md shadow-zinc-900/15 dark:shadow-accent/25 active:scale-[0.97] transition cursor-pointer">
+                <i class="bi bi-bag-check-fill text-accent dark:text-white text-xs" aria-hidden="true"></i>
+                <span>Lanjut Pesan</span>
+                <i class="bi bi-chevron-down text-[11px]" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const bar = document.getElementById('cgMobileEstimatorBar');
+            const priceOut = document.getElementById('cgMobileStickyPrice');
+            const ctaBtn = document.getElementById('cgMobileStickyCta');
+            if (!bar || !priceOut || !ctaBtn) return;
+
+            const PRICE_SELECTOR = '#estimateGrandTotal, [id$="EstimateGrandTotal"], [id$="TotalPrice"]';
+            let activePriceEl = null;
+            let observer = null;
+            let intersectionObserver = null;
+            let summaryVisibleInViewport = false;
+
+            function findVisiblePriceEl() {
+                const candidates = document.querySelectorAll(PRICE_SELECTOR);
+                for (const el of candidates) {
+                    if (el.offsetParent !== null) {
+                        return el;
+                    }
+                }
+                return null;
+            }
+
+            function updateBarVisibility() {
+                const isMobile = window.innerWidth < 1024;
+                const shouldShow = isMobile && !!activePriceEl && !summaryVisibleInViewport;
+                if (shouldShow) {
+                    bar.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+                    document.body.classList.add('cg-mobile-bar-visible');
+                } else {
+                    bar.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+                    document.body.classList.remove('cg-mobile-bar-visible');
+                }
+            }
+
+            function syncPriceText() {
+                if (!activePriceEl) {
+                    activePriceEl = findVisiblePriceEl();
+                    if (activePriceEl) bindObservers(activePriceEl);
+                }
+                if (activePriceEl) {
+                    const txt = (activePriceEl.textContent || '').trim();
+                    priceOut.textContent = txt || 'Rp 0';
+                }
+                updateBarVisibility();
+            }
+
+            function bindObservers(el) {
+                if (observer) observer.disconnect();
+                if (intersectionObserver) intersectionObserver.disconnect();
+
+                observer = new MutationObserver(() => {
+                    const txt = (el.textContent || '').trim();
+                    priceOut.textContent = txt || 'Rp 0';
+                });
+                observer.observe(el, { childList: true, characterData: true, subtree: true });
+
+                if ('IntersectionObserver' in window) {
+                    intersectionObserver = new IntersectionObserver((entries) => {
+                        summaryVisibleInViewport = entries.some(e => e.isIntersecting);
+                        updateBarVisibility();
+                    }, { threshold: 0.15 });
+                    intersectionObserver.observe(el);
+                }
+            }
+
+            ctaBtn.addEventListener('click', function() {
+                const target = activePriceEl || findVisiblePriceEl();
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            });
+
+            window.addEventListener('resize', updateBarVisibility, { passive: true });
+            document.addEventListener('click', () => setTimeout(syncPriceText, 60), { passive: true });
+            document.addEventListener('input', () => setTimeout(syncPriceText, 60), { passive: true });
+            document.addEventListener('change', () => setTimeout(syncPriceText, 60), { passive: true });
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => setTimeout(syncPriceText, 120));
+            } else {
+                setTimeout(syncPriceText, 120);
+            }
+        })();
     </script>
 @endsection

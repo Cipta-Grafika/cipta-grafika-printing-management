@@ -82,6 +82,25 @@
         </div>
     </div>
 
+    {{-- Pengingat Kirim Bukti Pembayaran ke WhatsApp Admin --}}
+    <div class="rounded-xl border border-amber-300/80 dark:border-amber-500/35 bg-amber-50/90 dark:bg-amber-500/10 p-3 flex items-start gap-2.5">
+        <i class="bi bi-whatsapp text-emerald-600 dark:text-emerald-400 text-sm mt-0.5 shrink-0" aria-hidden="true"></i>
+        <div class="min-w-0 flex-1 space-y-1">
+            <p class="text-[11px] font-extrabold text-amber-900 dark:text-amber-200 leading-snug">
+                Konfirmasi Bukti Pembayaran (Transfer / QRIS)
+            </p>
+            <p class="text-[10.5px] text-amber-800/95 dark:text-amber-100/90 leading-relaxed">
+                Jika Anda langsung melakukan pembayaran melalui <strong>Transfer Bank</strong> atau <strong>QRIS</strong>, disarankan segera <strong>mengirim bukti pembayaran ke WhatsApp Admin</strong> agar transaksi terverifikasi dan pesanan diproses lebih cepat.
+            </p>
+            <a href="https://wa.me/6285212821022?text={{ rawurlencode('Halo Admin Cipta Grafika PWK, saya ingin mengirimkan bukti pembayaran (Transfer Bank / QRIS) untuk pesanan/penawaran saya.') }}"
+                target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 mt-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10.5px] font-bold transition shadow-xs">
+                <i class="bi bi-whatsapp"></i>
+                <span>Kirim Bukti Pembayaran ke WA</span>
+            </a>
+        </div>
+    </div>
+
     {{-- Modal Zoom QRIS HD --}}
     <div x-show="qrisModalOpen" x-cloak @click.self="qrisModalOpen = false"
         class="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">

@@ -270,7 +270,7 @@
                             Cepat temukan paket kebutuhan Anda
                         </p>
                     </div>
-                    <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                    <div class="flex flex-wrap items-center gap-2">
                         @foreach ([
                             ['slug' => 'terlaris', 'label' => 'Terlaris', 'icon' => 'bi-fire'],
                             ['slug' => 'cetak-cepat', 'label' => 'Cetak Cepat', 'icon' => 'bi-lightning-charge'],
