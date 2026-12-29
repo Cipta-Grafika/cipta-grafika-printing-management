@@ -117,6 +117,7 @@ class CatalogCT extends Controller
                         'title'         => 'Akrilik UV',
                         'category_name' => 'Souvenir',
                         'engine_name'   => 'Souvenir',
+                        'starting_price'=> $this->resolveValidStartingPrice('Akrilik UV'),
                         'length'        => $length,
                         'width'         => $width,
                         'desc'          => 'Souvenir · Standee & Cetak Akrilik UV',
@@ -134,6 +135,7 @@ class CatalogCT extends Controller
                         'title'         => 'Gantungan Kunci Custom',
                         'category_name' => 'Souvenir',
                         'engine_name'   => 'Souvenir',
+                        'starting_price'=> $this->resolveValidStartingPrice('Gantungan Kunci Custom'),
                         'length'        => $length,
                         'width'         => $width,
                         'desc'          => 'Souvenir · Acrylic 1/2 Muka & Plastik',
@@ -154,6 +156,7 @@ class CatalogCT extends Controller
                 'title'         => $row->display_name,
                 'category_name' => $isMerchandise ? 'Souvenir' : $row->category_name,
                 'engine_name'   => $isMerchandise ? 'Souvenir' : $row->engine_name,
+                'starting_price'=> $this->resolveValidStartingPrice((string) $row->display_name),
                 'length'        => $length,
                 'width'         => $width,
                 'desc'          => $desc,
@@ -549,6 +552,7 @@ class CatalogCT extends Controller
                         'title'         => 'Akrilik UV',
                         'category_name' => 'Souvenir',
                         'engine_name'   => 'Souvenir',
+                        'starting_price'=> $this->resolveValidStartingPrice('Akrilik UV'),
                         'desc'          => 'Souvenir · Standee & Cetak Akrilik UV',
                         'cover_url'     => $coverUrl,
                         'url'           => route('user_product_details', [
@@ -566,6 +570,7 @@ class CatalogCT extends Controller
                         'title'         => 'Gantungan Kunci Custom',
                         'category_name' => 'Souvenir',
                         'engine_name'   => 'Souvenir',
+                        'starting_price'=> $this->resolveValidStartingPrice('Gantungan Kunci Custom'),
                         'desc'          => 'Souvenir · Acrylic 1/2 Muka & Plastik',
                         'cover_url'     => $coverUrl,
                         'url'           => route('user_product_details', [
@@ -586,6 +591,7 @@ class CatalogCT extends Controller
                 'title'         => $row->display_name,
                 'category_name' => $productCategoryLabel,
                 'engine_name'   => $isMerchandise ? $productCategoryLabel : $row->engine_name,
+                'starting_price'=> $this->resolveValidStartingPrice((string) $row->display_name),
                 'desc'          => $desc,
                 'cover_url'     => $coverUrl,
                 'url'           => route('user_product_details', [
@@ -708,6 +714,19 @@ class CatalogCT extends Controller
     public function products()
     {
         return view('user.products');
+    }
+
+    private function resolveValidStartingPrice(string $title): ?int
+    {
+        $t = strtolower(trim($title));
+        if (str_contains($t, 'akrilik uv')) return 8000;
+        if (str_contains($t, 'lanyard')) return 24000;
+        if (str_contains($t, 'mug')) return 26000;
+        if (str_contains($t, 'kartu pvc') || str_contains($t, 'id card')) return 10000;
+        if (str_contains($t, 'papan nama') || str_contains($t, 'name tag')) return 35000;
+        if (str_contains($t, 'plakat')) return 210000;
+        if (str_contains($t, 'buku nota')) return 329000;
+        return null;
     }
 
     private function getSafeCetakiaSalesUsers(): array

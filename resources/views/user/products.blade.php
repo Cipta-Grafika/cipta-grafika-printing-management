@@ -453,9 +453,26 @@
                                         <!-- DESCRIPTION -->
                                         <p class="flex-1 text-[11px] sm:text-sm
                                                 text-zinc-500 dark:text-zinc-400
-                                                leading-relaxed mb-3 sm:mb-5 line-clamp-2"
+                                                leading-relaxed mb-2.5 sm:mb-4 line-clamp-2"
                                             x-text="p.desc">
                                         </p>
+
+                                        <!-- STARTING PRICE / ESTIMATOR LABEL -->
+                                        <div class="mb-2.5 sm:mb-3 flex items-baseline justify-between gap-2">
+                                            <template x-if="Number(p.starting_price || 0) > 0">
+                                                <span class="contents">
+                                                    <span class="text-[10px] sm:text-[11px] font-medium text-zinc-400 dark:text-zinc-400 shrink-0">Mulai dari</span>
+                                                    <span class="text-xs sm:text-sm font-extrabold text-accent truncate"
+                                                        x-text="'Rp ' + new Intl.NumberFormat('id-ID').format(Number(p.starting_price))"></span>
+                                                </span>
+                                            </template>
+                                            <template x-if="!(Number(p.starting_price || 0) > 0)">
+                                                <span class="contents">
+                                                    <span class="text-[10px] sm:text-[11px] font-medium text-zinc-400 dark:text-zinc-400 shrink-0">Estimasi</span>
+                                                    <span class="text-[10.5px] sm:text-xs font-semibold text-zinc-600 dark:text-zinc-300 truncate">Sesuai ukuran &amp; bahan</span>
+                                                </span>
+                                            </template>
+                                        </div>
 
                                         <!-- FOOTER -->
                                         <div class="mt-auto border-t border-zinc-100 dark:border-zinc-800 pt-2.5 sm:pt-4">
