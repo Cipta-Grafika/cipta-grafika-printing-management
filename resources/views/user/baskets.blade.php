@@ -247,7 +247,7 @@
 
                     <!-- RIGHT: RINGKASAN GABUNGAN & KIRIM WHATSAPP / QUOTATION CETAKIA -->
                     <div class="lg:col-span-4 lg:sticky lg:top-28 space-y-4" x-data="basketCetakiaQuotation()">
-                        <div class="rounded-2xl border border-zinc-200/80 dark:border-white/15 bg-white dark:bg-[#16294d]/95 overflow-hidden shadow-sm">
+                        <div id="cgBasketSummaryCard" class="rounded-2xl border border-zinc-200/80 dark:border-white/15 bg-white dark:bg-[#16294d]/95 overflow-hidden shadow-sm">
                             <!-- Card Header -->
                             <div class="px-5 py-4 bg-gradient-to-r from-accent/15 via-accent/5 to-transparent border-b border-zinc-100 dark:border-white/10 flex items-center justify-between gap-2">
                                 <div>
@@ -955,6 +955,116 @@
                 }
             };
         }
+    </script>
+
+    {{-- MOBILE STICKY BOTTOM SUMMARY DOCK FOR BASKETS --}}
+    <style>
+        @media (max-width: 1023px) {
+            body.cg-mobile-bar-visible #catalogChatWidget {
+                bottom: 5.75rem !important;
+                transition: bottom 0.22s ease;
+            }
+        }
+    </style>
+
+    <div id="cgMobileBasketBar"
+        class="lg:hidden fixed bottom-3 inset-x-3 z-[65] rounded-2xl px-3.5 py-2.5 bg-white/95 dark:bg-[#0b162c]/95 backdrop-blur-lg border border-zinc-200/90 dark:border-[#2e4c84] shadow-[0_12px_32px_rgba(11,22,44,0.18)] dark:shadow-[0_14px_34px_rgba(0,0,0,0.5)] transition-all duration-200 translate-y-full opacity-0 pointer-events-none">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-accent/15 border border-accent/35 text-accent flex items-center justify-center shrink-0">
+                    <i class="bi bi-cart-check-fill text-sm" aria-hidden="true"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-slate-400">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"></span>
+                        <span id="cgMobileBasketCount" class="truncate">0 Item · Total</span>
+                    </p>
+                    <p id="cgMobileBasketTotal" class="text-[15px] sm:text-lg font-extrabold text-zinc-900 dark:text-white truncate leading-tight">
+                        Rp 0
+                    </p>
+                </div>
+            </div>
+            <button type="button" id="cgMobileBasketCta"
+                class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#0b162c] hover:bg-[#16294d] dark:bg-accent dark:hover:brightness-110 text-white text-xs font-bold shadow-md shadow-zinc-900/15 dark:shadow-accent/25 active:scale-[0.97] transition cursor-pointer">
+                <i class="bi bi-bag-check-fill text-accent dark:text-white text-xs" aria-hidden="true"></i>
+                <span>Checkout</span>
+                <i class="bi bi-chevron-down text-[11px]" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const bar = document.getElementById('cgMobileBasketBar');
+            const countOut = document.getElementById('cgMobileBasketCount');
+            const totalOut = document.getElementById('cgMobileBasketTotal');
+            const ctaBtn = document.getElementById('cgMobileBasketCta');
+            const summaryCard = document.getElementById('cgBasketSummaryCard');
+            if (!bar || !countOut || !totalOut || !ctaBtn) return;
+
+            let itemCount = 0;
+            let summaryInView = false;
+
+            function formatRp(val) {
+                return 'Rp ' + new Intl.NumberFormat('id-ID', {
+                    maximumFractionDigits: 0
+                }).format(Math.round(Number(val) || 0));
+            }
+
+            function updateBarVisibility() {
+                const isMobile = window.innerWidth < 1024;
+                const shouldShow = isMobile && itemCount > 0 && !summaryInView;
+                if (shouldShow) {
+                    bar.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
+                    document.body.classList.add('cg-mobile-bar-visible');
+                } else {
+                    bar.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
+                    document.body.classList.remove('cg-mobile-bar-visible');
+                }
+            }
+
+            function syncBasketSummary() {
+                try {
+                    const list = JSON.parse(localStorage.getItem('baskets') || '[]');
+                    if (Array.isArray(list)) {
+                        itemCount = list.length;
+                        const total = list.reduce((sum, it) => sum + (Number(it.subtotal) || 0), 0);
+                        countOut.textContent = `${itemCount} Item · Total`;
+                        totalOut.textContent = formatRp(total);
+                    } else {
+                        itemCount = 0;
+                    }
+                } catch (e) {
+                    itemCount = 0;
+                }
+                updateBarVisibility();
+            }
+
+            if (summaryCard && 'IntersectionObserver' in window) {
+                const io = new IntersectionObserver((entries) => {
+                    summaryInView = entries.some(e => e.isIntersecting);
+                    updateBarVisibility();
+                }, { threshold: 0.1 });
+                io.observe(summaryCard);
+            }
+
+            ctaBtn.addEventListener('click', function() {
+                if (summaryCard) {
+                    summaryCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+
+            window.addEventListener('resize', updateBarVisibility, { passive: true });
+            window.addEventListener('storage', syncBasketSummary);
+            window.addEventListener('basket-updated', syncBasketSummary);
+            document.addEventListener('click', () => setTimeout(syncBasketSummary, 80), { passive: true });
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => setTimeout(syncBasketSummary, 100));
+            } else {
+                setTimeout(syncBasketSummary, 100);
+            }
+        })();
     </script>
     @endsection
 @endsection
