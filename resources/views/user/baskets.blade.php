@@ -120,11 +120,11 @@
                     <!-- LEFT: DAFTAR ITEM PESANAN -->
                     <div class="lg:col-span-8 space-y-4">
                         <div class="rounded-2xl border border-zinc-200/80 dark:border-white/15 bg-white dark:bg-[#16294d]/90 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
-                            <div class="flex items-center gap-2.5">
+                            <div class="flex items-center gap-2.5 w-full sm:w-auto min-w-0">
                                 <span class="w-8 h-8 rounded-xl bg-accent/15 text-accent flex items-center justify-center text-sm shrink-0">
                                     <i class="bi bi-layers-fill"></i>
                                 </span>
-                                <div>
+                                <div class="min-w-0 flex-1">
                                     <h2 class="font-display font-bold text-sm sm:text-base text-zinc-900 dark:text-white leading-tight">
                                         Daftar Estimasi Pesanan
                                     </h2>
@@ -132,7 +132,7 @@
                                         Tersimpan otomatis di perangkat Anda
                                     </p>
                                 </div>
-                                <span class="ml-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/25"
+                                <span class="ml-auto sm:ml-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-accent/15 text-accent border border-accent/25 whitespace-nowrap shrink-0"
                                     x-text="baskets.length + ' Item'"></span>
                             </div>
 
