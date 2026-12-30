@@ -128,10 +128,10 @@ class LanyardMasterSeeder extends Seeder
                 'updated_at' => $now,
             ]);
 
-            if ($engine && $location) {
+            if ($location) {
                 DB::table('m_display_product_configurations')->insert([
                     'display_product_id' => $displayId,
-                    'engine_id' => $engine->id,
+                    'engine_id' => null,
                     'location_id' => $location->id,
                     'sheet_qty' => 1,
                     'cost_rangka' => 0.00,

@@ -81,10 +81,10 @@ class SplitAkrilikGanciDisplaySeeder extends Seeder
                     'updated_at'         => $now,
                 ]);
 
-                if ($engine && $location) {
+                if ($location) {
                     DB::table('m_display_product_configurations')->insert([
                         'display_product_id' => $akrilikId,
-                        'engine_id'          => $engine->id,
+                        'engine_id'          => null,
                         'location_id'        => $location->id,
                         'sheet_qty'          => 1,
                         'cost_rangka'        => 0.00,
@@ -161,7 +161,7 @@ class SplitAkrilikGanciDisplaySeeder extends Seeder
                 if ($sourceConfig) {
                     DB::table('m_display_product_configurations')->insert([
                         'display_product_id' => $ganciId,
-                        'engine_id'          => $sourceConfig->engine_id,
+                        'engine_id'          => null,
                         'location_id'        => $sourceConfig->location_id,
                         'sheet_qty'          => $sourceConfig->sheet_qty ?? 1,
                         'cost_rangka'        => $sourceConfig->cost_rangka ?? 0.00,
@@ -172,10 +172,10 @@ class SplitAkrilikGanciDisplaySeeder extends Seeder
                         'updated_by'         => 'Administrator',
                         'updated_at'         => $now,
                     ]);
-                } elseif ($engine && $location) {
+                } elseif ($location) {
                     DB::table('m_display_product_configurations')->insert([
                         'display_product_id' => $ganciId,
-                        'engine_id'          => $engine->id,
+                        'engine_id'          => null,
                         'location_id'        => $location->id,
                         'sheet_qty'          => 1,
                         'cost_rangka'        => 0.00,

@@ -64,12 +64,12 @@
                             `,
                         },
                         {
-                            key: "product",
-                            text: "Produk",
+                            key: "materials-finishing",
+                            text: "Bahan & Finishing",
                             icon: `
-                                <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/>
-                                <path d="m4 7.5 8 4.5 8-4.5"/>
-                                <path d="M12 12v9"/>
+                                <path d="M12 2 2 7l10 5 10-5-10-5Z"/>
+                                <path d="m2 17 10 5 10-5"/>
+                                <path d="m2 12 10 5 10-5"/>
                                 `,
                             children: [
                                 {
@@ -87,16 +87,23 @@
                                     text: "Jasa Potong",
                                     href: window.adminRoutes.cuttings,
                                 },
-                                {
-                                    key: "displays",
-                                    text: "Display",
-                                    href: window.adminRoutes.admin_display,
-                                },
-                                {
-                                    key: "gallery-sample",
-                                    text: "Produk Sampel",
-                                    href: window.adminRoutes.gallery_samples,
-                                },
+                            ],
+                        },
+                        {
+                            key: "special-specs",
+                            text: "Spesifikasi Khusus",
+                            icon: `
+                                <path d="M4 21v-7"/>
+                                <path d="M4 10V3"/>
+                                <path d="M12 21v-9"/>
+                                <path d="M12 8V3"/>
+                                <path d="M20 21v-5"/>
+                                <path d="M20 12V3"/>
+                                <path d="M1 14h6"/>
+                                <path d="M9 8h6"/>
+                                <path d="M17 16h6"/>
+                                `,
+                            children: [
                                 {
                                     key: "offset-master",
                                     text: "Offset",
@@ -205,6 +212,32 @@
                                 <path d="M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42Z"/>
                                 <circle cx="7.5" cy="7.5" r="1.5"/>
                             `,
+                        },
+                    ],
+                },
+                {
+                    label: "Katalog",
+                    items: [
+                        {
+                            key: "product",
+                            text: "Produk",
+                            icon: `
+                                <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/>
+                                <path d="m4 7.5 8 4.5 8-4.5"/>
+                                <path d="M12 12v9"/>
+                                `,
+                            children: [
+                                {
+                                    key: "displays",
+                                    text: "Display",
+                                    href: window.adminRoutes.admin_display,
+                                },
+                                {
+                                    key: "gallery-sample",
+                                    text: "Produk Sampel",
+                                    href: window.adminRoutes.gallery_samples,
+                                },
+                            ],
                         },
                     ],
                 },

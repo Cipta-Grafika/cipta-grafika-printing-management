@@ -66,18 +66,6 @@
                                         <i class="bi bi-x-circle-fill"></i>
                                     </button>
                                 </div>
-                                <div class="cat-select-box">
-                                    <i class="bi bi-folder-fill cat-select-icon"></i>
-                                    <select id="displayProductCategoryFilter" class="select2" style="width:100%;"
-                                        aria-label="Filter kategori">
-                                        <option value="all">Semua Kategori</option>
-                                        @if (isset($filterCategories))
-                                            @foreach ($filterCategories as $category)
-                                                <option value="{{ $category->id }}">{{ $category->name }}</option>
-                                            @endforeach
-                                        @endif
-                                    </select>
-                                </div>
                                 <div class="cat-filter-subgroup">
                                     <div class="cat-select-box">
                                         <i class="bi bi-geo-alt-fill cat-select-icon"></i>
@@ -87,6 +75,18 @@
                                             @if (isset($filterLocations))
                                                 @foreach ($filterLocations as $location)
                                                     <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                                @endforeach
+                                            @endif
+                                        </select>
+                                    </div>
+                                    <div class="cat-select-box">
+                                        <i class="bi bi-printer-fill cat-select-icon"></i>
+                                        <select id="displayProductEngineFilter" class="select2" style="width:100%;"
+                                            aria-label="Filter mesin">
+                                            <option value="all">Semua Mesin</option>
+                                            @if (isset($filterEngines))
+                                                @foreach ($filterEngines as $engine)
+                                                    <option value="{{ $engine->id }}">{{ $engine->name }}</option>
                                                 @endforeach
                                             @endif
                                         </select>
@@ -283,7 +283,6 @@
             const escapeHtml = DataTable.render.text().display;
             const tableElement = document.getElementById('displayProductTable');
             const tableWrap = tableElement.closest('.cat-table-wrap');
-            const categoryFilter = document.getElementById('displayProductCategoryFilter');
             const locationFilter = document.getElementById('displayProductLocationFilter');
             const searchInput = document.getElementById('displayProductSearch');
             const clearSearchButton = document.getElementById('clearDisplayProductSearch');
@@ -333,7 +332,7 @@
                 }
             }
 
-            $('#displayProductCategoryFilter, #displayProductLocationFilter')
+            $('#displayProductLocationFilter, #displayProductEngineFilter')
                 .select2({ width: '100%', minimumResultsForSearch: Infinity });
             $('#displayProductPageLength').select2({ width: '76px', minimumResultsForSearch: -1 });
 
@@ -354,8 +353,9 @@
                     url: tableElement.dataset.url,
                     type: 'GET',
                     data: function(d) {
-                        d.category_id = categoryFilter.value === 'all' ? '' : categoryFilter.value;
-                        d.location_id = locationFilter.value === 'all' ? '' : locationFilter.value;
+                        const engineFilter = document.getElementById('displayProductEngineFilter');
+                        d.location_id = (!locationFilter || locationFilter.value === 'all') ? '' : locationFilter.value;
+                        d.engine_id = (!engineFilter || engineFilter.value === 'all') ? '' : engineFilter.value;
                     },
                 },
 
@@ -566,7 +566,7 @@
                 displayProductTable.search('').draw();
                 searchInput.focus();
             });
-            $('#displayProductCategoryFilter, #displayProductLocationFilter').on('change', function() {
+            $('#displayProductLocationFilter, #displayProductEngineFilter').on('change', function() {
                 displayProductTable.ajax.reload(null, true);
             });
             $('#displayProductPageLength').on('change', function() {
@@ -576,8 +576,8 @@
                 clearTimeout(searchTimer);
                 searchInput.value = '';
                 clearSearchButton.style.display = 'none';
-                $('#displayProductCategoryFilter').val('all').trigger('change.select2');
                 $('#displayProductLocationFilter').val('all').trigger('change.select2');
+                $('#displayProductEngineFilter').val('all').trigger('change.select2');
                 $('#displayProductPageLength').val('10').trigger('change.select2');
                 selectedDisplayProducts.clear();
                 displayProductTable.search('').order([[2, 'asc']]).page.len(10).ajax.reload(null, true);

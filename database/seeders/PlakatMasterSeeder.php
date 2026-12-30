@@ -295,11 +295,11 @@ class PlakatMasterSeeder extends Seeder
                 'updated_at' => $now,
             ]);
 
-            // Tambahkan konfigurasi display jika engine & location tersedia
-            if ($engine && $location) {
+            // Tambahkan konfigurasi display jika location tersedia (non-mesin: engine_id null)
+            if ($location) {
                 DB::table('m_display_product_configurations')->insert([
                     'display_product_id' => $displayId,
-                    'engine_id' => $engine->id,
+                    'engine_id' => null,
                     'location_id' => $location->id,
                     'sheet_qty' => 1,
                     'cost_rangka' => 0.00,

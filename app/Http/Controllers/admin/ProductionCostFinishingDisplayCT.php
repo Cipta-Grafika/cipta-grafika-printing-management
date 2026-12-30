@@ -17,8 +17,8 @@ class ProductionCostFinishingDisplayCT extends Controller
             ->orderBy('name')
             ->get(['id', 'name']);
 
-        $data['filterCategories'] = DB::table('m_categories')
-            ->whereIn('id', DB::table('m_display_products')->select('category_id'))
+        $data['filterEngines'] = DB::table('m_engines')
+            ->where('status', 'Active')
             ->orderBy('name')
             ->get(['id', 'name']);
 
@@ -27,7 +27,10 @@ class ProductionCostFinishingDisplayCT extends Controller
 
     private function applyIndexFilters(Request $request, $query): void
     {
-        foreach (['location_id' => 'cfg.location_id', 'category_id' => 'products.category_id'] as $input => $column) {
+        foreach ([
+            'location_id' => 'cfg.location_id',
+            'engine_id'   => 'cfg.engine_id',
+        ] as $input => $column) {
             $value = $request->input($input);
             if ($value !== null && $value !== '' && $value !== 'all' && ctype_digit((string) $value)) {
                 $query->where($column, (int) $value);
@@ -106,6 +109,7 @@ class ProductionCostFinishingDisplayCT extends Controller
     */
 
         $totalRecords = DB::table('m_display_product_configurations')
+            ->whereNotNull('engine_id')
             ->count();
 
 
@@ -139,6 +143,7 @@ class ProductionCostFinishingDisplayCT extends Controller
     */
 
         $query = DB::table('m_display_product_configurations as cfg')
+            ->whereNotNull('cfg.engine_id')
             ->join(
                 'm_display_products as products',
                 'cfg.display_product_id',
